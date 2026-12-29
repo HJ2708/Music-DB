@@ -1,9 +1,0 @@
-
-html body button:is(.c-ok,.c-tri,.c-x,.p-o,.p-x,.seg)[aria-pressed="true"]{background-image:none!important;border:2px solid #fff!important;border-radius:999px!important;font-weight:900;transform:scale(1.12);position:relative;z-index:1}
-html body button.c-ok[aria-pressed="true"]{background-color:#15803d!important;color:#fff!important;box-shadow:0 0 0 3px #15803d,0 4px 12px rgba(21,128,61,.5)!important}
-html body button.c-tri[aria-pressed="true"]{background-color:#facc15!important;color:#111!important;box-shadow:0 0 0 3px #a16207,0 4px 12px rgba(161,98,7,.5)!important}
-html body button.c-x[aria-pressed="true"]{background-color:#dc2626!important;color:#fff!important;box-shadow:0 0 0 3px #991b1b,0 4px 12px rgba(220,38,38,.5)!important}
-html body button.p-o[aria-pressed="true"]{background-color:#1d4ed8!important;color:#fff!important;box-shadow:0 0 0 3px #1e3a8a!important}
-#songFind{display:flex;flex-direction:column;gap:4px;width:100%;flex-basis:100%;grid-column:1/-1}
-#songFind:empty{display:none}
-#songFind button{text-align:left;padding:6px 12px}
