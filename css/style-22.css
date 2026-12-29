@@ -43,3 +43,7 @@ html body #homeView #homeTimetable {overflow:auto!important}
 @media (prefers-reduced-transparency:reduce) {
   :root{--lg-bg:#dceafa}
 }
+
+/* 목록 카드의 흰 테두리 제거 */
+html body #appView :is(#rlist,#list,#evlist,#qChecklist) > *, html body #appView :is(#rlist,#list,#evlist,#qChecklist) li { border-color:rgba(62,91,130,.20)!important; box-shadow:none!important; }
+html body #appView :is(#rlist,#list,#evlist,#qChecklist) li { background:rgba(255,255,255,.24)!important; }

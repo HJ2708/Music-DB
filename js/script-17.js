@@ -13,6 +13,13 @@
     const j=await r.json();
     return (j.recordings||[]).map(x=>({title:x.title,artist:(x["artist-credit"]||[]).map(y=>y.name||y.artist?.name||"").join(""),seconds:Math.round((x.length||0)/1000),source:"MusicBrainz"}));
   }
+  async function spotify(t,a){
+    const q=[t,a].filter(Boolean).join(" ");
+    const r=await fetch("https://itunes.apple.com/search?"+new URLSearchParams({term:q,entity:"song",country:"KR",limit:"20"}),{signal:AbortSignal.timeout(8000)});
+    if(!r.ok)throw Error("카탈로그 HTTP "+r.status);
+    const j=await r.json();
+    return (j.results||[]).map(x=>({title:x.trackName,artist:x.artistName,album:x.collectionName,seconds:Math.round((x.trackTimeMillis||0)/1000),source:"음원 카탈로그"}));
+  }
   const d=document.createElement("dialog");d.id="catalogDlg";
   d.innerHTML='<div class="dwrap"><div class="dhead"><h2>곡 정보·가사 검색</h2><button type="button" id="catClose">닫기</button></div><label class="lnkin">곡명<input id="catTitle" type="text"></label><label class="lnkin">아티스트<input id="catArtist" type="text"></label><button type="button" id="catTJ">TJ 교정 후보</button> <button type="button" id="catMeta">곡 정보 조회</button><p id="catMsg" role="status"></p><div id="catList"></div><button type="button" id="catLyrics" disabled>선택 곡 가사 검색</button></div>';
   document.body.appendChild(d);
@@ -47,9 +54,9 @@
   };
   el("catMeta").onclick=async()=>{
     const [t,a]=input();if(!t)return;
-    el("catList").replaceChildren();message("Deezer 곡 정보 조회 중…");
+    el("catList").replaceChildren();message("곡 정보 조회 중…");
     let rows=[], errors=[];
-    try{rows=await local("deezer",t+(a?" "+a:""));}catch(e){errors.push("Deezer 조회 실패")}
+    try{rows=await spotify(t,a);}catch(e){errors.push("곡 카탈로그 조회 실패")}
     let exact=matches(rows,t,a);
     if(!exact.length){
       message("MusicBrainz 조회 중…");
