@@ -1,1 +1,0 @@
-setTimeout(function(){document.documentElement.classList.add("mac-ready");},1500);
