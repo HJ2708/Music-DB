@@ -1,0 +1,1099 @@
+
+body.mac-os-desktop{
+  overflow:hidden!important;
+  height:100vh!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+}
+body.mac-os-desktop #seasonBg{
+  position:fixed!important;
+  inset:0!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+body.mac-os-desktop #seasonBg svg{
+  opacity:1!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+}
+body.mac-os-desktop #seasonMotion{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1!important;
+  pointer-events:none!important;
+}
+/* 해/달 클릭 트리거 (숨김 상태 유지 · 해나 달이 떠 있을 때만 활성) */
+#skyCelestialHit{
+  position:fixed;
+  z-index:4;
+  border:0;
+  padding:0;
+  margin:0;
+  background:transparent;
+  border-radius:999px;
+  cursor:pointer;
+  pointer-events:auto;
+  transform:translate(-50%,-50%);
+  outline:none;
+}
+#skyCelestialHit[hidden]{display:none!important}
+#skyCelestialHit:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+/* 상단 알림 영역을 메뉴바 아래로 살짝 정리 */
+body.mac-os-desktop #globalAlerts{
+  position:fixed;
+  top:36px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(680px,calc(100vw - 32px));
+  z-index:9960;
+  pointer-events:none;
+}
+body.mac-os-desktop #globalAlerts > *{pointer-events:auto}
+/* macOS 상단 메뉴 바 */
+#macMenuBar{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:28px;
+  z-index:9970;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 12px;
+  background:transparent!important;
+  border-bottom:0!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  color:#0f172a;
+  text-shadow:0 1px 4px rgba(255,255,255,.55);
+  font-size:calc(12.5px * var(--fsk,1));
+  user-select:none;
+}
+.mac-mb-left,.mac-mb-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.mac-mb-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+.mac-mb-brand svg{display:block;flex:0 0 auto}
+.mac-mb-active{
+  font-weight:600;
+  color:rgba(15,23,42,.82);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.mac-mb-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  height:20px;
+  padding:0 7px!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:5px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  font-size:calc(12px * var(--fsk,1))!important;
+  font-weight:500!important;
+  cursor:pointer;
+}
+.mac-mb-btn:hover{background:rgba(15,23,42,.08)!important}
+.mac-mb-search{
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  height:20px;
+  width:clamp(150px,22vw,260px);
+  min-width:150px;
+  padding:0 9px!important;
+  margin:0!important;
+  border:1px solid rgba(15,23,42,.16)!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.32)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;
+  color:inherit!important;
+  font-size:calc(11.5px * var(--fsk,1))!important;
+  font-weight:500!important;
+  cursor:pointer;
+  text-shadow:none;
+  transition:background .14s ease,border-color .14s ease;
+}
+.mac-mb-search:hover{
+  background:rgba(255,255,255,.52)!important;
+  border-color:rgba(15,23,42,.26)!important;
+}
+.mac-mb-search-lbl{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  opacity:.86;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.mac-mb-search-kbd{
+  font-size:calc(9.5px * var(--fsk,1));
+  font-weight:600;
+  opacity:.62;
+  white-space:nowrap;
+  letter-spacing:.01em;
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-mb-search,
+:root[data-theme="dark"] .mac-mb-search{
+  background:rgba(15,23,42,.34)!important;
+  border-color:rgba(255,255,255,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+  color:#f8fafc!important;
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-mb-search:hover,
+:root[data-theme="dark"] .mac-mb-search:hover{
+  background:rgba(15,23,42,.52)!important;
+  border-color:rgba(255,255,255,.34)!important;
+}
+@media (max-width:640px){
+  .mac-mb-search{width:116px;min-width:96px}
+  .mac-mb-search-kbd{display:none}
+}
+.mac-mb-clock{
+  font-variant-numeric:tabular-nums;
+  font-weight:500;
+  white-space:nowrap;
+  padding-left:2px;
+}
+/* 각 기능을 macOS 플로팅 창으로 변환 */
+body.mac-os-desktop main.mac-win{
+  position:fixed!important;
+  display:flex!important;
+  flex-direction:column!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:14px!important;
+  border:1px solid rgba(15,23,42,.18)!important;
+  background:color-mix(in srgb,var(--panel,#ffffff) 90%,transparent)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  box-shadow:
+    0 28px 68px rgba(15,23,42,.26),
+    0 4px 14px rgba(15,23,42,.12),
+    inset 0 1px 0 rgba(255,255,255,.5)!important;
+  overflow:hidden!important;
+  min-width:340px;
+  min-height:240px;
+  max-width:calc(100vw - 12px)!important;
+  max-height:calc(100vh - 110px)!important;
+}
+body.mac-os-desktop main.mac-win[hidden]{display:none!important}
+body.mac-os-desktop main.mac-win.is-focused{
+  box-shadow:
+    0 34px 80px rgba(15,23,42,.34),
+    0 6px 18px rgba(15,23,42,.16),
+    inset 0 1px 0 rgba(255,255,255,.6)!important;
+  border-color:rgba(15,23,42,.24)!important;
+}
+body.mac-os-desktop main.mac-win.is-max{
+  left:10px!important;
+  top:36px!important;
+  width:calc(100vw - 20px)!important;
+  height:calc(100vh - 126px)!important;
+  max-height:calc(100vh - 126px)!important;
+}
+.mac-win-bar{
+  flex:0 0 38px;
+  height:38px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 13px;
+  background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(241,245,249,.62));
+  border-bottom:1px solid rgba(15,23,42,.1);
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+}
+.mac-win-bar:active{cursor:grabbing}
+.mac-win-lights{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 0 auto;
+}
+.mac-win-dot{
+  width:14px!important;
+  height:14px!important;
+  min-width:14px!important;
+  min-height:14px!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:999px!important;
+  border:1px solid rgba(0,0,0,.14)!important;
+  box-shadow:none!important;
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  font-size:calc(9.5px * var(--fsk,1));
+  line-height:1;
+  font-weight:700;
+  color:rgba(15,23,42,.65)!important;
+  cursor:pointer;
+}
+.mac-win-dot span{opacity:0;transition:opacity .12s ease;pointer-events:none}
+.mac-win-lights:hover .mac-win-dot span,
+.mac-win-dot:hover span,
+.mac-win-dot:focus-visible span{opacity:1!important}
+.mac-win-dot.close{background:#ff5f57!important}
+.mac-win-dot.min{background:#febc2e!important}
+.mac-win-dot.max{background:#28c840!important}
+.mac-win-title{
+  flex:1;
+  text-align:center;
+  font-size:calc(12.5px * var(--fsk,1));
+  font-weight:600;
+  color:#0f172a;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  padding:0 12px;
+}
+.mac-win-spacer{width:52px;flex:0 0 52px}
+.mac-win-body{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:auto;
+  padding:16px 20px 26px;
+  background:color-mix(in srgb,var(--bg,#f8fafc) 82%,transparent);
+  -webkit-overflow-scrolling:touch;
+}
+body.mac-os-desktop main.mac-win .admhot{
+  display:none!important;
+}
+.mac-win-resize{
+  position:absolute;
+  right:0;
+  bottom:0;
+  width:18px;
+  height:18px;
+  cursor:nwse-resize;
+  z-index:5;
+  touch-action:none;
+}
+.mac-win-resize::after{
+  content:"";
+  position:absolute;
+  right:4px;
+  bottom:4px;
+  width:8px;
+  height:8px;
+  border-right:2px solid rgba(100,116,139,.48);
+  border-bottom:2px solid rgba(100,116,139,.48);
+  border-radius:0 0 2px 0;
+}
+body.mac-os-desktop main.mac-win.is-max .mac-win-resize{display:none}
+body.mac-os-desktop main.mac-win .topbar{margin-top:0!important}
+/* 밤/다크 테마 자동 적응 */
+:root[data-scene-night]:not([data-theme="light"]) #macMenuBar,
+:root[data-theme="dark"] #macMenuBar{
+  background:transparent!important;
+  border-bottom:0!important;
+  color:#f8fafc;
+  text-shadow:0 1px 6px rgba(0,0,0,.62);
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-mb-active,
+:root[data-theme="dark"] .mac-mb-active{color:rgba(248,250,252,.88)}
+:root[data-scene-night]:not([data-theme="light"]) .mac-mb-btn:hover,
+:root[data-theme="dark"] .mac-mb-btn:hover{background:rgba(255,255,255,.16)!important}
+:root[data-scene-night]:not([data-theme="light"]) #macAppDock,
+:root[data-theme="dark"] #macAppDock{
+  background:rgba(15,23,42,.52);
+  border-color:rgba(255,255,255,.16);
+  box-shadow:0 22px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.18);
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-dock-sep,
+:root[data-theme="dark"] .mac-dock-sep{background:rgba(255,255,255,.22)}
+:root[data-scene-night]:not([data-theme="light"]) .mac-dock-dot,
+:root[data-theme="dark"] .mac-dock-dot{background:#f8fafc;box-shadow:0 0 0 1px rgba(15,23,42,.5)}
+:root[data-scene-night]:not([data-theme="light"]) .mac-dock-tip,
+:root[data-theme="dark"] .mac-dock-tip{
+  background:rgba(15,23,42,.88);
+  color:#f8fafc;
+  border-color:rgba(255,255,255,.14);
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-dock-tip::after,
+:root[data-theme="dark"] .mac-dock-tip::after{
+  background:rgba(15,23,42,.88);
+  border-right-color:rgba(255,255,255,.14);
+  border-bottom-color:rgba(255,255,255,.14);
+}
+:root[data-scene-night]:not([data-theme="light"]) body.mac-os-desktop main.mac-win,
+:root[data-theme="dark"] body.mac-os-desktop main.mac-win{
+  border-color:rgba(255,255,255,.16)!important;
+  background:color-mix(in srgb,var(--panel,#1e293b) 88%,transparent)!important;
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-win-bar,
+:root[data-theme="dark"] .mac-win-bar{
+  background:linear-gradient(180deg,rgba(30,41,59,.88),rgba(15,23,42,.78));
+  border-bottom-color:rgba(255,255,255,.1);
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-win-title,
+:root[data-theme="dark"] .mac-win-title{color:#f1f5f9}
+body.scene-only #macMenuBar,
+body.scene-only #homeView,
+body.scene-only main.mac-win,
+body.scene-only #skyCelestialHit,
+body.scene-only #macAdminPad{display:none!important}
+/* 홈: 기능 열기 카드/버튼 숨기고, 나머지 위젯을 바탕화면 어디든 자유 이동·크기 조절 */
+body.mac-os-desktop #homeView{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2!important;
+  display:block!important;
+  width:100vw!important;
+  height:100vh!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+/* 기능 열기용 UI 및 기존 제목/안내 숨김 (독에서 각 기능을 독립 창으로 실행) */
+body.mac-os-desktop #homeView > .topbar,
+body.mac-os-desktop #homeView > .lead,
+body.mac-os-desktop #homeView > .homeh,
+body.mac-os-desktop #homeView > button,
+body.mac-os-desktop #homeView #homeGrid,
+body.mac-os-desktop #homeView .homesum-acts,
+body.mac-os-desktop #homeView button[onclick*="openFeature"],
+body.mac-os-desktop #homeView button[onclick*="go("],
+body.mac-os-desktop #homeView button[onclick*="p1OpenTodayOnAir"]{
+  display:none!important;
+}
+/* 각 위젯 컨테이너 자유 배치 (inline left/top/width/height가 !important에 가려지지 않도록 분리) */
+body.mac-os-desktop #homeView #homeSummary,
+body.mac-os-desktop #homeView #homeNotice,
+body.mac-os-desktop #homeView #homeStat,
+body.mac-os-desktop #homeView #homeStorageBreak{
+  position:fixed!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+}
+body.mac-os-desktop #homeView #homeNotice,
+body.mac-os-desktop #homeView #homeStorageBreak{
+  padding:0!important;
+  display:block!important;
+  overflow:hidden!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:20px!important;
+  pointer-events:none!important;
+}
+/* 좁은 너비일 때 요약 위젯 내부 자동 1열 전환 */
+body.mac-os-desktop #homeView #homeSummary[data-wnarrow="1"] .homesum-grid{
+  grid-template-columns:1fr!important;
+  gap:4px!important;
+}
+body.mac-os-desktop #homeView #homeSummary[data-wnarrow="1"] .homesum-top{
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:2px!important;
+}
+body.mac-os-desktop #homeView #homeSummary[data-wnarrow="1"] .homesum-cell{
+  padding:4px 6px!important;
+}
+/* 편집 모드 오버레이 & 자유 리사이즈 핸들 & 툴바 */
+body.mac-wg-editing #homeView #homeSummary,
+body.mac-wg-editing #homeView #homeNotice > *,
+body.mac-wg-editing #homeView #homeStat,
+body.mac-wg-editing #homeView #homeStorageBreak .storagecard{
+  outline:2px dashed rgba(37,99,235,.55)!important;
+  outline-offset:-2px;
+}
+#macWgToolbar{
+  position:fixed;
+  top:36px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:9978;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  max-width:calc(100vw - 24px);
+  padding:6px 10px;
+  border-radius:14px;
+  background:rgba(248,250,252,.84);
+  border:1px solid rgba(15,23,42,.14);
+  box-shadow:0 16px 38px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.75);
+  backdrop-filter:blur(24px) saturate(190%);
+  -webkit-backdrop-filter:blur(24px) saturate(190%);
+  color:#0f172a;
+  font-size:calc(12px * var(--fsk,1));
+}
+#macWgToolbar[hidden]{display:none!important}
+.mac-wg-tb-group{display:inline-flex;align-items:center;gap:4px}
+.mac-wg-tb-sep{width:1px;height:16px;background:rgba(15,23,42,.16)}
+.mac-wg-tb-lbl{font-size:calc(11px * var(--fsk,1));font-weight:700;opacity:.75}
+#macWgToolbar button{
+  padding:4px 9px!important;
+  margin:0!important;
+  font-size:calc(11.5px * var(--fsk,1))!important;
+  font-weight:600!important;
+  border-radius:8px!important;
+  border:1px solid rgba(15,23,42,.14)!important;
+  background:rgba(255,255,255,.75)!important;
+  color:#0f172a!important;
+  box-shadow:none!important;
+  cursor:pointer;
+}
+#macWgToolbar button.done{
+  background:#0f172a!important;
+  color:#fff!important;
+  border-color:#0f172a!important;
+}
+#macWgOverlay{
+  position:fixed;
+  inset:0;
+  z-index:9955;
+  pointer-events:none;
+}
+#macWgOverlay[hidden]{display:none!important}
+.mac-wg-slot{
+  position:fixed;
+  pointer-events:none;
+  box-sizing:border-box;
+  border-radius:20px;
+  border:1.5px dashed rgba(255,255,255,.52);
+  background:rgba(255,255,255,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  z-index:1;
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-wg-slot,
+:root[data-theme="dark"] .mac-wg-slot{
+  border-color:rgba(255,255,255,.26);
+  background:rgba(255,255,255,.04);
+}
+.mac-wg-drop-preview{
+  position:fixed;
+  pointer-events:none;
+  box-sizing:border-box;
+  border-radius:22px;
+  border:2px solid rgba(59,130,246,.88);
+  background:rgba(59,130,246,.22);
+  box-shadow:0 0 0 4px rgba(59,130,246,.14),inset 0 1px 0 rgba(255,255,255,.55);
+  z-index:2;
+  transition:left .08s ease,top .08s ease,width .08s ease,height .08s ease;
+}
+.mac-wg-drop-preview[hidden]{display:none!important}
+.mac-wg-ctrl{
+  position:fixed;
+  pointer-events:auto;
+  box-sizing:border-box;
+  border-radius:22px;
+  background:rgba(15,23,42,.18);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:6px;
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+  z-index:3;
+}
+.mac-wg-ctrl:active{cursor:grabbing;background:rgba(37,99,235,.2);z-index:5}
+.mac-wg-ctrl-hide{
+  position:absolute;
+  top:-6px;
+  left:-6px;
+  width:22px!important;
+  height:22px!important;
+  min-width:22px!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:999px!important;
+  border:1px solid rgba(15,23,42,.18)!important;
+  background:rgba(255,255,255,.94)!important;
+  color:#0f172a!important;
+  font-size:calc(13px * var(--fsk,1))!important;
+  font-weight:700!important;
+  line-height:1!important;
+  box-shadow:0 3px 10px rgba(15,23,42,.22)!important;
+  cursor:pointer;
+}
+.mac-wg-ctrl-name{
+  font-size:calc(11px * var(--fsk,1));
+  font-weight:700;
+  color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.72);
+  pointer-events:none;
+}
+.mac-wg-ctrl-dim{
+  font-size:calc(9.5px * var(--fsk,1));
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  color:rgba(255,255,255,.92);
+  background:rgba(15,23,42,.56);
+  padding:1px 7px;
+  border-radius:999px;
+  pointer-events:none;
+}
+.mac-wg-ctrl-row{
+  display:flex;
+  align-items:center;
+  gap:3px;
+  flex-wrap:wrap;
+  justify-content:center;
+  max-width:100%;
+  padding:0 4px;
+}
+.mac-wg-ctrl-row button{
+  padding:2px 6px!important;
+  margin:0!important;
+  min-width:24px!important;
+  font-size:calc(9.5px * var(--fsk,1))!important;
+  font-weight:700!important;
+  line-height:1.35!important;
+  border-radius:999px!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  background:rgba(15,23,42,.62)!important;
+  color:#fff!important;
+  box-shadow:none!important;
+  cursor:pointer;
+}
+.mac-wg-ctrl-row button.is-on{
+  background:#2563eb!important;
+  color:#fff!important;
+  border-color:#60a5fa!important;
+  box-shadow:0 0 0 1px rgba(37,99,235,.35)!important;
+}
+.mac-wg-ctrl-rsz{
+  position:absolute;
+  right:-2px;
+  bottom:-2px;
+  width:24px;
+  height:24px;
+  cursor:nwse-resize;
+  touch-action:none;
+  z-index:4;
+}
+.mac-wg-ctrl-rsz::after{
+  content:"";
+  position:absolute;
+  right:5px;
+  bottom:5px;
+  width:10px;
+  height:10px;
+  border-right:2.5px solid #fff;
+  border-bottom:2.5px solid #fff;
+  border-radius:0 0 3px 0;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.65));
+  transition:transform .15s ease,border-color .15s ease;
+}
+.mac-wg-ctrl-rsz:hover::after,
+.mac-wg-ctrl-rsz:active::after{
+  transform:scale(1.16);
+  border-color:#93c5fd;
+}
+.mac-wg-ctrl.is-free .mac-wg-ctrl-rsz::after{
+  border-color:#bfdbfe;
+}
+body.scene-only #macWgToolbar,
+body.scene-only #macWgOverlay{display:none!important}
+:root[data-scene-night]:not([data-theme="light"]) #macWgToolbar,
+:root[data-theme="dark"] #macWgToolbar{
+  background:rgba(15,23,42,.84);
+  border-color:rgba(255,255,255,.16);
+  color:#f8fafc;
+}
+:root[data-scene-night]:not([data-theme="light"]) #macWgToolbar button,
+:root[data-theme="dark"] #macWgToolbar button{
+  background:rgba(30,41,59,.85)!important;
+  border-color:rgba(255,255,255,.16)!important;
+  color:#f8fafc!important;
+}
+:root[data-scene-night]:not([data-theme="light"]) #macWgToolbar button.done,
+:root[data-theme="dark"] #macWgToolbar button.done{
+  background:#f8fafc!important;
+  color:#0f172a!important;
+  border-color:#f8fafc!important;
+}
+@media print{
+  #macWgToolbar,#macWgOverlay,#macAdminPad{display:none!important}
+}
+/* 래퍼 내부 카드만 부모 박스 0px~100% 정확히 채움 (margin/transform 차이를 원천 차단) */
+body.mac-os-desktop #homeView #homeNotice > *,
+body.mac-os-desktop #homeView #homeStorageBreak .storagecard{
+  position:absolute!important;
+  inset:0!important;
+  margin:0!important;
+  transform:none!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+}
+/* 위젯 공통 macOS 유리 타일 스타일 */
+body.mac-os-desktop #homeView #homeSummary,
+body.mac-os-desktop #homeView #homeNotice > *,
+body.mac-os-desktop #homeView #homeStat,
+body.mac-os-desktop #homeView #homeStorageBreak .storagecard{
+  pointer-events:auto!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  padding:11px 12px!important;
+  background:rgba(255,255,255,.66)!important;
+  border:1px solid rgba(255,255,255,.60)!important;
+  border-radius:20px!important;
+  box-shadow:
+    0 14px 32px rgba(15,23,42,.16),
+    0 2px 6px rgba(15,23,42,.06),
+    inset 0 1px 0 rgba(255,255,255,.76)!important;
+  backdrop-filter:blur(26px) saturate(190%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(190%)!important;
+  color:#0f172a!important;
+  font-size:calc(11px * var(--fsk,1))!important;
+  scrollbar-width:none;
+}
+body.mac-os-desktop #homeView #homeSummary::-webkit-scrollbar,
+body.mac-os-desktop #homeView #homeNotice > *::-webkit-scrollbar,
+body.mac-os-desktop #homeView #homeStat::-webkit-scrollbar,
+body.mac-os-desktop #homeView #homeStorageBreak .storagecard::-webkit-scrollbar{display:none}
+/* 바탕화면 고정 투명 숫자 키패드 (위젯 아님 · 한 자리 고정 · 항상 완전히 투명하게 작동) */
+#macAdminPad{
+  position:fixed!important;
+  right:22px!important;
+  bottom:92px!important;
+  width:166px!important;
+  height:226px!important;
+  z-index:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  box-sizing:border-box!important;
+  padding:10px!important;
+  gap:7px!important;
+  margin:0!important;
+  opacity:0!important;
+  transition:opacity .12s ease;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  outline:none!important;
+  cursor:default!important;
+  user-select:none;
+  pointer-events:auto!important;
+}
+#macAdminPad.is-peek{
+  opacity:.10!important;
+  z-index:15!important;
+}
+#macAdminPad *{
+  cursor:default!important;
+  outline:none!important;
+}
+body.mac-wg-editing #macAdminPad{
+  pointer-events:none!important;
+}
+.mac-pad-head{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  padding:4px 6px 5px;
+  border-radius:11px;
+  background:rgba(255,255,255,.48);
+  border:1px solid rgba(15,23,42,.08);
+  min-height:36px;
+  justify-content:center;
+}
+.mac-pad-dots{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:14px;
+  flex-wrap:wrap;
+}
+.mac-pad-dot{
+  width:7px;
+  height:7px;
+  border-radius:999px;
+  background:rgba(15,23,42,.82);
+  box-shadow:0 0 0 1px rgba(255,255,255,.4);
+}
+.mac-pad-dot.empty{
+  background:transparent;
+  border:1.3px solid rgba(15,23,42,.34);
+  box-shadow:none;
+}
+.mac-pad-msg{
+  font-size:calc(9.5px * var(--fsk,1));
+  font-weight:600;
+  line-height:1.15;
+  text-align:center;
+  color:rgba(15,23,42,.66);
+  min-height:11px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+.mac-pad-msg.err{color:#dc2626}
+.mac-pad-msg.ok{color:#059669}
+.mac-pad-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:1fr;
+  gap:5px;
+  flex:1 1 auto;
+  min-height:0;
+}
+.mac-pad-btn{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  margin:0!important;
+  min-width:0!important;
+  min-height:28px!important;
+  border-radius:11px!important;
+  border:1px solid rgba(15,23,42,.08)!important;
+  background:rgba(255,255,255,.68)!important;
+  color:#0f172a!important;
+  font-size:calc(14px * var(--fsk,1))!important;
+  font-weight:600!important;
+  font-variant-numeric:tabular-nums;
+  line-height:1!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.06),inset 0 1px 0 rgba(255,255,255,.72)!important;
+  cursor:pointer;
+  transition:transform .08s ease,background .12s ease;
+}
+.mac-pad-btn:hover{background:rgba(255,255,255,.9)!important}
+.mac-pad-btn:active{transform:scale(.94)}
+.mac-pad-btn.fn{
+  font-size:calc(12px * var(--fsk,1))!important;
+  font-weight:700!important;
+  background:rgba(15,23,42,.08)!important;
+}
+.mac-pad-btn.done{
+  font-size:calc(11px * var(--fsk,1))!important;
+  font-weight:700!important;
+  background:#0f172a!important;
+  color:#fff!important;
+  border-color:#0f172a!important;
+  box-shadow:0 2px 6px rgba(15,23,42,.2)!important;
+}
+.mac-pad-btn.done:hover{background:#1e293b!important}
+.mac-pad-btn:disabled{opacity:.48;cursor:default}
+@keyframes macPadShake{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-5px)}
+  40%,80%{transform:translateX(5px)}
+}
+#macAdminPad.is-shake{animation:macPadShake .32s ease}
+/* 2:1 오늘의 방송 요약 위젯 내부 */
+body.mac-os-desktop #homeView .homesum-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  margin-bottom:6px!important;
+  flex:0 0 auto!important;
+}
+body.mac-os-desktop #homeView .homesum-title{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  font-size:calc(12px * var(--fsk,1))!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+}
+body.mac-os-desktop #homeView .homesum-title .hsbadge{
+  font-size:calc(9.5px * var(--fsk,1))!important;
+  padding:2px 6px!important;
+}
+body.mac-os-desktop #homeView .homesum-time{
+  font-size:calc(10px * var(--fsk,1))!important;
+  opacity:.78;
+  white-space:nowrap;
+}
+body.mac-os-desktop #homeView .homesum-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;
+  margin:0!important;
+  flex:1 1 auto!important;
+  align-items:stretch!important;
+}
+body.mac-os-desktop #homeView .homesum-cell{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  background:rgba(255,255,255,.46)!important;
+  border:1px solid rgba(15,23,42,.08)!important;
+  border-radius:12px!important;
+  padding:6px 7px!important;
+  min-width:0!important;
+}
+body.mac-os-desktop #homeView .homesum-cell small{
+  display:block;
+  font-size:calc(9.5px * var(--fsk,1))!important;
+  opacity:.72;
+  margin-bottom:3px;
+}
+body.mac-os-desktop #homeView .homesum-cell b{
+  font-size:calc(11px * var(--fsk,1))!important;
+  font-weight:700!important;
+  line-height:1.25!important;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+}
+/* 1:1 백업·보관함 위젯 내부 */
+body.mac-os-desktop #homeView #homeStat{
+  justify-content:flex-start!important;
+  gap:6px!important;
+}
+body.mac-os-desktop #homeView .hs{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:2px!important;
+  padding:0 0 6px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(15,23,42,.09)!important;
+  background:transparent!important;
+  font-size:calc(10px * var(--fsk,1))!important;
+  line-height:1.25!important;
+}
+body.mac-os-desktop #homeView .hs:last-child{
+  border-bottom:0!important;
+  padding-bottom:0!important;
+}
+body.mac-os-desktop #homeView .hs .hsl{
+  font-size:calc(10.5px * var(--fsk,1))!important;
+  font-weight:700!important;
+  white-space:nowrap;
+}
+body.mac-os-desktop #homeView .hs .hsm{
+  font-size:calc(9.5px * var(--fsk,1))!important;
+  line-height:1.25!important;
+  opacity:.82;
+  word-break:keep-all;
+}
+body.mac-os-desktop #homeView .hs button{
+  margin-top:2px!important;
+  padding:2px 7px!important;
+  font-size:calc(9.5px * var(--fsk,1))!important;
+  border-radius:7px!important;
+  white-space:nowrap;
+}
+/* 1:1 저장 용량 위젯 내부 */
+body.mac-os-desktop #homeView #homeStorageBreak .storagecard{
+  justify-content:flex-start!important;
+  gap:4px!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak h3{
+  font-size:calc(11px * var(--fsk,1))!important;
+  font-weight:700!important;
+  margin:0!important;
+  line-height:1.2!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .hint{
+  font-size:calc(9.5px * var(--fsk,1))!important;
+  line-height:1.3!important;
+  margin:0!important;
+  opacity:.84;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak{
+  margin:4px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  font-size:calc(9.5px * var(--fsk,1))!important;
+  display:grid!important;
+  gap:5px!important;
+  min-width:0!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak-head{
+  gap:4px!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak-head h3{
+  font-size:calc(10px * var(--fsk,1))!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak-stack{
+  height:8px!important;
+  min-height:8px!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak-rows{
+  display:grid!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  gap:2px 6px!important;
+  align-items:center!important;
+  font-size:calc(9.5px * var(--fsk,1))!important;
+  min-width:0!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak-row > span:first-child{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak-bar{
+  grid-column:1 / -1;
+  height:5px!important;
+}
+body.mac-os-desktop #homeView #homeStorageBreak .stbreak-sz{
+  font-size:calc(9px * var(--fsk,1))!important;
+  grid-column:2;
+  grid-row:1;
+}
+/* 고정 공지 위젯 내부 */
+body.mac-os-desktop #homeView #homeNotice > .hnotices{
+  gap:6px!important;
+  justify-content:flex-start!important;
+}
+body.mac-os-desktop #homeView #homeNotice .hnotice{
+  width:100%!important;
+  text-align:left!important;
+  padding:6px 8px!important;
+  margin:0!important;
+  border-radius:10px!important;
+  border:1px solid rgba(15,23,42,.08)!important;
+  background:rgba(255,255,255,.48)!important;
+  color:inherit!important;
+  font-size:calc(10.5px * var(--fsk,1))!important;
+  line-height:1.3!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+}
+body.mac-os-desktop #homeView button,
+body.mac-os-desktop #homeView a{pointer-events:auto!important}
+/* 밤/다크 테마 바탕화면 위젯 적응 */
+:root[data-scene-night]:not([data-theme="light"]) body.mac-os-desktop #homeView #homeSummary,
+:root[data-scene-night]:not([data-theme="light"]) body.mac-os-desktop #homeView #homeNotice > *,
+:root[data-scene-night]:not([data-theme="light"]) body.mac-os-desktop #homeView #homeStat,
+:root[data-scene-night]:not([data-theme="light"]) body.mac-os-desktop #homeView #homeStorageBreak .storagecard,
+:root[data-theme="dark"] body.mac-os-desktop #homeView #homeSummary,
+:root[data-theme="dark"] body.mac-os-desktop #homeView #homeNotice > *,
+:root[data-theme="dark"] body.mac-os-desktop #homeView #homeStat,
+:root[data-theme="dark"] body.mac-os-desktop #homeView #homeStorageBreak .storagecard{
+  background:rgba(15,23,42,.58)!important;
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:0 16px 36px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  color:#f1f5f9!important;
+}
+:root[data-scene-night]:not([data-theme="light"]) body.mac-os-desktop #homeView .homesum-cell,
+:root[data-scene-night]:not([data-theme="light"]) body.mac-os-desktop #homeView #homeNotice .hnotice,
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-head,
+:root[data-theme="dark"] body.mac-os-desktop #homeView .homesum-cell,
+:root[data-theme="dark"] body.mac-os-desktop #homeView #homeNotice .hnotice,
+:root[data-theme="dark"] .mac-pad-head{
+  background:rgba(255,255,255,.08)!important;
+  border-color:rgba(255,255,255,.12)!important;
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-dot,
+:root[data-theme="dark"] .mac-pad-dot{background:rgba(248,250,252,.92)}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-dot.empty,
+:root[data-theme="dark"] .mac-pad-dot.empty{border-color:rgba(248,250,252,.38);background:transparent}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-msg,
+:root[data-theme="dark"] .mac-pad-msg{color:rgba(241,245,249,.72)}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-msg.err,
+:root[data-theme="dark"] .mac-pad-msg.err{color:#fca5a5}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-msg.ok,
+:root[data-theme="dark"] .mac-pad-msg.ok{color:#6ee7b7}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-btn,
+:root[data-theme="dark"] .mac-pad-btn{
+  background:rgba(255,255,255,.12)!important;
+  border-color:rgba(255,255,255,.14)!important;
+  color:#f8fafc!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-btn:hover,
+:root[data-theme="dark"] .mac-pad-btn:hover{background:rgba(255,255,255,.2)!important}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-btn.fn,
+:root[data-theme="dark"] .mac-pad-btn.fn{background:rgba(255,255,255,.06)!important}
+:root[data-scene-night]:not([data-theme="light"]) .mac-pad-btn.done,
+:root[data-theme="dark"] .mac-pad-btn.done{
+  background:#f8fafc!important;
+  color:#0f172a!important;
+  border-color:#f8fafc!important;
+}
+:root[data-scene-night]:not([data-theme="light"]) body.mac-os-desktop #homeView .hs,
+:root[data-theme="dark"] body.mac-os-desktop #homeView .hs{
+  border-bottom-color:rgba(255,255,255,.12)!important;
+}
+/* 삭제(숨김)·비어 있음·hidden 상태는 위의 display:flex!important 보다 우선해 완전히 숨김 */
+body.mac-os-desktop #homeView #homeSummary[hidden],
+body.mac-os-desktop #homeView #homeSummary[data-whidden="1"],
+body.mac-os-desktop #homeView #homeNotice[data-whidden="1"],
+body.mac-os-desktop #homeView #homeStat[data-whidden="1"],
+body.mac-os-desktop #homeView #homeStorageBreak[data-whidden="1"],
+body.mac-os-desktop #homeView #homeNotice:empty,
+body.mac-os-desktop #homeView #homeStorageBreak:empty,
+body.mac-os-desktop #homeView #homeStat:empty,
+body.mac-os-desktop #homeView [data-whidden="1"]{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+@media print{
+  #macMenuBar,#skyCelestialHit,.mac-win-bar,.mac-win-resize{display:none!important}
+  body.mac-os-desktop{overflow:visible!important;height:auto!important}
+  body.mac-os-desktop #homeView{position:static!important;display:block!important;pointer-events:auto!important;padding:0!important;width:auto!important;max-width:none!important}
+  body.mac-os-desktop #homeView #homeGrid{display:grid!important}
+  body.mac-os-desktop main.mac-win{position:static!important;max-height:none!important;box-shadow:none!important;border:0!important}
+}
+@media (max-width:720px){
+  body.mac-os-desktop main.mac-win{
+    left:6px!important;
+    top:34px!important;
+    width:calc(100vw - 12px)!important;
+    height:calc(100vh - 114px)!important;
+    min-width:0!important;
+  }
+  .mac-mb-hide-sm{display:none!important}
+  .mac-win-resize{display:none!important}
+}

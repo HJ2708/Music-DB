@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아침 방송 음악 검열 목록</title>
+<meta name="description" content="신청곡 검열, 이벤트 관리, 방송 편성, 방송반 정보, 보드, 별도 파일 보관함을 지원하는 브라우저 기반 아침 방송 관리 도구입니다.">
+<meta property="og:title" content="아침 방송 음악 검열 목록">
+<meta property="og:description" content="신청곡 검열, 이벤트 관리, 방송 편성, 방송반 정보, 보드, 별도 파일 보관함을 지원하는 브라우저 기반 아침 방송 관리 도구입니다.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./css/style-01.css" id="ui-fsk">
+<link rel="stylesheet" href="./css/style-02.css">
+<link rel="stylesheet" href="./css/style-03.css" id="fouc-guard">
+<script src="./js/script-01.js"></script>
+</head>
+<body class="mac-os-desktop">
+<div id="printReport" aria-hidden="true"></div>
+<div id="seasonBg" aria-hidden="true"></div><button id="sceneExit" type="button" onclick="exitSceneMode()">화면으로 돌아가기 · Esc</button><canvas id="seasonMotion" aria-hidden="true"></canvas>
+<div id="globalAlerts">
+<p class="note" id="errbar" role="alert" hidden></p>
+<div id="storeWarn" class="storewarn" role="alert" hidden>
+  <b id="storeWarnTitle">브라우저 저장 사용 불가</b> <span id="storeWarnBody">창 열어 둔 동안만 임시 유지 · 닫기 전 백업 권장</span>
+  <button type="button" onclick="showTextBackup()">텍스트 백업 열기</button>
+</div>
+</div>
+<main id="homeView" class="home">
+<div class="topbar"><h1>홈</h1><span class="admhot" id="admHot" aria-hidden="true"></span><span class="yhint" id="homeDate"></span><button type="button" class="gs-btn" onclick="openGlobalSearch()" aria-label="통합 검색" title="통합 검색 (Ctrl+K)">🔍 검색 <span class="gs-kbd">Ctrl+K</span></button><button type="button" class="calicon" onclick="go('cal')" aria-label="방송 캘린더" title="방송 캘린더">📅</button><button type="button" class="gear" onclick="openSettings('home')" aria-label="전체 설정" title="전체 설정">⚙</button></div>
+<p class="lead">• 사용할 기능 선택<br>• 모든 데이터: 이 브라우저 전용 저장</p>
+<section id="homeSummary" class="homesum" aria-label="오늘의 방송 요약" hidden></section>
+<div id="homeNotice"></div>
+<button type="button" onclick="openFeatureGuide('home')">사용 안내 메모</button>
+<div class="homegrid" id="homeGrid"></div>
+<h2 class="homeh">저장·백업 상태</h2>
+<div class="homestat" id="homeStat"></div>
+<div id="homeStorageBreak"></div>
+</main>
+<main id="appView" hidden>
+<div class='topbar'>
+<h1><span id="yr">2026</span>년 아침 방송 음악 검열 목록</h1>
+<button type='button' onclick='openGuide()'>사용 안내</button><button type="button" onclick="openFeatureGuide('music')">사용 안내 메모</button>
+<button type='button' class='gear' onclick="openSettings('music')" aria-label='신청곡 설정' title='신청곡 설정'>⚙</button>
+</div>
+<p class="lead">• 신청곡 관리·검열 결과 자동 저장<br>• 이 기기·브라우저 전용 (다른 기기·주소 자동 공유 안 됨)</p>
+
+<div class="yearbar" role="group" aria-label="연도 선택">
+  <button type="button" onclick="setYear(year-1)" aria-label="이전 연도">◀</button>
+  <input type="number" id="yin" min="1" max="9999" step="1" aria-label="연도" onchange="setYear(this.value)">
+  <span>년</span>
+  <button type="button" onclick="setYear(year+1)" aria-label="다음 연도">▶</button>
+  <span class="yhint">연도별 이벤트 목록 따로 저장</span>
+</div>
+<div class="backup">
+  <button type="button" id="bwBtn" onclick="openBadWords()">금지어 관리</button>
+</div>
+<p class="msg" id="bkmsg" role="status" aria-live="polite"></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-req" aria-selected="true" onclick="showTab('req')">신청곡 목록</button>
+  <button type="button" role="tab" id="tab-res" aria-selected="false" onclick="showTab('res')">검열 결과 목록</button>
+  <button type="button" role="tab" id="tab-ev" aria-selected="false" onclick="showTab('ev')">이벤트 목록</button>
+  <button type="button" role="tab" id="tab-q" aria-selected="false" onclick="showTab('q')">방송 편성</button>
+  <button type="button" role="tab" id="tab-dash" aria-selected="false" onclick="showTab('dash')">대시보드</button>
+  <button type="button" role="tab" id="tab-script" aria-selected="false" onclick="showTab('script')">대본·프롬프터</button>
+</div>
+
+<section id="pane-req" role="tabpanel">
+  <div id="dashMini" class="dashmini"></div>
+  <div class="yearbar" role="group" aria-label="월 선택">
+    <button type="button" onclick="moveMonth(-1)" aria-label="이전 달">◀</button>
+    <select id="mon" aria-label="월" onchange="setMonth(this.value)"><option value="1">1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option><option value="5">5월</option><option value="6">6월</option><option value="7">7월</option><option value="8">8월</option><option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select>
+    <button type="button" onclick="moveMonth(1)" aria-label="다음 달">▶</button>
+    <span class="yhint">신청곡 목록 1개월 단위 저장</span>
+  </div>
+  <form id="f" novalidate>
+    <input type="text" id="title" placeholder="곡명" required autocomplete="off" aria-label="곡명">
+    <input type="text" id="artist" placeholder="아티스트명 (선택)" autocomplete="off" aria-label="아티스트명">
+    <button class="add" type="submit">곡 등록</button>
+    <div class="reqtime">
+      <label>구분 <select id="kind" aria-label="구분"><option value="req" selected>신청곡</option><option value="pick">선곡</option><option value="event">이벤트곡</option></select></label>
+      <label><input type="checkbox" id="useTime"> 신청 시간 입력</label>
+      <span id="reqBox" class="reqbox" hidden><select id="reqHour" aria-label="신청 시간 시"><option value="8" selected>오전 8시</option><option value="7">오전 7시</option></select> <input type="number" id="reqMin" min="0" max="59" step="1" inputmode="numeric" placeholder="분" aria-label="신청 시간 분"> 분</span>
+    </div>
+    <input type="text" id="reqStory" class="reqstory" maxlength="500" placeholder="사연·전할 말 (선택)" autocomplete="off" aria-label="사연 또는 전할 말">
+    <div id="addCooldownWarn" class="cdwarn" role="status" aria-live="polite" hidden></div>
+    <div id="qePanel" class="qepanel" hidden>
+      <div class="qehead">이벤트곡 등록 <span class="hint" style="margin:0">이벤트·학년-반 입력 시 이벤트 목록에도 동시 기록</span></div>
+      <span id="qeNone" hidden>이 연도 이벤트 없음 <button type="button" onclick="openEvDlg('')">이벤트 추가하기</button></span>
+      <div id="qeFields">
+        <label>이벤트<select id="qeEv" aria-label="이벤트"></select></label>
+        <label>학년-반<input type="text" id="qeCls" placeholder="예: 2-3" autocomplete="off" size="6"></label>
+        <label>이름 (선택)<input type="text" id="qePerson" autocomplete="off" size="8"></label>
+        <label>구분<select id="qeKind"><option value="req">신청곡</option><option value="pick">선곡</option></select></label>
+        <button type="button" onclick="openEvDlg('')">이벤트 추가하기</button>
+      </div>
+    </div>
+  </form>
+  <p class="msg" id="amsg" role="status" aria-live="polite"></p>
+  <div class="toolbar">
+    <input type="search" id="rq" placeholder="곡명 또는 아티스트명 검색" autocomplete="off" aria-label="신청곡 검색">
+    <label class="sortlbl">정렬 <select id="sortSel"><option value="reg">등록순</option><option value="regrev">등록 역순 (최근 먼저)</option><option value="time">신청 시간 빠른순</option><option value="timelate">신청 시간 느린순</option></select></label>
+    <div class="fgrp"><span>검열</span><div class="chips" id="fc"></div></div>
+    <div class="fgrp"><span>재생</span><div class="chips" id="fp"></div></div>
+    <div class="fgrp"><span>구분</span><div class="chips" id="fk"></div></div>
+    <div class="fgrp"><span>빠른 필터</span><select id="fltSel" aria-label="빠른 필터"></select> <button type="button" onclick="fltApply()">적용</button> <span id="fltActive"></span></div>
+  </div>
+  <div class="sumrow"><p class="summary" id="sum"></p><button type="button" id="dupMgrBtn" onclick="openDupMgr('song')">중복곡 관리</button></div>
+  <div id="bulkBar" class="bulkbar" hidden></div>
+  <div id="list"></div>
+</section>
+
+<section id="pane-res" role="tabpanel" hidden>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="곡명 또는 아티스트명 검색" autocomplete="off" aria-label="검색">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="toolbar">
+    <label class="filebtn">엑셀 파일 넣기<input type="file" id="xl" accept=".xlsx,.xls,.csv"></label>
+    <span class="hint" style="margin:0;align-self:center">열 순서: 곡명, 아티스트명, 검열결과(체크·세모·가위표)</span>
+  </div>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <p class="hint" id="chkInfo"></p>
+  <div class="sumrow"><p class="summary" id="rsum"></p><button type="button" id="dupBtn" onclick="openDup()">중복곡 관리</button></div>
+  <div id="rlist"></div>
+</section>
+<section id="pane-ev" role="tabpanel" hidden>
+  <div class="evtop"><button type="button" class="add" onclick="openEvDlg('')">이벤트 추가하기</button><span class="hint" style="margin:0">이벤트별 기간·통계 설정 및 반별 신청곡 기록 (연도별 따로 보관 · 중복 곡 자동 삭제 안 함)</span></div>
+  <p class="msg" id="emsg" role="status" aria-live="polite"></p>
+  <div id="bulkBarE" class="bulkbar" hidden></div>
+  <div id="evlist"></div>
+</section>
+<section id="pane-q" role="tabpanel" hidden>
+  <div class="toolbar">
+    <label>방송 날짜 <input type="date" id="qDate" onchange="qSetDate(this.value)"></label>
+    <button type="button" onclick="qSetDate(todayStr())">오늘</button>
+    <button type="button" class="add" onclick="onairOpen()">방송 모드 시작</button>
+    <button type="button" onclick="qCopy()">편성표 복사</button>
+  </div>
+  <p class="msg" id="qmsg" role="status" aria-live="polite"></p>
+  <p class="hint" id="qduty"></p>
+  <div id="qFilesBar"></div>
+  <div id="qChecklist"></div>
+  <p class="summary" id="qsum"></p>
+  <ul id="qList"></ul>
+  <h3 class="qh">방송에 추가할 곡</h3>
+  <div class="toolbar">
+    <input type="search" id="qCq" placeholder="곡명 또는 아티스트명 검색" autocomplete="off" aria-label="추가할 곡 검색" oninput="qCandQ=this.value;renderQCand()">
+    <input type="checkbox" id="qStrict" checked hidden>
+    <div class="fgrp"><span>검열</span><div class="chips" id="qStrictChips"></div></div>
+    <button type="button" class="add" onclick="qAddSel()">선택한 곡을 대기열에 추가</button>
+  </div>
+  <ul id="qCand"></ul>
+</section>
+<section id="pane-dash" role="tabpanel" hidden>
+  <div class="yearbar"><button type="button" onclick="moveMonth(-1);renderDash()" aria-label="이전 달">◀</button><b id="dashTitle"></b><button type="button" onclick="moveMonth(1);renderDash()" aria-label="다음 달">▶</button><span class="yhint">이벤트 신청도 이 달에 걸친 것은 함께 셉니다</span><button type="button" style="margin-left:auto" onclick="openMonthlyReport()">월간 결산 인쇄·PDF</button></div>
+  <div id="dashBox"></div>
+</section>
+<section id="pane-script" role="tabpanel" hidden></section>
+</main>
+<main id="clubView" hidden>
+<div class="topbar"><h1>방송반 정보</h1><button type="button" class="gear" onclick="openSettings('club')" aria-label="방송반 설정" title="방송반 설정">⚙</button><button type="button" onclick="openFeatureGuide('club')">사용 안내 메모</button></div>
+<p class="lead">• 기본 정보·인수인계 메모·파일 브라우저 저장<br>• 개인정보 포함 → 백업 파일 안전 보관</p>
+<p class="note" id="clubWarn" role="alert" hidden></p>
+<div class="tabs" role="tablist">
+
+  <button type="button" role="tab" id="tab-ci" aria-selected="false" onclick="clubTab('ci')">기본 정보</button>
+  <button type="button" role="tab" id="tab-ch" aria-selected="false" onclick="clubTab('ch')">인수인계</button>
+  <button type="button" role="tab" id="tab-cl" aria-selected="false" onclick="clubTab('cl')">방송 일지</button>
+</div>
+<section id="pane-ci" role="tabpanel" hidden>
+  <p class="hint">입력 시 자동 저장 <span id="ciSt"></span></p>
+  <div id="ciBox"></div>
+</section>
+<section id="pane-ch" role="tabpanel" hidden>
+  <p class="hint">다음 담당자 전달 내용 기록 · 입력 시 자동 저장 <span id="chSt"></span></p>
+  <div class="chtool" role="toolbar" aria-label="메모 서식">
+    <button type="button" onmousedown="event.preventDefault()" onclick="chFmt('bold')" aria-label="굵게" title="굵게 (선택한 글)"><b>B</b></button>
+    <select id="chSize" onchange="chSize(this.value)" aria-label="글씨 크기" title="선택한 글의 크기"><option value="">글씨 크기</option><option value="2">작게</option><option value="3">보통</option><option value="4">크게</option><option value="5">더 크게</option><option value="6">제목 크기</option></select>
+    <button type="button" onmousedown="event.preventDefault()" onclick="chList('ol')" title="번호 목록 (1. 2. 3.)">1. 번호</button>
+    <button type="button" onmousedown="event.preventDefault()" onclick="chList('ul')" title="글머리 기호 (•)">• 글머리</button>
+    <button type="button" onmousedown="event.preventDefault()" onclick="chList('dash')" title="대시 목록 (-)">- 대시</button>
+    <button type="button" onmousedown="event.preventDefault()" onclick="chFmt('removeFormat')" title="선택한 글의 서식 지우기">서식 지우기</button>
+  </div>
+  <div id="chMemo" class="chedit" contenteditable="true" role="textbox" aria-multiline="true" aria-label="인수인계 메모" data-ph="인수인계 메모 (방송 순서, 장비 사용법, 주의할 점, 연락처 등)" data-empty oninput="chInput()" onblur="chFlush()" onpaste="chPaste(event)"></div>
+  <p class="hint"><span id="chCnt"></span> · 드래그 후 굵게·크기 변경, 줄에서 번호·글머리 목록 생성 (Enter로 이어쓰기)</p>
+  <h3 class="qh">첨부 파일</h3>
+  <p class="hint hintlist">• 용량 한도: 파일 1개 2MB · 전체 3MB · 최대 10개 (localStorage 제한)<br>• 엑셀 백업(내보내기·자동 백업): 메모(서식 포함)·첨부 파일 포함<br>• 텍스트 백업: 메모만 포함 (필요한 파일만 권장)</p>
+  <div class="toolbar"><input type="file" id="chFile" multiple onchange="chAdd(this)" aria-label="첨부할 파일 선택"></div>
+  <p class="msg" id="chMsg" role="status" aria-live="polite"></p>
+  <p class="summary" id="chSum"></p>
+  <ul id="chList"></ul>
+</section>
+<section id="pane-cl" role="tabpanel" hidden>
+  <p class="hint">방송 전 체크리스트 관리 및 지난 방송 일지 확인 (장비 목록·인수인계 메모와 자동 연결)</p>
+  <div class="bcl-ref" id="clRefBox"></div>
+  <h3 class="qh">체크리스트 항목 관리</h3>
+  <form class="cmform" novalidate onsubmit="return clAddItem(event)">
+    <input type="text" id="clNewItem" placeholder="새 체크 항목 (예: 마이크 배터리 잔량 확인)" maxlength="120" autocomplete="off" aria-label="새 체크 항목">
+    <button class="add" type="submit">항목 추가</button>
+    <button type="button" onclick="clResetTpl()">기본 항목 복원</button>
+  </form>
+  <p class="msg" id="clMsg" role="status" aria-live="polite"></p>
+  <ul id="clTplList"></ul>
+  <h3 class="qh">최근 방송 일지</h3>
+  <p class="summary" id="clLogSum"></p>
+  <div id="clLogList" style="display:grid;gap:8px"></div>
+</section>
+</main>
+<main id="adminView" hidden>
+<div class="topbar"><h1>관리자</h1></div>
+<p class="lead" id="admLead">관리자 전용 화면 (암호 보호)</p>
+<p class="msg" id="admMsg" role="status" aria-live="polite"></p>
+<section class="hcard admsec" aria-labelledby="admCurPwH">
+  <h2 id="admCurPwH">현재 암호</h2>
+  <p class="hint">관리자 탭 안에서만 표시됨 · 저장은 PBKDF2-HMAC-SHA256 해시 · 다른 화면·저장소·백업 파일 미포함</p>
+  <div class="admpw-box">
+    <span class="admpw-val" id="admPwShowVal"></span>
+    <button type="button" id="admPwEyeBtn" onclick="admTogglePwShow()">숨기기</button>
+    <button type="button" id="admPwCopyBtn" onclick="admCopyPw()">복사</button>
+    <button type="button" class="del" id="admPwDelBtn" onclick="admDeletePw()">암호 삭제</button>
+  </div>
+</section>
+<section class="hcard admsec" aria-labelledby="admPwH">
+  <h2 id="admPwH">암호 변경</h2>
+  <p class="hint">숫자만 4~12자리 · 초기화·백업 정리·관리자 화면용 암호 (백업 파일 미포함)</p>
+  <div class="fld">
+    <label id="admCurRow">현재 암호 <input type="password" id="admPwCur" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
+    <label>새 숫자 암호 <input type="password" id="admPwNew" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="new-password" oninput="this.value=this.value.replace(/\D/g,'')"></label>
+    <label>새 숫자 암호 확인 <input type="password" id="admPwNew2" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="new-password" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')admChangePw()"></label>
+  </div>
+  <p class="hint msgline" id="admPwMsg" style="color:var(--bad)"></p>
+  <div><button type="button" id="admPwSubmitBtn" onclick="admChangePw()">암호 변경</button></div>
+</section>
+<section class="hcard admsec" aria-labelledby="admRstH">
+  <h2 id="admRstH">초기화</h2>
+  <p class="hint">지울 데이터 선택 또는 전체 초기화 (설정·암호 유지 · 암호 등록 시 재확인)</p>
+  <div><button type="button" onclick="admResetStart()">초기화</button></div>
+</section>
+<section class="hcard admsec" aria-labelledby="admHtmlH">
+  <h2 id="admHtmlH">HTML 파일 받기</h2>
+  <p class="hint hintlist">• 앱 본체(단일 HTML 파일) 내려받기<br>• 아이폰 사파리: 받은 파일을 ‘파일’ 앱 저장 또는 웹 주소 ‘홈 화면에 추가’ 권장</p>
+  <div class="acts">
+    <button type="button" id="admHtmlBtn" onclick="admDownloadHtml()">HTML 파일 내려받기</button>
+    <a id="admHtmlLink" href="" download="아침방송_음악검열목록.html" style="display:none">직접 저장 링크</a>
+  </div>
+  <p class="hint msgline" id="admHtmlMsg" role="status" aria-live="polite"></p>
+</section>
+<section class="hcard admsec" aria-labelledby="admGbH">
+  <h2 id="admGbH">게임 차단 확장 프로그램</h2>
+  <p class="hint">Chrome · Edge Manifest V3 게임 차단 확장 프로그램(비밀번호 잠금 · PBKDF2-HMAC-SHA256) 설정 · 테스트 · ZIP 내려받기</p>
+  <div class="acts">
+    <button type="button" id="admGbToggleBtn" onclick="admToggleGameBlocker()">빌더 창 열기</button>
+  </div>
+  <p class="hint msgline" id="admGbMsg" role="status" aria-live="polite"></p>
+</section>
+<link rel="stylesheet" href="./css/style-04.css" id="macosGbWinStyles">
+<div id="gbMacWin" hidden role="dialog" aria-label="게임 차단 확장 프로그램 빌더 창">
+  <div class="gb-mac-bar" id="gbMacBar">
+    <div class="gb-mac-dots">
+      <button type="button" class="gb-mac-dot close" onclick="gbMacClose()" aria-label="창 닫기" title="닫기"><span>×</span></button>
+      <button type="button" class="gb-mac-dot min" onclick="gbMacMinimize()" aria-label="창 최소화" title="최소화"><span>−</span></button>
+      <button type="button" class="gb-mac-dot max" onclick="gbMacToggleMax()" aria-label="창 확대/복원" title="확대 / 복원"><span>+</span></button>
+    </div>
+    <div class="gb-mac-title">게임 차단 확장 프로그램 빌더</div>
+    <div></div>
+  </div>
+  <div class="gb-mac-body">
+    <div class="gb-mac-shield" aria-hidden="true"></div>
+    <iframe id="admGbFrame" title="게임 차단 확장 프로그램 빌더"></iframe>
+  </div>
+  <div class="gb-mac-resize" id="gbMacResize" aria-hidden="true"></div>
+</div>
+<section class="hcard admsec" aria-labelledby="admLogH">
+  <h2 id="admLogH">작업 기록 (감사 로그)</h2>
+  <p class="hint">초기화·백업 정리·암호 변경·일괄 수정·내보내기 등 주요 작업 최근 100건 브라우저 기록</p>
+  <div class="admlog-tools">
+    <div class="chips" id="admLogChips"></div>
+    <button type="button" style="margin-left:auto" onclick="admLogClear()">기록 비우기</button>
+  </div>
+  <ul class="admlog-list" id="admLogList"></ul>
+</section>
+</main>
+<main id="boardView" hidden>
+<div class="topbar"><h1>보드</h1><button type="button" class="gear" onclick="openSettings('board')" aria-label="보드 설정" title="보드 설정">⚙</button><button type="button" onclick="openFeatureGuide('board')">사용 안내 메모</button></div>
+<p class="lead">• 공지·할 일·메모 통합 게시판<br>• 브라우저 저장 · 백업 포함</p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-bn" aria-selected="true" onclick="boardTab('bn')">공지</button>
+  <button type="button" role="tab" id="tab-bt" aria-selected="false" onclick="boardTab('bt')">할 일</button>
+  <button type="button" role="tab" id="tab-bm" aria-selected="false" onclick="boardTab('bm')">메모</button>
+</div>
+<section id="pane-bn" role="tabpanel">
+  <form class="cmform" novalidate onsubmit="return bnAdd(event)">
+    <input type="text" id="bnTitle" placeholder="공지 제목" maxlength="200" autocomplete="off" aria-label="공지 제목">
+    <textarea id="bnBody" rows="2" maxlength="5000" placeholder="내용 (선택)" aria-label="공지 내용" style="flex:1 1 240px;font:inherit"></textarea>
+    <label>끝나는 날 <input type="date" id="bnEnd"></label>
+    <label class="alertopt"><input type="checkbox" id="bnPin"> 고정 (홈에도 보여요)</label>
+    <button class="add" type="submit">공지 올리기</button>
+  </form>
+  <p class="msg" id="bnMsg" role="status" aria-live="polite"></p>
+  <ul id="bnList"></ul>
+</section>
+<section id="pane-bt" role="tabpanel" hidden>
+  <form class="cmform" novalidate onsubmit="return btAdd(event)">
+    <input type="text" id="btText" placeholder="할 일" maxlength="200" autocomplete="off" aria-label="할 일">
+    <label>마감 <input type="date" id="btDue"></label>
+    <input type="text" id="btWho" list="btWhoList" placeholder="담당 (선택)" maxlength="40" autocomplete="off" aria-label="담당" size="10">
+    <datalist id="btWhoList"></datalist>
+    <label class="alertopt"><input type="checkbox" id="btStar"> ★ 중요</label>
+    <button class="add" type="submit">추가</button>
+  </form>
+  <p class="msg" id="btMsg" role="status" aria-live="polite"></p>
+  <div class="chips" id="btFilters" role="group" aria-label="보기"></div>
+  <p class="summary" id="btSum"></p>
+  <ul id="btList"></ul>
+</section>
+<section id="pane-bm" role="tabpanel" hidden>
+  <form class="cmform" novalidate onsubmit="return bmAdd(event)">
+    <textarea id="bmText" rows="2" maxlength="5000" placeholder="메모 내용" aria-label="메모 내용" style="flex:1 1 260px;font:inherit"></textarea>
+    <label>색 <select id="bmColor"><option value="0">노랑</option><option value="1">분홍</option><option value="2">하늘</option><option value="3">연두</option><option value="4">보라</option><option value="5">회색</option></select></label>
+    <button class="add" type="submit">메모 붙이기</button>
+  </form>
+  <p class="msg" id="bmMsg" role="status" aria-live="polite"></p>
+  <div id="bmList" class="bmgrid"></div>
+</section>
+</main>
+<main id="filesView" hidden>
+<div class="topbar"><h1>파일 저장</h1><button type="button" class="gear" onclick="openSettings('files')" aria-label="파일 저장 설정" title="파일 저장 설정">⚙</button><button type="button" onclick="openFeatureGuide('files')">사용 안내 메모</button></div>
+<p class="lead">• 데이터 백업·복원·별도 파일 보관<br>• 이 기기·브라우저 전용 (폰↔PC·다른 주소 자동 공유 안 됨)<br>• 기기 변경·브라우저 기록 삭제 전 백업 내보내기 권장</p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-fb" aria-selected="true" onclick="filesTab('fb')">백업·복원</button>
+  <button type="button" role="tab" id="tab-fu" aria-selected="false" onclick="filesTab('fu')">파일 보관함</button>
+</div>
+<section id="pane-fb" role="tabpanel">
+  <div id="fbBkStatus"></div>
+  <p class="msg" id="bkmsgHome" role="status" aria-live="polite"></p>
+  <div class="backup">
+    <button type="button" id="bkExport">백업 내보내기 (엑셀)</button>
+    <button type="button" id="bkToVaultBtn" onclick="saveBackupToVault()">보관함에 백업 저장</button>
+    <label class="filebtn2">백업 복원<input type="file" id="bkImport" accept=".xlsx,.xls"></label>
+    <button type="button" onclick="showTextBackup()">텍스트 백업/복원</button>
+    <span class="yhint">신청곡(연도별 시트)·검열 결과 단일 파일 저장·복원</span>
+  </div>
+  <div class="backup">
+    <label class="yhint alertopt"><input type="checkbox" id="bkToVault" checked onchange="fuSetSaveOnExport(this.checked)"> 엑셀 백업을 내보낼 때 ‘파일 보관함’에도 함께 저장</label>
+  </div>
+  <div class="backup">
+    <button type="button" id="bkAuto">자동 백업 파일 지정</button>
+    <button type="button" id="bkAutoPerm" hidden>자동 백업 권한 허용</button>
+    <span class="yhint" id="bkAutoState"></span>
+  </div>
+  <div class="fubk-note">
+    <span id="bkKeepHint"></span>
+    <button type="button" onclick="fuBkPruneAsk()">🔒 오래된 백업 정리</button>
+  </div>
+  <div id="bkBox" style="display:none;margin:8px 0">
+    <textarea id="bkTa" rows="6" style="width:100%;box-sizing:border-box;font-size:calc(12px * var(--fsk,1))" placeholder="백업 텍스트 붙여 넣은 뒤 ‘이 텍스트로 복원’ 클릭"></textarea>
+    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" onclick="copyTextBackup()">전체 복사</button>
+      <button type="button" onclick="restoreTextBackup()">이 텍스트로 복원</button>
+      <button type="button" onclick="document.getElementById('bkBox').style.display='none'">닫기</button>
+    </div>
+  </div>
+  <p class="hint hintlist">• 포함 항목: 신청곡·이벤트·검열 결과·가사·금지어·방송 편성·곡 링크·방송반 정보(메모 포함)·보드·설정<br>• 미포함: 암호<br>• ‘보관함에 백업 저장’·‘백업 내보내기’ → <b>파일 보관함 → 백업</b> 동시 저장</p>
+  <div id="fbStorageBreak"></div>
+</section>
+<section id="pane-fu" role="tabpanel" hidden>
+  <p class="note" id="fuWarn" role="alert" hidden></p>
+  <div class="fquota">
+    <div class="fquota-top">
+      <span id="fuQuotaText">보관함 용량 확인 중…</span>
+      <button type="button" onclick="openSettings('files')">용량 제한 설정</button>
+    </div>
+    <div class="fmeter" role="progressbar" id="fuMeter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fuMeterBar" style="width:0%"></i></div>
+    <span class="yhint" id="fuLimitHint"></span>
+  </div>
+  <div class="fuform">
+    <label class="dropzone" id="fuDrop" tabindex="0" role="button" aria-label="파일 선택 또는 끌어다 놓기">
+      <input type="file" id="fuFile" multiple onchange="fuAddFiles(this.files);this.value=''">
+      <strong>클릭 또는 파일 끌어다 놓기</strong>
+      <span id="fuDropHint">개별 파일 최대 10MB</span>
+    </label>
+    <div class="fuform-row">
+      <label class="sortlbl">분류 <select id="fuCat" aria-label="파일 분류">
+        <option value="일반">일반</option>
+        <option value="백업">백업</option>
+        <option value="음원">음원</option>
+        <option value="대본·큐시트">대본·큐시트</option>
+        <option value="문서">문서</option>
+        <option value="이미지">이미지</option>
+        <option value="기타">기타</option>
+      </select></label>
+      <input type="text" id="fuMemo" placeholder="파일 설명·메모 (선택)" maxlength="200" autocomplete="off" aria-label="파일 메모">
+    </div>
+  </div>
+  <p class="msg" id="fuMsg" role="status" aria-live="polite"></p>
+  <div class="toolbar">
+    <input type="search" id="fuQ" placeholder="파일명·메모 검색" autocomplete="off" aria-label="파일 검색" oninput="fuQuery=this.value;renderFu()">
+    <label class="sortlbl">정렬 <select id="fuSort" aria-label="파일 정렬" onchange="fuSortMode=this.value;renderFu()">
+      <option value="new">최신순</option>
+      <option value="old">오래된순</option>
+      <option value="name">이름순</option>
+      <option value="size">큰 용량순</option>
+      <option value="sizes">작은 용량순</option>
+    </select></label>
+    <div class="fgrp"><span>분류</span><div class="chips" id="fuCatChips"></div></div>
+    <button type="button" onclick="fuBulkAll()">전체 선택</button>
+    <button type="button" onclick="fuBkPruneAsk()" title="보관 개수 초과 오래된 백업 정리 (암호 필요)">🔒 백업 정리</button>
+  </div>
+  <p class="summary" id="fuSum"></p>
+  <div id="fuBulkBar" class="bulkbar" hidden></div>
+  <ul id="fuList"></ul>
+</section>
+</main>
+<main id="settingsView" hidden aria-label="설정">
+  <div class="mac-set-wrap">
+    <div class="mac-set-hero">
+      <div class="mac-set-hero-ico" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26">
+          <path d="M16 4.2l2.1 2.2 3-.3 1.2 2.8 2.8 1.2-.3 3L27 15.2l-2.2 2.1.3 3-2.8 1.2-1.2 2.8-3-.3L16 26.2l-2.1-2.2-3 .3-1.2-2.8-2.8-1.2.3-3L5 15.2l2.2-2.1-.3-3 2.8-1.2 1.2-2.8 3 .3L16 4.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="15.2" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div>
+        <h2 id="setHomeT">시스템 설정</h2>
+        <p class="mac-set-sub">화면, 바탕화면 위젯, 계절 배경 및 백업 환경을 관리합니다.</p>
+      </div>
+    </div>
+
+    <section class="mac-set-card">
+      <h3 class="mac-set-h">화면 · 위젯</h3>
+      <div class="setrow"><label for="sHomeFs">글씨 크기</label><select id="sHomeFs" onchange="setPref('home','fs',this.value)"><option value="sm">작게</option><option value="">보통</option><option value="lg">크게</option><option value="xl">아주 크게</option></select></div>
+<div class="setrow"><label for="sGrad">졸업식 날짜</label><input type="date" id="sGrad" onchange="club.info.graduation=this.value; saveClub(); if(window.suiteSync) suiteSync()"></div>
+<div class="setrow"><label>시간표·급식</label><button type="button" onclick="suiteAutoCfgDlg()">학교·API 등록</button></div>
+      <div class="setrow"><label for="sHomeWidget">오늘 방송 요약 위젯</label><input type="checkbox" id="sHomeWidget" onchange="setShowHomeWidget(this.checked)"></div>
+      <div class="setrow"><span>바탕화면 위젯 배치</span><button type="button" id="sHomeWgEditBtn" onclick="macToggleWidgetEdit(true)">위젯 편집</button></div>
+    </section>
+
+    <section class="mac-set-card">
+      <h3 class="mac-set-h">계절 배경</h3>
+      <p class="hint">계절별 시작 월·일 설정 (다음 계절 전날까지 매년 반복 적용)</p>
+      <div id="seasonSettings"></div>
+      <div class="setrow"><span>관측 위치 자동 설정</span><button type="button" id="observerLocate" onclick="requestObserverLocation()">현재 위치 다시 확인</button></div>
+      <p class="hint" id="observerInfo" role="status">위치 사용 불가 시 인천 기준 적용</p>
+      <div class="setrow"><label for="seasonStrength">풍경·모션 강도</label><span class="mac-set-range"><input id="seasonStrength" type="range" min="0" max="150" step="10" oninput="setSeasonStrength(this.value)"><output id="seasonStrengthValue"></output></span></div>
+      <div class="setrow"><label for="seasonMotionOn">계절 모션</label><input id="seasonMotionOn" type="checkbox" onchange="setSeasonMotion(this.checked)"></div>
+      <div class="setbtns">
+        <button type="button" onclick="resetSeasonDates()">기본 날짜로 되돌리기</button>
+        <button type="button" onclick="enterSceneMode()">배경만 보기</button>
+      </div>
+      <p id="seasonMsg" class="msg" role="status"></p>
+    </section>
+
+    <section class="mac-set-card">
+      <h3 class="mac-set-h">백업 · 보안</h3>
+      <div class="setbtns">
+        <button type="button" onclick="exportBackup()">지금 백업하기 (엑셀)</button>
+        <button type="button" onclick="restoreBackupFromSettings()">백업 파일 복원</button>
+        <button type="button" id="sHomeAuto" onclick="setAutoBtn()">자동 백업</button>
+        <button type="button" onclick="openGuide()">사용 안내</button>
+      </div>
+      <p class="hint" id="sHomeInfo"></p>
+      <p class="msg" id="setHomeMsg" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<dialog id="setMusicDlg" aria-labelledby="setMusicT"><div class="dwrap">
+  <div class="dhead"><h2 id="setMusicT">신청곡 설정</h2></div>
+  <label class="alertopt" style="display:block;margin:10px 0"><input type="checkbox" id="alertChk" onchange="setAlert(this.checked)"> 신청 시간 1분 전 알림 (모든 탭 공통)</label>
+  <div class="setrow"><label for="sMusicSort">목록 기본 정렬</label><select id="sMusicSort" onchange="setPref('music','sort',this.value)"><option value="reg">등록순</option><option value="regrev">등록 역순 (최근 먼저)</option><option value="time">신청 시간 빠른순</option><option value="timelate">신청 시간 느린순</option></select></div>
+  <div class="setrow"><label for="sMusicCooldown">최근 재생 곡 쿨타임 경고</label><span class="cdset"><select id="sMusicCooldown" onchange="setCooldownPreset(this.value)"><option value="0">끄기</option><option value="7">7일</option><option value="14">14일 (기본)</option><option value="30">30일</option><option value="custom">직접 입력</option></select><input type="number" id="sMusicCooldownCustom" min="1" max="365" step="1" inputmode="numeric" aria-label="쿨타임 일수" hidden onchange="setCooldownCustom(this.value)"><span id="sMusicCooldownUnit" hidden>일</span></span></div>
+  <p class="hint">홈의 ⚙ 전체 설정에서도 백업 열기 가능</p>
+  <div class="acts"><button type="button" class="pick" onclick="closeD('setMusicDlg')">닫기</button></div>
+</div></dialog>
+<dialog id="setClubDlg" aria-labelledby="setClubT"><div class="dwrap">
+  <div class="dhead"><h2 id="setClubT">방송반 설정</h2></div>
+  <div class="setrow"><label for="sClubFs">인수인계 메모 기본 글씨 크기</label><select id="sClubFs" onchange="setPref('club','memoFs',this.value)"><option value="sm">작게</option><option value="">보통</option><option value="lg">크게</option></select></div>
+  <p class="hint" id="sClubInfo"></p>
+  <div class="setbtns"><button type="button" onclick="cdbCheck()">저장 상태 확인</button></div>
+  <p class="msg" id="sClubMsg" role="status" aria-live="polite"></p>
+  <div class="acts"><button type="button" class="pick" onclick="closeD('setClubDlg')">닫기</button></div>
+</div></dialog>
+<dialog id="setBoardDlg" aria-labelledby="setBoardT"><div class="dwrap">
+  <div class="dhead"><h2 id="setBoardT">보드 설정</h2></div>
+  <label class="alertopt" style="display:block;margin:10px 0"><input type="checkbox" id="sBoardDone" onchange="setPref('board','hideDone',this.checked)"> 완료한 할 일은 ‘전체’ 보기에서 숨기기</label>
+  <label class="alertopt" style="display:block;margin:10px 0"><input type="checkbox" id="sBoardExp" onchange="setPref('board','hideExpired',this.checked)"> 게시 기간이 지난 공지 숨기기</label>
+  <label class="alertopt" style="display:block;margin:10px 0"><input type="checkbox" id="sBoardHome" onchange="setPref('board','homeNotice',this.checked)"> 홈 화면에 고정 공지 보여 주기</label>
+  <div class="acts"><button type="button" class="pick" onclick="closeD('setBoardDlg')">닫기</button></div>
+</div></dialog>
+<dialog id="setFilesDlg" aria-labelledby="setFilesT"><div class="dwrap">
+  <div class="dhead"><h2 id="setFilesT">파일 저장 설정</h2></div>
+  <div class="setrow"><label for="sFilesMaxFile">개별 파일 용량 제한</label><select id="sFilesMaxFile" onchange="fuSetLimit('maxFileMB',this.value)"><option value="1">1MB</option><option value="2">2MB</option><option value="5">5MB</option><option value="10">10MB (기본)</option><option value="20">20MB</option><option value="30">30MB</option><option value="50">50MB</option><option value="100">100MB</option></select></div>
+  <div class="setrow"><label for="sFilesMaxTotal">보관함 전체 용량 제한</label><select id="sFilesMaxTotal" onchange="fuSetLimit('maxTotalMB',this.value)"><option value="20">20MB</option><option value="50">50MB</option><option value="100">100MB (기본)</option><option value="200">200MB</option><option value="500">500MB</option></select></div>
+  <div class="setrow"><label for="sFilesMaxCount">최대 보관 파일 수</label><select id="sFilesMaxCount" onchange="fuSetLimit('maxCount',this.value)"><option value="20">20개</option><option value="50">50개 (기본)</option><option value="100">100개</option><option value="200">200개</option></select></div>
+  <label class="alertopt" style="display:block;margin:10px 0"><input type="checkbox" id="sFilesSaveBk" checked onchange="fuSetSaveOnExport(this.checked)"> 엑셀 백업 내보낼 때 파일 보관함에도 함께 저장</label>
+  <h3 class="seth">백업 자동 정리 (🔒 암호 필요)</h3>
+  <div class="setrow"><label for="sFilesBkKeep">백업 파일 최대 보관 개수</label><select id="sFilesBkKeep" onchange="fuBkSetKeep(this.value)"><option value="0">정리 안 함 (전체 보관)</option><option value="5">최근 5개만 보관</option><option value="10">최근 10개만 보관</option><option value="20">최근 20개만 보관</option><option value="30">최근 30개만 보관</option><option value="50">최근 50개만 보관</option></select></div>
+  <div class="setbtns"><button type="button" onclick="fuBkPruneAsk()">🔒 오래된 백업 지금 정리</button></div>
+  <p class="hint" id="sFilesBkInfo"></p>
+  <p class="hint" id="sFilesInfo"></p>
+  <p class="hint">용량 제한 낮춰도 기존 파일 유지 · 새로 올리는 파일부터 적용</p>
+  <div class="acts"><button type="button" class="pick" onclick="closeD('setFilesDlg')">닫기</button></div>
+</div></dialog>
+<dialog id='guideDlg' aria-labelledby='guideT'>
+  <div class='dwrap guide' id='guideScroll'>
+    <div class='guide-sticky'>
+      <div class='dhead'>
+        <h2 id='guideT'>사용 안내</h2>
+        <div class='acts'><button type='button' onclick='closeGuide()'>닫기</button></div>
+      </div>
+      <nav class='guide-toc' aria-label='사용 안내 목차'>
+        <button type='button' class='is-on' data-gtoc='g-start' onclick='guideJump("g-start",this)'>1. 시작</button>
+        <button type='button' data-gtoc='g-common' onclick='guideJump("g-common",this)'>2. 공통</button>
+        <button type='button' data-gtoc='g-req' onclick='guideJump("g-req",this)'>3. 신청곡</button>
+        <button type='button' data-gtoc='g-res' onclick='guideJump("g-res",this)'>4. 검열·가사</button>
+        <button type='button' data-gtoc='g-ev' onclick='guideJump("g-ev",this)'>5. 이벤트</button>
+        <button type='button' data-gtoc='g-q' onclick='guideJump("g-q",this)'>6. 편성·통계</button>
+        <button type='button' data-gtoc='g-script' onclick='guideJump("g-script",this)'>7. 대본·프롬프터</button>
+        <button type='button' data-gtoc='g-club' onclick='guideJump("g-club",this)'>8. 방송반</button>
+        <button type='button' data-gtoc='g-board' onclick='guideJump("g-board",this)'>9. 보드</button>
+        <button type='button' data-gtoc='g-cal' onclick='guideJump("g-cal",this)'>10. 캘린더</button>
+        <button type='button' data-gtoc='g-files' onclick='guideJump("g-files",this)'>11. 파일·백업</button>
+        <button type='button' data-gtoc='g-set' onclick='guideJump("g-set",this)'>12. 설정</button>
+      </nav>
+    </div>
+
+    <div class='guide-summary'>
+      <strong>한눈에 보기</strong>
+      <ul>
+        <li>• 아침 방송 신청곡 검열·편성·대본·당번·파일을 한곳에서 관리</li>
+        <li>• 설치·로그인 없음 · 이 기기·브라우저 자동 저장</li>
+        <li>• 폰↔PC·다른 주소 자동 공유 안 됨 → 주기적 백업 권장</li>
+      </ul>
+    </div>
+
+    <div class='guide-grid'>
+      <section class='guide-card' id='g-start'>
+        <h3><span class='guide-num'>1</span>바로 시작하기</h3>
+        <ol class='guide-olist'>
+          <li class='guide-item'><b>신청곡 목록</b> → 곡명 입력(아티스트 선택) → <b>곡 등록</b></li>
+          <li class='guide-item'><b>검열</b> 버튼 선택 → ✓(통과) · △(주의) · ✕(불가)</li>
+          <li class='guide-item'><b>방송 편성</b> → 방송 날짜 선택 → 곡 담기 → <b>방송 모드 시작</b></li>
+          <li class='guide-item'>방송 완료 → <b>재생</b> ○ 표시 (✕: 재생 안 함)</li>
+          <li class='guide-item'>홈 <b>파일 저장 → 백업·복원</b>에서 백업 파일 저장</li>
+        </ol>
+      </section>
+
+      <section class='guide-card' id='g-common'>
+        <h3><span class='guide-num'>2</span>화면 공통</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>← 홈</b>: 첫 화면(기능 카드·오늘 방송 요약·공지·저장 용량) 이동</li>
+          <li class='guide-item'><b>🔍 검색 (Ctrl+K)</b>: 곡·이벤트·공지·할 일·파일 통합 검색</li>
+          <li class='guide-item'><b>연도 선택 (◀ ▶)</b>: 연도별 이벤트 목록 분리 보관</li>
+          <li class='guide-item'><b>📅 방송 캘린더</b>: 홈 상단 아이콘으로 월간 일정 이동</li>
+          <li class='guide-item'><b>⚙ 설정</b>: 홈·각 화면별 맞춤 설정 열기</li>
+          <li class='guide-item'><b>금지어 관리</b>: 가사 내 금지 요소 후보 단어 추가·삭제</li>
+          <li class='guide-item'><b>사용 안내 메모</b>: 화면별 안내 확인 + 내 메모 저장</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-req'>
+        <h3><span class='guide-num'>3</span>신청곡 목록</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>월 선택 (◀ ▶)</b>: 1개월 단위 보관 · 겹치는 이벤트 곡 함께 표시</li>
+          <li class='guide-item'><b>등록 옵션</b>
+            <ul class='guide-sub'>
+              <li>- 구분: 신청곡 · 선곡 · 이벤트곡(이벤트·학년-반 동시 기록)</li>
+              <li>- 신청 시간 입력: 오전 7·8시와 분 → 1분 전 팝업 알림</li>
+              <li>- 사연·전할 말: 방송 대본에 함께 불러오기 가능</li>
+            </ul>
+          </li>
+          <li class='guide-item'><b>검열·재생 규칙</b>
+            <ul class='guide-sub'>
+              <li>- ✓·△·✕ 클릭 → 같은 곡 전체 신청 즉시 반영</li>
+              <li>- 같은 버튼 재클릭 → 해제 (잠깐 <b>되돌리기</b> 표시)</li>
+              <li>- 검열 선택 후 ○ 가능 · ✕ 곡은 재생 ‘안 함’ 고정</li>
+              <li>- ○·✕ 표시 곡 → 흐리게 표시·목록 하단 정렬</li>
+            </ul>
+          </li>
+          <li class='guide-item'><b>중복곡·쿨타임</b>
+            <ul class='guide-sub'>
+              <li>- 중복곡 자동 삭제 안 함 (곡명 옆 ‘중복 ×N’ / ‘중복?’ 표시)</li>
+              <li>- <b>중복곡 관리</b>: 같은 곡(아티스트 통일) · 다른 곡(제외) 처리</li>
+              <li>- 최근 재생 곡 재신청 시 쿨타임 경고 표시</li>
+            </ul>
+          </li>
+          <li class='guide-item'><b>삭제</b>: <b>삭제</b> → <b>정말 삭제?</b> 두 번 누르기 · 재생 ○/✕ 표시 곡은 삭제 불가</li>
+<li class='guide-item'><b>찾기·기타</b>: 검색 · 빠른 필터 · 다중 필터 · 정렬 · 이전 달 미재생곡 확인</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-res'>
+        <h3><span class='guide-num'>4</span>검열 결과 목록 · 자동 가사</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>기준 저장소</b>: 곡명+아티스트명 1건씩 통합 보관 · 재등록 시 자동 적용</li>
+          <li class='guide-item'><b>엑셀 넣기</b>: 첫 줄 제목 제외 · 열 순서(곡명, 아티스트명, 검열결과)</li>
+          <li class='guide-item'><b>곡 링크</b>: ‘…’ 메뉴 → 편집본 · YouTube · 뮤직비디오 링크 저장(곡명 클릭 시 바로 열기)</li>
+          <li class='guide-item'><b>자동 가사 검색 (LRCLIB)</b>
+            <ul class='guide-sub'>
+              <li>- 곡 등록 시 가사 자동 검색 → 명확한 일치 곡 자동 저장</li>
+              <li>- 저장 직후 금지어 후보 자동 확인</li>
+              <li>- 구별 필요·미검색 곡 → <b>확인 목록</b> 따로 보관</li>
+              <li>- 후보 선택 · 곡명 수정 · 직접 입력 지원</li>
+            </ul>
+          </li>
+          <li class='guide-item'><b>중복곡 관리</b>: 곡명 동일·아티스트 상이 곡 통일 또는 ‘중복 아님’ 숨기기</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-ev'>
+        <h3><span class='guide-num'>5</span>이벤트 목록</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>이벤트 추가하기</b>: 이름 · 기간(시작~종료일) · 표시 통계 선택</li>
+          <li class='guide-item'><b>신청 기록</b>: 학년-반(예: 2-3) · 이름(선택) · 곡명 · 구분 · 신청 시간</li>
+          <li class='guide-item'><b>이벤트 메모</b>: 자동 저장 · ‘메모 있음’ 표시 · 백업 포함</li>
+          <li class='guide-item'><b>검색·필터</b>: 이벤트별 독립 검색어 기억 · 검열/재생/구분 필터</li>
+          <li class='guide-item'><b>통계·리포트</b>: 전체 신청 · 참여 반 · 중복 곡 · 최다 곡/반/✓ 반 · 검열 합계(공동 1위 모두 표시) · 인쇄/PDF</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-q'>
+        <h3><span class='guide-num'>6</span>방송 편성 · 대시보드</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>방송 날짜 선택</b>: 날짜별 대기열 따로 구성 (‘오늘’ 버튼 바로가기)</li>
+          <li class='guide-item'><b>대기열 구성</b>: 검색·검열 필터로 곡 선택 → 대기열 추가 · 순서 조정</li>
+          <li class='guide-item'><b>방송 모드 시작</b>: 진행 전용 화면 · 재생 완료 체크</li>
+          <li class='guide-item'><b>연동·복사</b>: 오늘 당번 · 연결 파일 · 방송 체크리스트 표시 · <b>편성표 복사</b></li>
+          <li class='guide-item'><b>대시보드</b>: 월별 신청 추이 · 검열 비율 · 인기 곡/반/신청자 · 미등록 가사 수 · 월간 리포트 인쇄/PDF</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-script'>
+        <h3><span class='guide-num'>7</span>대본 · 프롬프터</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>대본 만들기</b>: 오늘 편성 곡·사연 자동 불러오기 · 자유 편집</li>
+          <li class='guide-item'><b>템플릿</b>: 자주 쓰는 멘트 저장·불러오기·보관함 관리</li>
+          <li class='guide-item'><b>프롬프터 단축키</b>
+            <ul class='guide-sub'>
+              <li>- Space: 재생 / 정지</li>
+              <li>- ↑ / ↓: 줄 이동</li>
+              <li>- + / -: 스크롤 속도 조절</li>
+              <li>- R: 처음으로 · Esc: 정지·닫기</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-club'>
+        <h3><span class='guide-num'>8</span>방송반 정보</h3>
+        <ul class='guide-list'>
+                    <li class='guide-item'><b>기본 정보</b>: 입력 시 자동 저장</li>
+          <li class='guide-item'><b>인수인계</b>: 서식 메모(<b>B</b> · 1. · • · -) · 첨부 파일(1개 2MB · 전체 3MB · 최대 10개)</li>
+          <li class='guide-item'><b>방송 일지</b>: 방송 전 체크리스트 항목 편집 · 기본 항목 복원 · 최근 일지 확인</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-board'>
+        <h3><span class='guide-num'>9</span>보드</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>공지</b>: 주요 안내 게시 (설정으로 홈 상단 표시·기간 지난 공지 숨기기)</li>
+          <li class='guide-item'><b>할 일</b>: 업무 등록 · 완료 체크 (설정으로 완료 항목 숨기기)</li>
+          <li class='guide-item'><b>메모</b>: 간단한 기록 보관 · 수정 · 삭제</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-cal'>
+        <h3><span class='guide-num'>10</span>방송 캘린더</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'>날짜 클릭 → 휴방일 · 사유 · 메모 저장</li>
+          <li class='guide-item'>저장한 휴방 정보 → 홈 상단 요약 위젯 즉시 반영</li>
+          <li class='guide-item'>당번 · 이벤트 · 편성 곡 수 월간 확인 및 당번표 바로가기</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-files'>
+        <h3><span class='guide-num'>11</span>파일 저장 · 백업 · 복원</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>백업 내보내기 (엑셀)</b>: 전체 데이터 → <code>.xlsx</code> 저장 (복원 시 병합)</li>
+          <li class='guide-item'><b>보관함에 백업 저장</b>: 백업 파일을 파일 보관함에도 동시 보관</li>
+          <li class='guide-item'><b>텍스트 백업/복원</b>: 전체 복사 보관 · 붙여넣기 복원</li>
+          <li class='guide-item'><b>자동 백업 파일 지정</b>: 변경 시 지정 파일에 자동 저장</li>
+          <li class='guide-item'><b>파일 보관함</b>: 선택/끌어다 놓기 업로드 · 미리보기 · 내려받기 · 정보 수정 · 전체 선택/ZIP 받기</li>
+          <li class='guide-item'><b>저장 용량</b>: 홈·백업 탭에서 전체 사용량·분류별 비중 확인</li>
+        </ul>
+      </section>
+
+      <section class='guide-card' id='g-set'>
+        <h3><span class='guide-num'>12</span>설정 · 저장 안내</h3>
+        <ul class='guide-list'>
+          <li class='guide-item'><b>전체 설정</b>: 글씨 크기 · 홈 요약 위젯 · 관측 위치 · 계절 풍경/모션 강도 · 계절 시작일 · 배경만 보기</li>
+          <li class='guide-item'><b>신청곡 설정</b>: 1분 전 알림 · 기본 정렬 · 최근 재생 곡 쿨타임 경고</li>
+          <li class='guide-item'><b>방송반 설정</b>: 메모 글씨 크기 · 저장 상태 확인</li>
+          <li class='guide-item'><b>보드 설정</b>: 완료 할 일 숨기기 · 지난 공지 숨기기 · 홈 공지 표시</li>
+          <li class='guide-item'><b>파일 저장 설정</b>: 개별/전체 용량 · 최대 개수 · 백업 보관함 동시 저장 · 백업 최대 보관 개수</li>
+          <li class='guide-item'><b>화면·저장 원칙</b>: 기기 설정 무관 동일 밝은 화면 · 이 기기·브라우저 전용 저장</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</dialog>
+<dialog id="editDlg" aria-labelledby="editT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="editT">곡 정보 수정</h2></div>
+    <div class="editgrid">
+      <label>곡명<input type="text" id="eTitle" autocomplete="off"></label>
+      <label>아티스트명 (선택)<input type="text" id="eArtist" autocomplete="off"></label>
+      <label>구분<select id="eKind"><option value="req">신청곡</option><option value="pick">선곡</option><option value="">미지정</option></select></label>
+      <label>신청 시간<span class="reqbox"><select id="eHour"></select><input type="number" id="eMin" min="0" max="59" step="1" inputmode="numeric" placeholder="분" aria-label="신청 시간 분"> 분</span></label>
+      <label class="editfull">신청 사연·전할 말 (선택)<textarea id="eStory" rows="3" maxlength="500" placeholder="방송 중 함께 소개할 사연을 적어 확인"></textarea></label>
+    </div>
+    <p class="note" id="editSongMsg" role="alert"></p>
+    <div class="askactions"><button type="button" onclick="editClose()">취소</button> <button type="button" class="pick" onclick="saveEdit()">저장</button></div>
+  </div>
+</dialog>
+<dialog id="askDlg" aria-labelledby="askT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="askT">곡명이 같은 곡이 있음</h2></div>
+    <p class="hint" id="askHint"></p>
+    <div id="askBody"></div>
+    <div class="askactions"><button type="button" onclick="askClose()">적용 안 함</button></div>
+  </div>
+</dialog>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="dlgT">중복곡 관리</h2><div class="acts"><button type="button" onclick="refreshDup()">새로고침</button><button type="button" onclick="closeDup()">닫기</button></div></div>
+    <p class="hint hintlist">• 대상: 검열 결과 목록 내 곡명 동일·아티스트 상이 곡<br>• 같은 곡: 아티스트명 통일·통합<br>• 다른 곡: ‘중복 아님’ 숨기기<br>• 삭제 시 신청곡·이벤트 검열 표시도 동시 해제</p>
+    <p class="hint" id="dupMsg" role="status" aria-live="polite"></p>
+    <div id="dupBody"></div>
+  </div>
+</dialog>
+
+<dialog id="resEditDlg" aria-labelledby="resEditT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="resEditT">검열 결과 수정</h2></div>
+    <div style="display:grid;gap:10px;margin:8px 0">
+      <label>곡명 <input type="text" id="reTitle" autocomplete="off" style="width:100%;box-sizing:border-box"></label>
+      <label>아티스트명 <input type="text" id="reArtist" autocomplete="off" style="width:100%;box-sizing:border-box"></label>
+      <label>검열 결과 <select id="reRes"><option value="ok">✓ 통과</option><option value="tri">△ 주의</option><option value="x">✕ 불가</option></select></label>
+    </div>
+    <p class="hint" id="reMsg"></p>
+    <div class="askactions"><button type="button" onclick="closeD('resEditDlg')">취소</button> <button type="button" class="pick" onclick="saveResEdit()">저장</button></div>
+  </div>
+</dialog>
+<dialog id="dupMgrDlg" aria-labelledby="dupMgrT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="dupMgrT">중복곡 관리</h2><div class="acts"><button type="button" onclick="closeD('dupMgrDlg')">닫기</button></div></div>
+    <p class="hint" id="dupMgrMsg"></p>
+    <div id="dupMgrBody"></div>
+  </div>
+</dialog>
+<dialog id="dupAskDlg" aria-labelledby="dupAskT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="dupAskT">중복?</h2></div>
+    <p id="dupAskMsg"></p>
+    <div id="dupAskList"></div>
+    <div class="askactions" id="dupAskBtns"></div>
+  </div>
+</dialog>
+<dialog id="unifyDlg" aria-labelledby="unifyT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="unifyT">같은 곡으로 묶기</h2></div>
+    <p class="hint" id="unifyMsg"></p>
+    <div id="unifyBody"></div>
+    <p class="note" id="unifyErr" role="alert"></p>
+    <div class="askactions"><button type="button" onclick="unifyCancel()">취소</button> <button type="button" class="pick" onclick="unifyOk()">이 아티스트로 통일</button></div>
+  </div>
+</dialog>
+<dialog id="copyRecDlg" aria-labelledby="copyRecT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="copyRecT">같은 곡명의 다른 곡이 있음</h2></div>
+    <p class="hint" id="copyRecMsg"></p>
+    <div id="copyRecList"></div>
+    <div class="askactions"><button type="button" onclick="copyRecClose()">닫기</button> <button type="button" onclick="copyRecPick(-1)">곡명만 복사</button></div>
+  </div>
+</dialog>
+<dialog id="soonDlg" aria-labelledby="soonT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="soonT">신청 시간 알림</h2></div>
+    <div id="soonList"></div>
+    <div class="askactions"><button type="button" class="pick" onclick="soonClose()">확인</button></div>
+  </div>
+</dialog>
+<dialog id="evDlg" aria-labelledby="evT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="evT">이벤트 추가하기</h2></div>
+    <div class="editgrid">
+      <label>이벤트 이름<input type="text" id="evName" autocomplete="off" placeholder="예: 크리스마스 신청곡 이벤트"></label>
+      <label>시작일<input type="date" id="evStart"></label>
+      <label>종료일<input type="date" id="evEnd"></label>
+    </div>
+    <div class="statset" role="group" aria-label="표시할 통계"><h3>이 이벤트에서 표시할 통계</h3><div id="evStatBox"></div></div>
+    <p class="note" id="evMsg" role="alert"></p>
+    <div class="askactions"><button type="button" onclick="evDlgClose()">취소</button> <button type="button" class="pick" onclick="saveEv()">저장</button></div>
+  </div>
+</dialog>
+<dialog id="enDlg" aria-labelledby="enT">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="enT">신청 내용 수정</h2></div>
+    <div class="editgrid">
+      <label>학년-반<input type="text" id="enCls" autocomplete="off"></label>
+      <label>이름<input type="text" id="enPerson" autocomplete="off"></label>
+      <label>곡명<input type="text" id="enTitle" autocomplete="off"></label>
+      <label>아티스트명 (선택)<input type="text" id="enArtist" autocomplete="off"></label>
+      <label>구분<select id="enKind"><option value="req">신청곡</option><option value="pick">선곡</option></select></label>
+      <label>신청 시간<span class="reqbox" style="display:flex;gap:6px;align-items:center"><select id="enHour"><option value="">없음</option><option value="8">오전 8시</option><option value="7">오전 7시</option></select><input type="number" id="enMin" min="0" max="59" step="1" inputmode="numeric" placeholder="분" style="width:80px"> 분</span></label>
+      <label class="editfull">신청 사연·전할 말 (선택)<textarea id="enStory" rows="3" maxlength="500" placeholder="방송 중 함께 소개할 사연을 적어 확인"></textarea></label>
+    </div>
+    <p class="note" id="enMsg" role="alert"></p>
+    <div class="askactions"><button type="button" onclick="enDlgClose()">취소</button> <button type="button" class="pick" onclick="saveEn()">저장</button></div>
+  </div>
+</dialog>
+
+<script src="./js/script-02.js"></script>
+<script src="./js/script-03.js"></script>
+<link rel="stylesheet" href="./css/style-05.css">
+<script src="./js/script-04.js"></script>
+<dialog id="featureGuideDlg"><div class="dwrap"><div class="dhead"><h2 id="featureGuideTitle">사용 안내 메모</h2></div>
+<p id="featureGuideText"></p><label class="lnkin">내 메모<textarea id="featureGuideMemo" rows="5" maxlength="5000"></textarea></label>
+<div class="acts"><button type="button" onclick="saveFeatureGuide()">저장</button><button type="button" onclick="closeD('featureGuideDlg')">닫기</button></div><p id="featureGuideStatus" role="status"></p></div></dialog>
+<script src="./js/script-05.js"></script>
+<link rel="stylesheet" href="./css/style-06.css" id="unified-type-and-surfaces">
+<link rel="stylesheet" href="./css/style-07.css">
+<link rel="stylesheet" href="./css/style-08.css">
+<link rel="stylesheet" href="./css/style-09.css" id="opaque-ui">
+<link rel="stylesheet" href="./css/style-10.css" id="seasonal-theme">
+<dialog id="cooldownDlg" aria-labelledby="cooldownT"><div class="dwrap">
+  <div class="dhead"><h2 id="cooldownT">최근 재생 기록</h2><button type="button" onclick="closeD('cooldownDlg')">닫기</button></div>
+  <p class="hint" id="cooldownHint"></p>
+  <div id="cooldownBody"></div>
+  <div class="acts"><button type="button" class="pick" onclick="closeD('cooldownDlg')">확인</button></div>
+</div></dialog>
+<dialog id="storyDlg" aria-labelledby="storyT"><div class="dwrap">
+  <div class="dhead"><h2 id="storyT">신청 사연</h2><button type="button" onclick="closeD('storyDlg')">닫기</button></div>
+  <div id="storyBody" class="storydlg-body"></div>
+  <div class="acts"><button type="button" class="pick" onclick="closeD('storyDlg')">닫기</button></div>
+</div></dialog>
+<link rel="stylesheet" href="./css/style-11.css" id="phase1-styles">
+<script id="phase1-features" src="./js/script-06.js"></script>
+
+<!-- ===== Phase 2: 대본·프롬프터 (아침 방송 음악 검열 탭 내부에 배치) ===== -->
+<div id="scriptView">
+  <div class="sc-subtabs" role="tablist" aria-label="대본 및 프롬프터 하위 메뉴">
+    <button type="button" role="tab" id="tab-sc-build" aria-selected="true" aria-controls="pane-sc-build" onclick="scriptTab('sc-build')">대본 만들기</button>
+    <button type="button" role="tab" id="tab-sc-prompt" aria-selected="false" aria-controls="pane-sc-prompt" onclick="scriptTab('sc-prompt')">프롬프터</button>
+    <button type="button" role="tab" id="tab-sc-tpl" aria-selected="false" aria-controls="pane-sc-tpl" onclick="scriptTab('sc-tpl')">템플릿</button>
+    <button type="button" class="sc-sub-note" onclick="openFeatureGuide('script')">사용 안내 메모</button>
+  </div>
+
+  <section id="pane-sc-build" role="tabpanel" aria-labelledby="tab-sc-build">
+    <div class="sc-card sc-bar-card">
+      <div class="sc-date-row">
+        <label class="sc-inline-lbl">대본 날짜 <input type="date" id="scDate" onchange="scChangeDate(this.value)"></label>
+        <button type="button" onclick="scGoToday()">오늘</button>
+        <span id="scQueueBadge" class="sc-badge">편성 0곡</span>
+      </div>
+      <div class="sc-acts">
+        <button type="button" class="pick" onclick="scImportQueue()">편성·사연 불러오기</button>
+        <button type="button" onclick="scFillDefault()">기본 틀 채우기</button>
+        <button type="button" onclick="scOpenSaveTpl()">템플릿 저장</button>
+        <button type="button" onclick="scCopyAll(this)">전체 복사</button>
+        <button type="button" onclick="scDownloadTxt()">TXT 저장</button>
+        <button type="button" class="sc-go-prompt" onclick="scriptTab('sc-prompt')">프롬프터 열기 ▶</button>
+      </div>
+      <p id="scMsg" class="sc-msg" role="status"></p>
+    </div>
+
+    <div class="sc-add-row" role="group" aria-label="대본 블록 추가">
+      <button type="button" onclick="scAddBlock('opening')">+ 시작 인사</button>
+      <button type="button" onclick="scAddBlock('song')">+ 곡 소개</button>
+      <button type="button" onclick="scAddBlock('corner')">+ 알림·코너 (날씨·급식)</button>
+      <button type="button" onclick="scAddBlock('closing')">+ 끝인사</button>
+    </div>
+
+    <div id="scBlockList" class="sc-blocks"></div>
+
+    <div class="sc-card sc-foot-sum">
+      <span id="scSummaryText">블록 0개 · 총 0자 · 예상 시간 약 0초</span>
+      <button type="button" class="sc-danger-btn" onclick="scAskClearDay()">이 날짜 대본 비우기</button>
+    </div>
+  </section>
+
+  <section id="pane-sc-prompt" role="tabpanel" aria-labelledby="tab-sc-prompt" hidden>
+    <div id="scPromptShell" class="sc-prompt-shell">
+      <div class="sc-prompt-bar">
+        <div class="sc-pb-group">
+          <button type="button" id="scPlayBtn" class="pick" onclick="scTogglePlay()">▶ 재생</button>
+          <button type="button" onclick="scResetScroll()">처음으로</button>
+          <span id="scCurSecBadge" class="sc-badge">대기 중</span>
+        </div>
+        <div class="sc-pb-group">
+          <label class="sc-slider">속도 <input id="scSpeed" type="range" min="10" max="140" step="5" value="35" oninput="scSetSpeed(this.value)"><span id="scSpeedVal">35</span></label>
+          <label class="sc-slider">글자 <input id="scSize" type="range" min="24" max="72" step="2" value="38" oninput="scSetSize(this.value)"><span id="scSizeVal">38</span>px</label>
+        </div>
+        <div class="sc-pb-group">
+          <button type="button" id="scToneBtn" onclick="scToggleTone()">집중 다크</button>
+          <button type="button" id="scFullBtn" onclick="scToggleFull()">전체 화면</button>
+        </div>
+      </div>
+      <div id="scPromptViewport" class="sc-viewport" tabindex="0" aria-label="프롬프터 대본 화면">
+        <div class="sc-guide-line" aria-hidden="true"></div>
+        <div id="scPromptContent" class="sc-prompt-content"></div>
+      </div>
+      <p class="sc-hotkey-hint">단축키: <kbd>Space</kbd> 재생/정지 · <kbd>↑</kbd><kbd>↓</kbd> 위치 이동 · <kbd>+</kbd><kbd>-</kbd> 속도 조절 · <kbd>R</kbd> 처음으로 · <kbd>Esc</kbd> 정지/전체 화면 닫기</p>
+    </div>
+  </section>
+
+  <section id="pane-sc-tpl" role="tabpanel" aria-labelledby="tab-sc-tpl" hidden>
+    <div class="sc-card">
+      <div class="sc-card-head">
+        <h2>템플릿 보관함</h2>
+        <button type="button" class="pick" onclick="scOpenSaveTpl()">현재 대본 저장</button>
+      </div>
+      <p class="sc-sub">자주 쓰는 시작 인사·알림·끝인사 구성을 저장해 두고 다시 불러온다.</p>
+      <div id="scTplList" class="sc-tpl-grid"></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="scTplSaveDlg">
+  <div class="dwrap">
+    <div class="dhead"><h2>템플릿 저장</h2></div>
+    <p class="sc-sub">현재 날짜 대본 구성을 템플릿으로 저장</p>
+    <label class="lnkin">템플릿 이름<input id="scTplNameInput" type="text" maxlength="40" placeholder="예: 월요일 아침 방송 기본" onkeydown="if(event.key==='Enter'){event.preventDefault();scConfirmSaveTpl();}"></label>
+    <p id="scTplSaveMsg" class="sc-msg err" role="status"></p>
+    <div class="acts">
+      <button type="button" class="pick" onclick="scConfirmSaveTpl()">저장</button>
+      <button type="button" onclick="closeD('scTplSaveDlg')">취소</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="scConfirmDlg">
+  <div class="dwrap">
+    <div class="dhead"><h2 id="scConfirmTitle">확인</h2></div>
+    <p id="scConfirmDesc" class="sc-sub"></p>
+    <div class="acts">
+      <button type="button" id="scConfirmYes" class="sc-danger-btn" onclick="scRunConfirm()">확인</button>
+      <button type="button" onclick="closeD('scConfirmDlg')">취소</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ===== Phase 3: 월간 방송·휴방·당번 캘린더 ===== -->
+<main id="calView" hidden>
+  <div class="topbar">
+    
+    <h1>방송 캘린더</h1>
+    <button type="button" class="topnote" onclick="openFeatureGuide('cal')">사용 안내 메모</button>
+  </div>
+  <p class="lead">운동회·현장체험학습·방학 등 휴방일·당번·이벤트·편성 곡 수 월간 관리</p>
+
+  <div class="cal-layout">
+    <div class="cal-main sc-card">
+      <div class="cal-head">
+        <div class="cal-nav">
+          <button type="button" onclick="calMoveMonth(-1)" aria-label="이전 달">◀</button>
+          <h2 id="calMonthTitle">2026년 12월</h2>
+          <button type="button" onclick="calMoveMonth(1)" aria-label="다음 달">▶</button>
+        </div>
+        <button type="button" onclick="calGoToday()">오늘로</button>
+      </div>
+      <div id="calStatsRow" class="cal-stats"></div>
+      <div class="cal-legend">
+        <span><i class="cal-dot off"></i>휴방</span>
+        <span><i class="cal-dot ev"></i>이벤트</span>
+        <span><i class="cal-dot q"></i>편성 곡</span>
+        
+      </div>
+      <div class="cal-weekdays" aria-hidden="true">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+      </div>
+      <div id="calGrid" class="cal-grid" role="grid" aria-label="월간 방송 달력"></div>
+    </div>
+
+    <aside class="cal-detail sc-card" aria-label="선택 날짜 상세 설정">
+      <div class="sc-card-head">
+        <h2 id="calSelTitle">날짜 선택</h2>
+        <span id="calSelBadge" class="sc-badge">방송일</span>
+      </div>
+      <label class="cal-off-chk"><input type="checkbox" id="calOffChk"> 이 날짜를 <b>휴방일</b>로 지정</label>
+      <div class="cal-tag-presets" role="group" aria-label="휴방 사유 빠른 선택">
+        <button type="button" onclick="calSetTag('운동회')">운동회</button>
+        <button type="button" onclick="calSetTag('학예회')">학예회</button>
+        <button type="button" onclick="calSetTag('현장체험학습')">현장체험학습</button>
+        <button type="button" onclick="calSetTag('공휴일')">공휴일</button>
+        <button type="button" onclick="calSetTag('행사')">행사</button>
+        <button type="button" onclick="calSetTag('방학')">방학</button>
+      </div>
+      <label class="sc-field">사유<input type="text" id="calTagInp" maxlength="24" placeholder="예: 운동회, 현장체험학습"></label>
+      <label class="sc-field">메모<textarea id="calNoteInp" rows="3" maxlength="300" placeholder="전달 사항이나 메모를 적는다."></textarea></label>
+      <div class="sc-acts">
+        <button type="button" class="pick" onclick="calSaveSelected()">저장</button>
+        <button type="button" onclick="calClearSelected()">기록 삭제</button>
+      </div>
+      <p id="calMsg" class="sc-msg" role="status"></p>
+
+      <hr class="cal-sep">
+      <div id="calSelInfo" class="cal-info"></div>
+      <div class="sc-acts" style="margin-top:10px">
+        <button type="button" onclick="calOpenQueue()">이 날 편성</button>
+        <button type="button" onclick="calOpenScript()">이 날 대본</button>
+        <button type="button" onclick="openFeature('club','cd')">당번표</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<link rel="stylesheet" href="./css/style-12.css" id="phase23-styles">
+
+<script id="phase23-features" src="./js/script-07.js"></script>
+
+<link rel="stylesheet" href="./css/style-13.css" id="lrclib-styles">
+
+<script id="lrclib-features" src="./js/script-08.js"></script>
+<link rel="stylesheet" href="./css/style-14.css" id="macAppDockStyles">
+<div id="macAppDockWrap" aria-label="하단 독">
+  <nav id="macAppDock" aria-label="빠른 앱 전환">
+    <button type="button" class="mac-dock-item" data-dock="music" data-tip="음악 검열" aria-label="음악 검열" onclick="macDockOpen('music')">
+      <span class="mac-dock-tile" style="background:linear-gradient(180deg,#fb7185 0%,#f43f5e 48%,#e11d48 100%)">
+        <svg viewBox="0 0 32 32" width="28" height="28">
+          <path d="M12 22.5V9.5l13-3v13" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="9.5" cy="22.8" rx="3.8" ry="2.9" transform="rotate(-14 9.5 22.8)" fill="#ffffff"/>
+          <ellipse cx="22.5" cy="19.8" rx="3.8" ry="2.9" transform="rotate(-14 22.5 19.8)" fill="#ffffff"/>
+        </svg>
+      </span>
+      <span class="mac-dock-dot" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="mac-dock-item" data-dock="club" data-tip="방송반 정보" aria-label="방송반 정보" onclick="macDockOpen('club')">
+      <span class="mac-dock-tile" style="background:linear-gradient(180deg,#34d399 0%,#10b981 55%,#059669 100%)">
+        <svg viewBox="0 0 32 32" width="29" height="29">
+          <circle cx="13" cy="11.5" r="4.2" fill="#ffffff"/>
+          <path d="M5.5 24.5c0-4 3.4-6.8 7.5-6.8s7.5 2.8 7.5 6.8" fill="#ffffff"/>
+          <circle cx="22.5" cy="12.5" r="3" fill="rgba(255,255,255,.78)"/>
+          <path d="M21 24.5c.3-2.9 2.2-4.9 5.5-5" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="mac-dock-dot" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="mac-dock-item" data-dock="board" data-tip="보드" aria-label="보드" onclick="macDockOpen('board')">
+      <span class="mac-dock-tile tile-notes">
+        <span class="tile-notes-top"></span>
+        <span class="tile-notes-lines"><i></i><i></i><i></i></span>
+      </span>
+      <span class="mac-dock-dot" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="mac-dock-item" data-dock="files" data-tip="파일 저장" aria-label="파일 저장" onclick="macDockOpen('files')">
+      <span class="mac-dock-tile" style="background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);border:1px solid rgba(15,23,42,.08)">
+        <svg viewBox="0 0 32 32" width="32" height="32">
+          <path d="M4 10a2.5 2.5 0 0 1 2.5-2.5H12l2.2 2.6h11.3A2.5 2.5 0 0 1 28 12.6V22a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V10Z" fill="#38bdf8"/>
+          <rect x="4" y="12.2" width="24" height="12.8" rx="3" fill="#0ea5e9"/>
+          <rect x="5" y="12.6" width="22" height="1.2" rx=".6" fill="rgba(255,255,255,.45)"/>
+        </svg>
+      </span>
+      <span class="mac-dock-dot" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="mac-dock-item" data-dock="cal" data-tip="캘린더" aria-label="캘린더" onclick="macDockOpen('cal')">
+      <span class="mac-dock-tile tile-cal">
+        <span class="tile-cal-top" id="macDockCalDow">오늘</span>
+        <span class="tile-cal-day" id="macDockCalDay">--</span>
+      </span>
+      <span class="mac-dock-dot" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="mac-dock-item" data-dock="settings" data-tip="설정" aria-label="설정" onclick="macDockOpen('settings')">
+      <span class="mac-dock-tile" style="background:linear-gradient(180deg,#e2e8f0 0%,#94a3b8 56%,#475569 100%)">
+        <svg viewBox="0 0 32 32" width="28" height="28">
+          <defs>
+            <linearGradient id="macSetGearBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+          </defs>
+          <path d="M16 4.8l1.9 2.3 2.9-.3 1.1 2.7 2.7 1.1-.3 2.9L26.6 16l-2.3 1.9.3 2.9-2.7 1.1-1.1 2.7-2.9-.3L16 26.6l-1.9-2.3-2.9.3-1.1-2.7-2.7-1.1.3-2.9L5.4 16l2.3-1.9-.3-2.9 2.7-1.1 1.1-2.7 2.9.3L16 4.8Z" fill="url(#macSetGearBg)" stroke="#334155" stroke-width="1.1" stroke-linejoin="round"/>
+          <circle cx="16" cy="16" r="5.6" fill="#475569" stroke="#f8fafc" stroke-width="1.2"/>
+          <circle cx="16" cy="16" r="2.7" fill="#e2e8f0"/>
+        </svg>
+      </span>
+      <span class="mac-dock-dot" aria-hidden="true"></span>
+    </button>
+    <span class="mac-dock-sep" id="macDockAdminSep" aria-hidden="true" hidden></span>
+    <button type="button" class="mac-dock-item" data-dock="admin" data-tip="관리자" aria-label="관리자" onclick="macDockOpen('admin')" hidden>
+      <span class="mac-dock-tile" style="background:linear-gradient(180deg,#e2e8f0 0%,#94a3b8 58%,#64748b 100%)">
+        <svg viewBox="0 0 32 32" width="28" height="28">
+          <circle cx="16" cy="16" r="10.2" fill="#475569"/>
+          <circle cx="16" cy="16" r="7.2" fill="#cbd5e1"/>
+          <path d="M16 7.5v3M16 21.5v3M7.5 16h3M21.5 16h3M10 10l2.1 2.1M19.9 19.9 22 22M22 10l-2.1 2.1M12.1 19.9 10 22" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="3" fill="#334155"/>
+        </svg>
+      </span>
+      <span class="mac-dock-dot" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="mac-dock-item" data-dock="blocker" data-tip="게임 차단 빌더" aria-label="게임 차단 빌더" onclick="macDockOpen('blocker')" hidden>
+      <span class="mac-dock-tile" style="background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 58%,#0f172a 100%)">
+        <svg viewBox="0 0 32 32" width="27" height="27">
+          <path d="M16 4.5 25.5 8.2v7.3c0 6.2-4.1 10.6-9.5 12-5.4-1.4-9.5-5.8-9.5-12V8.2L16 4.5Z" fill="#ffffff"/>
+          <path d="m11.8 16.1 2.8 2.9 5.8-6.1" fill="none" stroke="#1d4ed8" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="mac-dock-dot" aria-hidden="true"></span>
+    </button>
+  </nav>
+</div>
+<div class="mac-dock-tip" id="macDockTip" aria-hidden="true"></div>
+<script id="macAppDockScript" src="./js/script-09.js"></script>
+<link rel="stylesheet" href="./css/style-15.css" id="macDesktopStyles">
+
+<header id="macMenuBar" aria-label="상단 메뉴 바">
+  <div class="mac-mb-left">
+    <span class="mac-mb-brand">
+      <svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <circle cx="9" cy="9" r="3" fill="currentColor"/>
+        <path d="M5.1 5.1a5.5 5.5 0 0 0 0 7.8M12.9 5.1a5.5 5.5 0 0 1 0 7.8M2.8 2.8a8.8 8.8 0 0 0 0 12.4M15.2 2.8a8.8 8.8 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span>아침 방송</span>
+    </span>
+    <span class="mac-mb-active" id="macMenuActiveApp">바탕화면</span>
+  </div>
+  <div class="mac-mb-right">
+    <button type="button" class="mac-mb-search" onclick="openGlobalSearch()" aria-label="통합 검색" title="통합 검색 (Ctrl+K)"><span class="mac-mb-search-lbl">🔍 <span>검색…</span></span><span class="mac-mb-search-kbd">Ctrl+K</span></button>
+    <button type="button" class="mac-mb-btn mac-mb-hide-sm" onclick="enterSceneMode('menubar')" aria-label="배경만 보기" title="배경만 보기">배경</button>
+    <button type="button" class="mac-mb-btn" onclick="openSettings('home')" aria-label="전체 설정" title="전체 설정">⚙</button>
+    <span class="mac-mb-clock" id="macMenuClock"></span>
+  </div>
+</header>
+
+<div id="macWgToolbar" hidden role="toolbar" aria-label="위젯 편집 도구"></div>
+<div id="macWgOverlay" hidden aria-hidden="true"></div>
+
+<button type="button" id="skyCelestialHit" hidden aria-label="" tabindex="-1"></button>
+<section id="macAdminPad" aria-label="숫자 키패드"></section>
+
+<script id="macDesktopScript" src="./js/script-10.js"></script>
+<link rel="stylesheet" href="./css/style-16.css" id="appleLiquidGlassStyles">
+<script id="appleLiquidGlassScript" src="./js/script-11.js"></script>
+<link rel="stylesheet" href="./css/style-17.css" id="suite-ext-styles">
+<script id="suite-ext-features" src="./js/script-12.js"></script>
+<link rel="stylesheet" href="./css/style-18.css" id="ui-fixes">
+<script id="ui-fixes-fit" src="./js/script-13.js"></script>
+<link rel="stylesheet" href="./css/style-19.css" id="ui-wg-shape">
+<link rel="stylesheet" href="./css/style-20.css" id="liquid-glass-all">
+<link rel="stylesheet" href="./css/style-21.css" id="censor-strong">
+<script id="song-find" src="./js/script-14.js"></script>
+<link rel="stylesheet" href="./css/style-22.css" id="glass-finish">
+<script id="glass-and-search-updates" src="./js/script-15.js"></script>
+
+<script id="spotify-integration" src="./js/script-16.js"></script>
+
+<script id="catalog-workflow" src="./js/script-17.js"></script>
+
+</body>
+</html>

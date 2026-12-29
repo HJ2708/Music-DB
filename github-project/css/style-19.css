@@ -1,0 +1,20 @@
+
+body.mac-os-desktop #homeView :is(#homeQueue,#homeMeal,#homeStat,#homeStorageBreak,#homeTimetable,#homeSummary){container:wg / size}
+@container wg (min-width:260px){
+  #homeStat .hs{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+  #homeStat .hs .hsm{grid-column:1;grid-row:2} #homeStat .hs button{grid-column:2;grid-row:1 / span 2}
+}
+@container wg (min-aspect-ratio:7/4) and (min-width:260px){
+  #homeQueue ul{display:grid!important;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}
+}
+@container wg (max-width:240px){
+  .homesum-grid{grid-template-columns:1fr!important}
+  body.mac-os-desktop #homeView #homeTimetable ul{grid-template-columns:1fr!important;grid-template-rows:none!important;grid-auto-flow:row!important}
+}
+@container wg (max-aspect-ratio:1/1) and (min-height:240px){
+  .homesum-grid{grid-template-columns:1fr!important}
+  body.mac-os-desktop #homeView #homeTimetable ul{grid-template-columns:1fr!important;grid-template-rows:none!important;grid-auto-flow:row!important}
+}
+@container wg (min-width:460px){
+  body.mac-os-desktop #homeView #homeTimetable ul{grid-template-columns:repeat(3,1fr)!important;grid-template-rows:repeat(2,auto)!important}
+}

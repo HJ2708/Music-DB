@@ -1,0 +1,11 @@
+{
+  "name": "morning-broadcast-manager",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node serve.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
