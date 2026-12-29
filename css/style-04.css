@@ -1,0 +1,141 @@
+
+#gbMacWin{
+  position:fixed;
+  z-index:9990;
+  display:flex;
+  flex-direction:column;
+  background:#f8fafc;
+  border:1px solid rgba(15,23,42,.18);
+  border-radius:14px;
+  box-shadow:0 28px 80px rgba(15,23,42,.28),0 6px 20px rgba(15,23,42,.12);
+  overflow:hidden;
+  min-width:340px;
+  min-height:320px;
+  transition:opacity .16s ease,transform .16s cubic-bezier(.16,1,.3,1);
+}
+#gbMacWin[hidden]{display:none!important}
+#gbMacWin.is-max{
+  left:12px!important;
+  top:12px!important;
+  width:calc(100vw - 24px)!important;
+  height:calc(100vh - 96px)!important;
+  border-radius:12px;
+}
+.gb-mac-bar{
+  height:40px;
+  flex:0 0 40px;
+  display:grid;
+  grid-template-columns:84px 1fr 84px;
+  align-items:center;
+  padding:0 14px;
+  background:linear-gradient(180deg,#f1f5f9 0%,#e2e8f0 100%);
+  border-bottom:1px solid rgba(15,23,42,.12);
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+  touch-action:none;
+}
+.gb-mac-bar:active{cursor:grabbing}
+.gb-mac-dots{display:flex;align-items:center;gap:8px}
+.gb-mac-dot{
+  width:14px!important;
+  height:14px!important;
+  min-width:14px!important;
+  min-height:14px!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:999px!important;
+  border:1px solid rgba(0,0,0,.15)!important;
+  cursor:pointer;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:calc(9.5px * var(--fsk,1));
+  line-height:1;
+  color:rgba(0,0,0,.55);
+  box-shadow:none!important;
+}
+.gb-mac-dot span{opacity:0;transition:opacity .12s ease;font-weight:700;pointer-events:none}
+.gb-mac-dots:hover .gb-mac-dot span,
+.gb-mac-dot:hover span,
+.gb-mac-dot:focus-visible span{opacity:1!important}
+.gb-mac-dot.close{background:#ff5f57!important}
+.gb-mac-dot.min{background:#febc2e!important}
+.gb-mac-dot.max{background:#28c840!important}
+.gb-mac-title{
+  text-align:center;
+  font-size:calc(13px * var(--fsk,1));
+  font-weight:600;
+  color:#334155;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  pointer-events:none;
+}
+.gb-mac-body{
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  background:#f8fafc;
+}
+.gb-mac-body iframe{
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  background:#f8fafc;
+}
+.gb-mac-shield{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  display:none;
+  background:transparent;
+}
+#gbMacWin.is-busy .gb-mac-shield{display:block}
+.gb-mac-resize{
+  position:absolute;
+  right:0;
+  bottom:0;
+  width:18px;
+  height:18px;
+  cursor:nwse-resize;
+  z-index:3;
+  touch-action:none;
+}
+.gb-mac-resize::after{
+  content:"";
+  position:absolute;
+  right:4px;
+  bottom:4px;
+  width:8px;
+  height:8px;
+  border-right:2px solid rgba(71,85,105,.45);
+  border-bottom:2px solid rgba(71,85,105,.45);
+  border-radius:1px;
+}
+#gbMacWin.is-max .gb-mac-resize{display:none}
+#gbMacDock{
+  position:fixed;
+  left:50%;
+  bottom:16px;
+  transform:translateX(-50%);
+  z-index:9989;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 14px;
+  background:rgba(15,23,42,.88);
+  color:#f8fafc;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:12px;
+  font-size:calc(13px * var(--fsk,1));
+  font-weight:600;
+  cursor:pointer;
+  box-shadow:0 12px 32px rgba(15,23,42,.26);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+#gbMacDock:hover{background:rgba(15,23,42,.96)}
+#gbMacDock[hidden]{display:none!important}

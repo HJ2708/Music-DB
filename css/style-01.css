@@ -1,0 +1,1 @@
+:where(body,button,input,select,textarea){font-size:calc(15px * var(--fsk,1))}

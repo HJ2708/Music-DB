@@ -1,0 +1,571 @@
+
+/* Unified four-season aesthetic across all UI surfaces, controls, and accents */
+html:root{
+  --s-surface:#f8fbfe;
+  --s-surface-2:#eef4fa;
+  --s-line:#c8d8e8;
+  --s-line-strong:#8daec9;
+  --s-ink:#1c3149;
+  --s-sub:#4f6882;
+  --s-btn-bg:#f0f5fa;
+  --s-btn-bg-hover:#e1ebf4;
+  --s-btn-line:#b8cce0;
+  --s-btn-line-hover:#94b1ce;
+  --s-btn-ink:#213752;
+  --s-acc:#2f5480;
+  --s-acc-hover:#244368;
+  --s-acc-line:#27476d;
+  --s-shadow:rgba(47,84,128,.16);
+  --s-shadow-soft:rgba(47,84,128,.09);
+  --s-backdrop:rgba(28,49,73,.36);
+}
+html:root[data-scene-season="spring"]{
+  --s-surface:#fff9fb;
+  --s-surface-2:#fdf1f5;
+  --s-line:#ecd0dc;
+  --s-line-strong:#d497b0;
+  --s-ink:#42212e;
+  --s-sub:#7c5263;
+  --s-btn-bg:#fdf2f5;
+  --s-btn-bg-hover:#f7dfe7;
+  --s-btn-line:#e6bccd;
+  --s-btn-line-hover:#d497b0;
+  --s-btn-ink:#5c2d3e;
+  --s-acc:#a94c6b;
+  --s-acc-hover:#923d5a;
+  --s-acc-line:#963f5d;
+  --s-shadow:rgba(169,76,107,.17);
+  --s-shadow-soft:rgba(169,76,107,.09);
+  --s-backdrop:rgba(66,33,46,.34);
+}
+html:root[data-scene-season="summer"]{
+  --s-surface:#f7fcfd;
+  --s-surface-2:#ebf6f9;
+  --s-line:#b8dbe6;
+  --s-line-strong:#6fadbf;
+  --s-ink:#163946;
+  --s-sub:#466f7d;
+  --s-btn-bg:#eef8fb;
+  --s-btn-bg-hover:#daf0f6;
+  --s-btn-line:#9ac7d6;
+  --s-btn-line-hover:#6fadbf;
+  --s-btn-ink:#1a4757;
+  --s-acc:#1a6d87;
+  --s-acc-hover:#14586e;
+  --s-acc-line:#155a70;
+  --s-shadow:rgba(26,109,135,.17);
+  --s-shadow-soft:rgba(26,109,135,.09);
+  --s-backdrop:rgba(22,57,70,.35);
+}
+html:root[data-scene-season="autumn"]{
+  --s-surface:#fffbf7;
+  --s-surface-2:#faf0e5;
+  --s-line:#e5cab0;
+  --s-line-strong:#c79668;
+  --s-ink:#422817;
+  --s-sub:#7c583e;
+  --s-btn-bg:#fbf3ea;
+  --s-btn-bg-hover:#f3e1cf;
+  --s-btn-line:#dbb693;
+  --s-btn-line-hover:#c79668;
+  --s-btn-ink:#59371f;
+  --s-acc:#9e562b;
+  --s-acc-hover:#854621;
+  --s-acc-line:#894923;
+  --s-shadow:rgba(158,86,43,.17);
+  --s-shadow-soft:rgba(158,86,43,.09);
+  --s-backdrop:rgba(66,40,23,.36);
+}
+html:root[data-scene-season="winter"]{
+  --s-surface:#f8fbfe;
+  --s-surface-2:#edf4fa;
+  --s-line:#c8d8e8;
+  --s-line-strong:#8faec9;
+  --s-ink:#1c3149;
+  --s-sub:#4f6882;
+  --s-btn-bg:#f0f5fa;
+  --s-btn-bg-hover:#e0ebf5;
+  --s-btn-line:#b6cbe0;
+  --s-btn-line-hover:#8faec9;
+  --s-btn-ink:#203651;
+  --s-acc:#2f5480;
+  --s-acc-hover:#244368;
+  --s-acc-line:#27476d;
+  --s-shadow:rgba(47,84,128,.17);
+  --s-shadow-soft:rgba(47,84,128,.09);
+  --s-backdrop:rgba(28,49,73,.38);
+}
+
+/* Keep core semantic CSS variables synchronized with the current season */
+html:root,
+html:root[data-scene-season],
+html:root[data-scene-season][data-theme="dark"],
+html:root[data-scene-season][data-scene-night]{
+  --ui-surface:var(--s-surface);
+  --ui-control:var(--s-btn-bg);
+  --panel:var(--s-surface)!important;
+  --bg:var(--s-surface-2)!important;
+  --ink:var(--s-ink)!important;
+  --sub:var(--s-sub)!important;
+  --line:var(--s-line)!important;
+  --acc:var(--s-acc)!important;
+  --accink:#fff!important;
+}
+
+/* Cards, panels, toolbars, forms, list items, and metric boxes */
+html body :where(.hcard,.hs,.storagecard,.statset,.evcard,.dcard,.stbreak,.toolbar,form,.cmform,.dm,.bulkbar,li){
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,var(--s-surface)),var(--s-surface))!important;
+  border-color:var(--s-line)!important;
+  color:var(--s-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 2px 8px var(--s-shadow-soft);
+}
+html body .hcard{
+  border-radius:14px;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .16s ease;
+}
+html body .hcard:hover{
+  border-color:var(--s-line-strong)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 6px 18px var(--s-shadow);
+  transform:translateY(-1px);
+}
+html body .hs,
+html body .storagecard,
+html body .statset,
+html body .evcard,
+html body .dcard,
+html body .toolbar,
+html body form,
+html body .cmform,
+html body .dm,
+html body .bulkbar{
+  border-radius:12px;
+}
+html body .bulkbar{
+  border-color:var(--s-acc)!important;
+  box-shadow:0 6px 18px var(--s-shadow);
+}
+html body .evbody{border-top-color:var(--s-line)!important}
+html body .evbody form{
+  background:var(--s-surface-2)!important;
+  box-shadow:none;
+}
+html body .stbreak{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body .storewarn{
+  background:var(--s-surface)!important;
+  color:var(--s-ink);
+  border-radius:12px;
+  box-shadow:0 2px 8px var(--s-shadow-soft);
+}
+html body li.qrow.dropat{outline-color:var(--s-acc)!important}
+html body li.hl{outline-color:var(--s-acc)!important}
+
+/* Dialogs, popovers, and dropdown menus */
+html body :where(dialog,[popover],.more[open].menu){
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,var(--s-surface)),var(--s-surface))!important;
+  border-color:var(--s-line)!important;
+  color:var(--s-ink)!important;
+  border-radius:14px;
+  box-shadow:0 14px 36px var(--s-shadow),inset 0 1px 0 rgba(255,255,255,.82);
+}
+html body dialog::backdrop{
+  background:var(--s-backdrop)!important;
+  backdrop-filter:blur(2px);
+}
+html body .dgroup,
+html body .drow,
+html body .urow,
+html body .soonitem{
+  border-color:var(--s-line)!important;
+}
+
+/* Inputs, selects, textareas, and checkboxes */
+html body :where(input:not([type="checkbox"]):not([type="range"]),select,textarea){
+  background-color:color-mix(in srgb,#fff 68%,var(--s-surface-2))!important;
+  border-color:var(--s-line)!important;
+  color:var(--s-ink)!important;
+  border-radius:10px;
+  box-shadow:inset 0 1px 2px var(--s-shadow-soft);
+  transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+html body :where(input:not([type="checkbox"]):not([type="range"]),select,textarea)::placeholder{
+  color:var(--s-sub)!important;
+  opacity:.82;
+}
+html body :where(input:not([type="checkbox"]):not([type="range"]),select,textarea):focus{
+  border-color:var(--s-acc)!important;
+  background-color:#fff!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--s-acc) 18%,transparent);
+}
+html body input[type="checkbox"]:not(:checked){
+  background-color:color-mix(in srgb,#fff 75%,var(--s-surface))!important;
+  border-color:var(--s-line-strong)!important;
+}
+html body input[type="checkbox"]:checked{
+  background-color:var(--s-acc)!important;
+  border-color:var(--s-acc)!important;
+}
+html body input[type="range"]{
+  accent-color:var(--s-acc);
+}
+
+/* Chips, tags, links, stat boxes, progress tracks, and preview frames */
+html body :where(.hchip,.tag.sel,.tag.cat,.stat,.cdm,.qfile-chip,.fuprev,.admlog-tag){
+  background-color:var(--s-surface-2)!important;
+  border-color:var(--s-line)!important;
+  color:var(--s-ink)!important;
+}
+html body .tag.req{
+  background-color:var(--s-acc)!important;
+  color:#fff!important;
+}
+html body .lnk{
+  background-color:var(--s-surface-2)!important;
+  border-color:var(--s-line)!important;
+  color:var(--s-acc)!important;
+}
+html body .lnk.fu{
+  border-color:var(--s-acc)!important;
+  color:var(--s-acc)!important;
+}
+html body .dtrack{
+  background-color:var(--s-surface-2)!important;
+  border:1px solid color-mix(in srgb,var(--s-line) 75%,transparent);
+}
+html body .dtrack i:not(.c-ok):not(.cur):not(.c-tri):not(.c-x){
+  background:linear-gradient(90deg,var(--s-acc),color-mix(in srgb,#fff 22%,var(--s-acc)))!important;
+}
+html body .empty{
+  background:color-mix(in srgb,var(--s-surface) 58%,transparent)!important;
+  border-color:var(--s-line-strong)!important;
+  border-radius:12px;
+  color:var(--s-sub)!important;
+}
+html body .rpt-tbl th{
+  background:var(--s-surface-2)!important;
+  color:var(--s-ink)!important;
+  border-color:var(--s-line)!important;
+}
+html body .name a.tlink{
+  text-decoration-color:var(--s-line-strong)!important;
+}
+html body .hname,
+html body .hsl,
+html body .summary b,
+html body .stat b,
+html body .dm b,
+html body .dcard h3,
+html body .dhead h2{
+  color:var(--s-ink);
+}
+html body .hdesc,
+html body .hsm,
+html body .stat small,
+html body .dm span,
+html body .artist,
+html body .why,
+html body .ptime,
+html body .grp>span,
+html body .fgrp>span,
+html body .sortlbl,
+html body .evmeta,
+html body .evmemo label,
+html body .editgrid label,
+html body .lnkin{
+  color:var(--s-sub);
+}
+
+/* Daytime headings and labels sitting directly on the seasonal background */
+html:root:not([data-scene-night]) :where(main >.topbar h1,main >.lead,main >.homeh,main >.yearbar > span,main >.msg,main >.summary,main >.hint){
+  color:var(--s-ink);
+}
+html:root:not([data-scene-night]) :where(main >.lead,main >.hint,main >.yhint,main >.yearbar.yhint){
+  color:var(--s-sub);
+}
+
+/* Regular buttons & secondary file button */
+html body :where(
+  button:not([role="tab"]):not(.hopen):not(.pick):not(.add):not(.sure):not(.on):not(.on-present):not(.on-late):not(.on-absent),
+.filebtn2
+):not([aria-pressed="true"]){
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 62%,var(--s-btn-bg)),var(--s-btn-bg))!important;
+  color:var(--s-btn-ink)!important;
+  border-color:var(--s-btn-line)!important;
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 1px 2px var(--s-shadow);
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease;
+}
+html body :where(
+  button:not([role="tab"]):not(.hopen):not(.pick):not(.add):not(.sure):not(.on):not(.on-present):not(.on-late):not(.on-absent),
+.filebtn2
+):not([aria-pressed="true"]):not(:disabled):hover{
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 44%,var(--s-btn-bg-hover)),var(--s-btn-bg-hover))!important;
+  border-color:var(--s-btn-line-hover)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 3px 8px var(--s-shadow);
+  transform:translateY(-1px);
+}
+html body :where(
+  button:not([role="tab"]):not(.hopen):not(.pick):not(.add):not(.sure):not(.on):not(.on-present):not(.on-late):not(.on-absent),
+.filebtn2
+):not([aria-pressed="true"]):not(:disabled):active{
+  transform:translateY(0);
+  box-shadow:inset 0 1px 2px var(--s-shadow);
+}
+
+/* Primary & selected accent buttons */
+html body :where(
+.pick,
+.add,
+.filebtn,
+.chips button[aria-pressed="true"],
+.chips button.on,
+.fuprev-tabs button[aria-pressed="true"],
+.gs-cats button[aria-pressed="true"],
+.ontimer-modes button[aria-pressed="true"],
+.admlog-tools button[aria-pressed="true"],
+.seg.p-o[aria-pressed="true"]
+){
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,var(--s-acc)),var(--s-acc))!important;
+  color:#fff!important;
+  border-color:var(--s-acc-line)!important;
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 2px 6px var(--s-shadow);
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease;
+}
+html body :where(
+.pick,
+.add,
+.filebtn,
+.chips button[aria-pressed="true"],
+.chips button.on,
+.fuprev-tabs button[aria-pressed="true"],
+.gs-cats button[aria-pressed="true"],
+.ontimer-modes button[aria-pressed="true"],
+.admlog-tools button[aria-pressed="true"],
+.seg.p-o[aria-pressed="true"]
+):not(:disabled):hover{
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 10%,var(--s-acc-hover)),var(--s-acc-hover))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 4px 10px var(--s-shadow);
+  transform:translateY(-1px);
+}
+html body :where(.pick,.add,.filebtn):not(:disabled):active{
+  transform:translateY(0);
+}
+
+/* Preserve semantic buttons, card openers, and transparent tabs/homestat */
+html body button:disabled{opacity:.52;transform:none!important;box-shadow:none!important}
+html body .qfile-chip button{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  transform:none!important;
+  color:var(--s-ink)!important;
+}
+html body .bmc button{
+  background:rgba(255,255,255,.6)!important;
+  border-color:rgba(0,0,0,.2)!important;
+  box-shadow:none!important;
+  transform:none!important;
+  color:#222!important;
+}
+html body .hcard .hopen{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+html body .tabs,
+html body .homestat,
+html body .tabs button,
+html body .tabs button[role="tab"],
+html body .tabs button[aria-selected="true"]{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  transform:none!important;
+  border-radius:0!important;
+}
+html body .tabs{border-bottom-color:color-mix(in srgb,var(--s-line-strong) 48%,transparent)!important}
+html body .tabs button{color:var(--s-sub)!important;border-bottom-color:transparent!important}
+html body .tabs button[aria-selected="true"]{color:var(--s-ink)!important;border-bottom-color:var(--s-acc)!important}
+
+/* Nighttime: keep cards white/seasonal with dark text and sky text crisp white */
+html:root[data-scene-night] :where(main >.topbar h1,main >.lead,main >.homeh,main >.yearbar > span,main >.msg,main >.summary,main >.hint,main >.empty){
+  color:#eef3f9!important;
+}
+html:root[data-scene-night] .empty{
+  background:rgba(255,255,255,.08)!important;
+  border-color:rgba(255,255,255,.35)!important;
+}
+html:root[data-scene-night] .tabs{border-bottom-color:rgba(255,255,255,.35)!important}
+html:root[data-scene-night].tabs button{color:rgba(255,255,255,.82)!important}
+html:root[data-scene-night].tabs button[aria-selected="true"]{color:#fff!important;border-bottom-color:color-mix(in srgb,#fff 80%,var(--s-acc))!important}
+html body :where(button,input,select,textarea,.filebtn,.filebtn2):focus-visible{
+  outline-color:var(--s-acc)!important;
+}
+
+/* Feature boxes & panels across all tabs (Home, Music, Club, Board, Files, Admin) */
+html body :where(
+.fquota,
+.fuform,
+.qfiles,
+.qepanel,
+.bcl-box,
+.bcl-logcard,
+.bk-alert:not(.warn):not(.bad),
+.ontimer:not(.is-warn):not(.is-over),
+.onnext,
+.onfiles,
+.admpw-box,
+.admlog-row,
+.att-row,
+.fu-lkrow,
+.rpt-kpi,
+.fuprev-tblwrap
+){
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 52%,var(--s-surface)),var(--s-surface))!important;
+  border-color:var(--s-line)!important;
+  border-radius:12px;
+  color:var(--s-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 2px 8px var(--s-shadow-soft);
+}
+html body .qepanel{
+  background:color-mix(in srgb,var(--s-surface-2) 86%,transparent)!important;
+  border-style:dashed!important;
+  border-color:var(--s-line-strong)!important;
+  box-shadow:none!important;
+}
+html body .bcl-box > summary{color:var(--s-ink)}
+html body .bcl-item{color:var(--s-ink)}
+html body .bcl-item.done span{color:var(--s-sub)}
+html body .bcl-meta,
+html body .bcl-ref,
+html body .bcl-note,
+html body .fmeta,
+html body .fubk-note,
+html body .att-sub,
+html body .att-note,
+html body .admlog-ts,
+html body .admlog-dt,
+html body .onmeta,
+html body .onwhy,
+html body .onfiles-lbl,
+html body .ontimer-sub,
+html body .ontimer-est,
+html body .rpt-kpi span,
+html body .rpt-sub,
+html body .fquota-top{
+  color:var(--s-sub);
+}
+html body :where(.fquota-top b,.ontimer-sub b,.ontimer-est:not(.short):not(.ok) b,.rpt-kpi b,.att-name,.admpw-val,.dropzone strong){
+  color:var(--s-ink);
+}
+html body .ontimer-est{border-top-color:var(--s-line)!important}
+html body .ontimer:not(.is-warn):not(.is-over) .ontimer-big{color:var(--s-acc)}
+html body .ontimer.is-warn{border-radius:12px;box-shadow:0 2px 8px rgba(217,119,6,.12)}
+html body .ontimer.is-over{border-radius:12px;box-shadow:0 2px 8px rgba(192,57,43,.14)}
+html body .bk-alert.warn,
+html body .bk-alert.bad{border-radius:12px}
+
+/* Dropzone & quota / storage breakdown meters */
+html body .dropzone{
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 50%,var(--s-surface-2)),var(--s-surface-2))!important;
+  border-color:var(--s-line-strong)!important;
+  border-radius:12px;
+  color:var(--s-ink)!important;
+  transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease;
+}
+html body .dropzone:hover,
+html body .dropzone:focus-within,
+html body .dropzone.over{
+  border-color:var(--s-acc)!important;
+  background:var(--s-surface)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--s-acc) 14%,transparent);
+}
+html body .dropzone span{color:var(--s-sub)!important}
+html body .fmeter,
+html body .stbreak-stack,
+html body .mstack-track{
+  background-color:var(--s-surface-2)!important;
+  border-color:var(--s-line)!important;
+}
+html body .fmeter i:not(.warn):not(.bad){
+  background:linear-gradient(90deg,var(--s-acc),color-mix(in srgb,#fff 22%,var(--s-acc)))!important;
+}
+html body .stbreak-row{color:var(--s-ink)}
+html body .stbreak-sz{color:var(--s-sub)}
+
+/* Tables (Attendance stats, Reports, File preview) & Settings dividers */
+html body :where(.att-stats-tbl th,.att-stats-tbl td,.rpt-tbl td,.fuprev-tbl th,.fuprev-tbl td,.setrow){
+  border-color:var(--s-line)!important;
+}
+html body :where(.att-stats-tbl th,.fuprev-tbl th){
+  background-color:var(--s-surface-2)!important;
+  color:var(--s-ink)!important;
+}
+html body .seth{color:var(--s-ink);border-bottom-color:var(--s-line)!important}
+
+/* Home notices (button styled as seasonal notice card) */
+html body .hnotice{
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,var(--s-surface)),var(--s-surface))!important;
+  border-color:var(--s-line)!important;
+  border-left:4px solid var(--warn)!important;
+  border-radius:12px!important;
+  color:var(--s-ink)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 2px 8px var(--s-shadow-soft)!important;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .12s ease;
+}
+html body .hnotice:hover{
+  border-color:var(--s-line-strong)!important;
+  border-left-color:var(--warn)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.84),0 4px 12px var(--s-shadow)!important;
+  transform:translateY(-1px);
+}
+html body .hnotice span{color:var(--s-sub)!important}
+
+/* Global search rows, tags, kbd hints & radial quick menu items */
+html body .gs-tag,
+html body .gs-kbd{
+  background-color:var(--s-surface-2)!important;
+  border-color:var(--s-line)!important;
+  color:var(--s-sub)!important;
+}
+html body .gs-item{
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,var(--s-surface)),var(--s-surface))!important;
+  border-color:var(--s-line)!important;
+  border-radius:10px!important;
+  color:var(--s-ink)!important;
+  box-shadow:none!important;
+}
+html body .gs-item:hover,
+html body .gs-item.active{
+  border-color:var(--s-acc)!important;
+  background:color-mix(in srgb,var(--s-acc) 10%,var(--s-surface))!important;
+  transform:none!important;
+}
+html body .aring-item{
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,var(--s-surface)),var(--s-surface))!important;
+  border-color:var(--s-line-strong)!important;
+  border-radius:999px!important;
+  color:var(--s-ink)!important;
+  box-shadow:0 4px 14px var(--s-shadow)!important;
+}
+html body .aring-item:hover,
+html body .aring-item:focus-visible{
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,var(--s-acc)),var(--s-acc))!important;
+  border-color:var(--s-acc-line)!important;
+  color:#fff!important;
+  box-shadow:0 6px 18px var(--s-shadow)!important;
+}
+html body .more summary.aring-origin-open{
+  border-color:var(--s-acc)!important;
+  background:var(--s-acc)!important;
+  color:#fff!important;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--s-acc) 24%,transparent)!important;
+}
+@media (prefers-reduced-motion:reduce){
+  html body button,html body .filebtn,html body .filebtn2,html body .hcard,html body .hnotice,html body .dropzone{transition:none!important;transform:none!important}
+}
