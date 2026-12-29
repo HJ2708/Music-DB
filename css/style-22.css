@@ -47,3 +47,13 @@ html body #homeView #homeTimetable {overflow:auto!important}
 /* 목록 카드의 흰 테두리 제거 */
 html body #appView :is(#rlist,#list,#evlist,#qChecklist) > *, html body #appView :is(#rlist,#list,#evlist,#qChecklist) li { border-color:rgba(62,91,130,.20)!important; box-shadow:none!important; }
 html body #appView :is(#rlist,#list,#evlist,#qChecklist) li { background:rgba(255,255,255,.24)!important; }
+
+/* 목록 항목에 공통 글래스 카드 테두리가 번지는 현상 수정 */
+html body main.mac-win li, html body dialog li, html body #appView li { border:0!important; outline:0!important; box-shadow:none!important; }
+html body main.mac-win li { background:transparent!important; }
+html body dialog li { background:rgba(255,255,255,.24)!important; border-radius:10px!important; }
+
+/* 탭 바 세로 흰 구분선 제거, 선택 탭 표시 유지 */
+html body .tabs { border-bottom:1px solid rgba(62,91,130,.14)!important; }
+html body .tabs button { border:0!important; border-bottom:3px solid transparent!important; border-radius:0!important; box-shadow:none!important; background:transparent!important; }
+html body .tabs button[aria-selected='true'] { border-bottom-color:var(--acc)!important; }
