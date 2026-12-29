@@ -57,3 +57,7 @@ html body dialog li { background:rgba(255,255,255,.24)!important; border-radius:
 html body .tabs { border-bottom:1px solid rgba(62,91,130,.14)!important; }
 html body .tabs button { border:0!important; border-bottom:3px solid transparent!important; border-radius:0!important; box-shadow:none!important; background:transparent!important; }
 html body .tabs button[aria-selected='true'] { border-bottom-color:var(--acc)!important; }
+/* Remove tab separators from every tab bar, including nested script tabs */
+html body .tabs, html body .sc-subtabs { border-bottom:0!important; }
+html body .tabs > button, html body .sc-subtabs > button { border:0!important; border-right:0!important; border-left:0!important; outline:0!important; box-shadow:none!important; background:transparent!important; }
+html body .tabs > button[aria-selected='true'], html body .sc-subtabs > button[aria-selected='true'] { border-bottom:3px solid var(--acc)!important; }
