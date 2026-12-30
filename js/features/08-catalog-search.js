@@ -9,10 +9,13 @@
   }
   async function brain(t,a){
     const q='recording:"'+t.replace(/["\\]/g," ")+'"'+(a?' AND artist:"'+a.replace(/["\\]/g," ")+'"':"");
-    const r=await fetch("https://musicbrainz.org/ws/2/recording/?"+new URLSearchParams({query:q,fmt:"json",limit:"8"}),{signal:AbortSignal.timeout(8000)});
-    if(!r.ok)throw Error("MusicBrainz HTTP "+r.status);
-    const j=await r.json();
-    return (j.recordings||[]).map(x=>({title:x.title,artist:(x["artist-credit"]||[]).map(y=>y.name||y.artist?.name||"").join(""),seconds:Math.round((x.length||0)/1000),source:"MusicBrainz"}));
+    const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),8000);
+    try{
+      const r=await fetch("https://musicbrainz.org/ws/2/recording/?"+new URLSearchParams({query:q,fmt:"json",limit:"8"}),{signal:ctrl.signal});
+      if(!r.ok)throw Error("MusicBrainz HTTP "+r.status);
+      const j=await r.json();
+      return (j.recordings||[]).map(x=>({title:x.title,artist:(x["artist-credit"]||[]).map(y=>y.name||y.artist?.name||"").join(""),seconds:Math.round((x.length||0)/1000),source:"MusicBrainz"}));
+    }finally{clearTimeout(timer);}
   }
   function itunesJsonp(term){
     return new Promise((resolve,reject)=>{
