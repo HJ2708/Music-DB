@@ -43,7 +43,6 @@ krunker.io
 slither.io</textarea>
     </label>
     <div class="row">
-      <button type="button" id="presetBtn">기본 게임 목록 채우기</button>
       <input type="text" id="testUrl" placeholder="테스트할 URL (예: https://poki.com/kr)" style="flex:1;min-width:200px">
       <button type="button" id="testBtn">차단 테스트</button>
     </div>
@@ -60,6 +59,10 @@ slither.io</textarea>
         <input type="number" id="limitMin" min="0" max="120" value="5">
       </label>
     </div>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-top:4px">
+      <input type="checkbox" id="askGame" checked style="width:auto">
+      게임인 것 같은 사이트는 화면 상단에 "게임인가요?" 확인 배너 표시
+    </label>
     <p id="syncMsg" class="msg" role="status">부모 창 암호 연동 대기 중…</p>
   </section>
 
@@ -80,7 +83,33 @@ slither.io</textarea>
 <script>
 (function(){
   const el = id => document.getElementById(id);
+  const STORE_KEY = "morningMusic.gameBlockerCfg.v1";
   let syncedMembers = [];
+
+  // Save/restore non-secret settings only (password is never stored)
+  function loadCfg(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      const cfg = JSON.parse(raw);
+      if(typeof cfg.domains === "string") el("domains").value = cfg.domains;
+      if(typeof cfg.limitMin === "number") el("limitMin").value = cfg.limitMin;
+      if(typeof cfg.askGame === "boolean") el("askGame").checked = cfg.askGame;
+    }catch(_){}
+  }
+  function saveCfg(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        domains: el("domains").value,
+        limitMin: Math.max(0, Number(el("limitMin").value)||0),
+        askGame: el("askGame").checked
+      }));
+    }catch(_){}
+  }
+  loadCfg();
+  el("domains").addEventListener("input", saveCfg);
+  el("limitMin").addEventListener("input", saveCfg);
+  el("askGame").addEventListener("change", saveCfg);
 
   window.addEventListener("message", function(e){
     if(e.data && e.data.type === "gb-member-pws"){
@@ -106,10 +135,6 @@ slither.io</textarea>
         .filter(s => s && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(s))
     )];
   }
-
-  el("presetBtn").onclick = () => {
-    el("domains").value = ["poki.com","crazygames.com","roblox.com","krunker.io","slither.io","y8.com","friv.com","bloxd.io","1v1.lol","shellshock.io"].join("\n");
-  };
 
   el("testBtn").onclick = () => {
     const raw = el("testUrl").value.trim().toLowerCase();
@@ -194,17 +219,19 @@ slither.io</textarea>
       const hash = await pbkdf2(pin, salt);
       adminHash = {salt, hash, iterations:100000};
     }
+    const askGame = el("askGame").checked;
     const config = {
       domains,
       dailyLimitSec: Math.max(0, Number(el("limitMin").value)||0) * 60,
+      askGame,
       adminHash,
       members: syncedMembers
     };
     const manifest = {
       manifest_version: 3,
       name: "게임 차단 확장 프로그램",
-      version: "1.0.0",
-      description: "설정된 게임 사이트를 차단합니다.",
+      version: "1.1.0",
+      description: "설정된 게임 사이트를 차단하고, 게임 의심 사이트는 상단에서 확인합니다.",
       permissions: ["declarativeNetRequest","storage"],
       host_permissions: ["<all_urls>"],
       declarative_net_request: {
@@ -212,6 +239,14 @@ slither.io</textarea>
       },
       options_page: "options.html"
     };
+    if(askGame){
+      manifest.background = { service_worker: "bg.js" };
+      manifest.content_scripts = [{
+        matches: ["http://*/*","https://*/*"],
+        js: ["detect.js"],
+        run_at: "document_idle"
+      }];
+    }
     const rules = domains.map((d,i) => ({
       id: i+1,
       priority: 1,
@@ -219,12 +254,69 @@ slither.io</textarea>
       condition: {urlFilter:"||"+d+"^", resourceTypes:["main_frame"]}
     }));
     const optionsHtml = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>차단 목록</title></head><body style="font-family:sans-serif;padding:20px"><h2>차단 중인 도메인 ('+domains.length+'개)</h2><ul>'+domains.map(d=>'<li>'+d+'</li>').join("")+'</ul></body></html>';
-    const blob = makeZip([
+    const zipFiles = [
       {name:"manifest.json", content:JSON.stringify(manifest,null,2)},
       {name:"rules.json", content:JSON.stringify(rules,null,2)},
       {name:"config.json", content:JSON.stringify(config,null,2)},
       {name:"options.html", content:optionsHtml}
-    ]);
+    ];
+    if(askGame){
+      const bgJs = `chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.type === "gb-add-block" && msg.host) {
+    const host = String(msg.host).toLowerCase().replace(/^www\\./, "");
+    chrome.storage.local.get({ customBlocked: [] }, (res) => {
+      const list = Array.isArray(res.customBlocked) ? res.customBlocked : [];
+      if (!list.includes(host)) list.push(host);
+      const id = 1000 + (Math.abs(host.split("").reduce((a,c)=>((a<<5)-a+c.charCodeAt(0))|0, 0)) % 9000);
+      chrome.storage.local.set({ customBlocked: list }, () => {
+        chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: [id],
+          addRules: [{ id, priority: 1, action: { type: "block" }, condition: { urlFilter: "||" + host + "^", resourceTypes: ["main_frame"] } }]
+        }, () => sendResponse({ ok: true }));
+      });
+    });
+    return true;
+  }
+});`;
+      const detectJs = `(function(){
+  if (window.top !== window) return;
+  const host = location.hostname.toLowerCase().replace(/^www\\./, "");
+  if (!host || /^(localhost|127\\.0\\.0\\.1)$/.test(host)) return;
+  chrome.storage.local.get({ ignoredHosts: [], customBlocked: [] }, (res) => {
+    const ignored = Array.isArray(res.ignoredHosts) ? res.ignoredHosts : [];
+    const blocked = Array.isArray(res.customBlocked) ? res.customBlocked : [];
+    if (ignored.includes(host) || blocked.includes(host)) return;
+    const text = [
+      host,
+      document.title,
+      (document.querySelector('meta[name="description"]')||{}).content || "",
+      (document.querySelector('meta[name="keywords"]')||{}).content || ""
+    ].join(" ").toLowerCase();
+    const hitWord = /\\b(game|games|arcade|minigame|multiplayer|roblox|poki|io game|online game|web game|webgl|unity|play free)\\b|게임|플래시게임|미니게임|웹게임|무료게임/.test(text);
+    const hasBigCanvas = !![...document.querySelectorAll("canvas")].find(c => c.width >= 300 && c.height >= 200);
+    if (!hitWord && !hasBigCanvas) return;
+    const bar = document.createElement("div");
+    bar.id = "__gb_ask_bar";
+    bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1e3a8a;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font:14px/1.4 -apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.28)";
+    bar.innerHTML = '<span>이 사이트(<b></b>)는 게임처럼 보입니다. 게임인가요?</span>'
+      + '<button type="button" id="__gb_yes" style="background:#ef4444;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">예 (차단)</button>'
+      + '<button type="button" id="__gb_no" style="background:#e2e8f0;color:#0f172a;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">아니요 (무시)</button>';
+    bar.querySelector("b").textContent = host;
+    document.documentElement.appendChild(bar);
+    bar.querySelector("#__gb_yes").onclick = () => {
+      chrome.runtime.sendMessage({ type: "gb-add-block", host }, () => { location.reload(); });
+    };
+    bar.querySelector("#__gb_no").onclick = () => {
+      ignored.push(host);
+      chrome.storage.local.set({ ignoredHosts: ignored });
+      bar.remove();
+    };
+  });
+})();`;
+      zipFiles.push({name:"bg.js", content:bgJs});
+      zipFiles.push({name:"detect.js", content:detectJs});
+    }
+    const blob = makeZip(zipFiles);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "game-blocker-ext.zip";
