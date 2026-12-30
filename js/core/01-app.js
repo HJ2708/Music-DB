@@ -3754,7 +3754,7 @@ function admToggleGameBlocker(){
   _gbPlaceCenter();
   if(!frame.getAttribute("src")){
     frame.addEventListener("load", gbPushMemberPws);
-    frame.setAttribute("src", "./blocker.html?v=20261230c");
+    frame.setAttribute("src", "./blocker.html?v=20261231");
   }else{
     gbPushMemberPws();
   }
@@ -4385,7 +4385,7 @@ window.addEventListener("hashchange", function(){ var v = viewFromHash(); if(v!=
 })();
 
 /* ===== 방송반 정보 (기본 정보) ===== */
-var CLUBKEY = "bcClub.club.v1", club = {info:{}, members:[], duty:[], weekly:{}, prefs:{}}, clubTabCur = "ci", cdD = "", cwDay = -1, ciT = 0;
+var CLUBKEY = "bcClub.club.v1", club = {info:{}, members:[], duty:[], weekly:{}, prefs:{}}, clubTabCur = "ci", ciT = 0;
 var CLUB_INFO = [["name","방송반 이름"],["school","학교"],["teacher","담당 교사"],["tcontact","담당 교사 연락처"],["time","방송 시간 (예: 평일 오전 8:20)"],["room","방송실 위치"],["equip","장비 목록","t"],["notes","규칙·메모","t"]];
 var WD = ["일","월","화","수","목","금","토"], WD_ORDER = [1,2,3,4,5];   // 당번표는 평일(월~금)만
 function loadClub(){

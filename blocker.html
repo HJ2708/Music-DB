@@ -36,7 +36,69 @@
   <section class="card">
     <h2>1. 차단할 도메인 목록</h2>
     <label>한 줄에 하나씩 입력 (예: <code>poki.com</code>, <code>roblox.com</code>)
-      <textarea id="domains">gameflare.com
+      <textarea id="domains">crazygames.com
+poki.com
+y8.com
+addictinggames.com
+armorgames.com
+newgrounds.com
+kongregate.com
+gamejolt.com
+itch.io
+arkadium.com
+gamejrs.com
+gamesira.com
+epiccade.com
+tidbitarcade.com
+arcadeunlocked.com
+arcadeowl.com
+playorbita.com
+gruffazilla.com
+simplygamesonline.com
+consolyte.gg
+puzzmo.com
+jigsawexplorer.com
+thejigsawpuzzles.com
+sudoku.com
+wordgames.com
+mahjong.com
+boardgamearena.com
+setwithfriends.com
+solitaireparadise.com
+coolmathgames.com
+lagged.com
+kizi.com
+miniclip.com
+playgama.com
+slowden.com
+silvergames.com
+friv.com
+neal.fun
+krunker.io
+poxel.io
+simplyup.io
+rocketgoal.io
+slither.io
+agar.io
+diep.io
+smashkarts.io
+skribbl.io
+garticphone.com
+nytimes.com/games
+classic.minecraft.net
+tetr.io
+jstris.jezevec10.com
+steampowered.com
+epicgames.com
+gog.com
+roblox.com
+nexon.com
+hangame.com
+webzen.com
+com2us.com
+xbox.com/play
+play.geforcenow.com
+gameflare.com
 snokido.com
 kbhgames.com
 nitrome.com
@@ -85,7 +147,47 @@ plaync.com
 netmarble.net
 pmang.com
 kakaogames.com
-onstove.com</textarea>
+onstove.com
+twoplayergames.org
+agame.com
+girlsgogames.com
+1001games.com
+flashgames.com
+bloxd.io
+1v1.lol
+shellshock.io
+gartic.io
+surviv.io
+zombsroyale.io
+paper-io.com
+hole-io.com
+buildroyale.io
+lordz.io
+moomoo.io
+deeeep.io
+florr.io
+wordle.nytimes.com
+osugame.com
+osu.ppy.sh
+fnfmods.io
+playclassic.games
+retrogames.cc
+emulatorgames.net
+playmaplestory.com
+maplestory.nexon.com
+fconline.nexon.com
+kartrider.nexon.com
+inven.co.kr
+op.gg
+steamcommunity.com
+xbox.com
+playstation.com
+nintendo.com
+minecraft.net
+supercell.com
+hoyoverse.com
+kickru.com
+1in8b.life</textarea>
     </label>
     <div class="row">
       <input type="text" id="testUrl" placeholder="테스트할 URL (예: https://poki.com/kr)" style="flex:1;min-width:200px">
@@ -176,8 +278,8 @@ onstove.com</textarea>
   function getDomains(){
     return [...new Set(
       el("domains").value.split(/\r?\n/)
-        .map(s => s.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split("/")[0])
-        .filter(s => s && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(s))
+        .map(s => s.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/+$/,""))
+        .filter(s => s && /^[a-z0-9.-]+\.[a-z]{2,}(\/[^\s?#]*)?$/.test(s))
     )];
   }
 
@@ -185,11 +287,23 @@ onstove.com</textarea>
     const raw = el("testUrl").value.trim().toLowerCase();
     const msg = el("testMsg");
     if(!raw){ msg.textContent = "테스트할 URL을 입력하세요."; msg.className = "msg err"; return; }
-    let host = raw;
-    try{ host = new URL(/^https?:\/\//.test(raw)? raw : "https://"+raw).hostname.replace(/^www\./,""); }catch(_){}
-    const hit = getDomains().find(d => host === d || host.endsWith("."+d));
+    let host = raw, path = "";
+    try{
+      const u = new URL(/^https?:\/\//.test(raw)? raw : "https://"+raw);
+      host = u.hostname.replace(/^www\./,"");
+      path = u.pathname;
+    }catch(_){}
+    const target = host + path;
+    const hit = getDomains().find(d => {
+      if(d.includes("/")){
+        const idx = d.indexOf("/");
+        const dh = d.slice(0, idx), dp = d.slice(idx);
+        return (host === dh || host.endsWith("."+dh)) && (path === dp || path.startsWith(dp+"/"));
+      }
+      return host === d || host.endsWith("."+d);
+    });
     if(hit){ msg.textContent = "차단 대상입니다 (" + hit + ")"; msg.className = "msg err"; }
-    else { msg.textContent = "차단 대상이 아닙니다 (" + host + ")"; msg.className = "msg ok"; }
+    else { msg.textContent = "차단 대상이 아닙니다 (" + target + ")"; msg.className = "msg ok"; }
   };
 
   function toHex(buf){
@@ -296,7 +410,7 @@ onstove.com</textarea>
       id: i+1,
       priority: 1,
       action: {type:"block"},
-      condition: {urlFilter:"||"+d+"^", resourceTypes:["main_frame"]}
+      condition: {urlFilter: d.includes("/") ? "||"+d : "||"+d+"^", resourceTypes:["main_frame"]}
     }));
     const optionsHtml = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>차단 목록</title></head><body style="font-family:sans-serif;padding:20px"><h2>차단 중인 도메인 ('+domains.length+'개)</h2><ul>'+domains.map(d=>'<li>'+d+'</li>').join("")+'</ul></body></html>';
     const zipFiles = [
