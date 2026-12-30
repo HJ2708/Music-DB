@@ -3754,7 +3754,7 @@ function admToggleGameBlocker(){
   _gbPlaceCenter();
   if(!frame.getAttribute("src")){
     frame.addEventListener("load", gbPushMemberPws);
-    frame.setAttribute("src", "/?view=blocker");
+    frame.setAttribute("src", location.pathname + "?view=blocker");
   }else{
     gbPushMemberPws();
   }

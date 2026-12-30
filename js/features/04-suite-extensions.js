@@ -602,6 +602,12 @@
     if(hd){
       var grad = club && club.info && club.info.graduation;
       var dday = grad? Math.round((Date.parse(grad+"T00:00:00Z") - Date.parse(today+"T00:00:00Z"))/86400000) : null;
+      if(dday !== null && dday <= -1){
+        club.info.graduation = "";
+        try{ if(typeof saveClub === "function") saveClub(); }catch(_){}
+        var sg = document.getElementById("sGrad"); if(sg) sg.value = "";
+        dday = null;
+      }
       hd.innerHTML = '<h3><span>오늘 급식</span></h3><div class="meal">'+esc(suiteMealText())+'</div>'
         + (dday!==null && dday>=0? '<div class="dday">졸업식 '+(dday? 'D-'+dday : 'D-Day')+'</div>' : '');
     }
