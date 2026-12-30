@@ -3750,8 +3750,18 @@ function admToggleGameBlocker(){
     if(msg) msg.textContent = "게임 차단 빌더는 웹 앱으로 열었을 때 관리자 탭 안에서 사용할 수 있습니다.";
     return;
   }
-  if(msg) msg.textContent = "이 배포본에는 게임 차단 빌더 페이지(?view=blocker)가 포함되어 있지 않습니다.";
-  return;
+  _gbEnsureInit();
+  _gbPlaceCenter();
+  if(!frame.getAttribute("src")){
+    frame.addEventListener("load", gbPushMemberPws);
+    frame.setAttribute("src", "./blocker.html");
+  }else{
+    gbPushMemberPws();
+  }
+  _gbMin = false;
+  win.hidden = false;
+  if(msg) msg.textContent = "";
+  _gbSyncBtn();
 }
 function gbMacClose(){
   var win = document.getElementById("gbMacWin");

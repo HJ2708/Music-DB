@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게임 차단 확장 프로그램 빌더</title>
+<style>
+  :root{--bg:#f4f7fb;--card:#fff;--ink:#172b46;--sub:#526580;--line:#d5e0ee;--acc:#2563eb;--bad:#c63340;--ok:#147b49}
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:780px;margin:0 auto;display:grid;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 4px 16px rgba(23,43,70,.06)}
+  h1{margin:0 0 4px;font-size:1.25rem}
+  h2{margin:0 0 8px;font-size:1rem}
+  p.sub{margin:0;color:var(--sub);font-size:.88rem}
+  label{display:grid;gap:5px;font-weight:600;margin-bottom:10px}
+  input,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#f8fbff;color:var(--ink)}
+  textarea{min-height:130px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .msg{margin:6px 0 0;font-size:.88rem;color:var(--sub)}
+  .msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
+  code{background:#eef3fa;padding:1px 5px;border-radius:5px;font-size:.86em}
+  ol{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h1>게임 차단 확장 프로그램 빌더 (Manifest V3)</h1>
+    <p class="sub">Chrome · Edge용 게임 사이트 차단 확장 프로그램을 설정하고 ZIP 파일로 내려받습니다. 암호는 PBKDF2-HMAC-SHA256 해시로 저장됩니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>1. 차단할 도메인 목록</h2>
+    <label>한 줄에 하나씩 입력 (예: <code>poki.com</code>, <code>roblox.com</code>)
+      <textarea id="domains">poki.com
+crazygames.com
+roblox.com
+krunker.io
+slither.io</textarea>
+    </label>
+    <div class="row">
+      <button type="button" id="presetBtn">기본 게임 목록 채우기</button>
+      <input type="text" id="testUrl" placeholder="테스트할 URL (예: https://poki.com/kr)" style="flex:1;min-width:200px">
+      <button type="button" id="testBtn">차단 테스트</button>
+    </div>
+    <p id="testMsg" class="msg" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>2. 잠금 설정 (PBKDF2-HMAC-SHA256)</h2>
+    <div class="row" style="align-items:flex-end">
+      <label style="flex:1;min-width:180px">해제 암호 (4자 이상)
+        <input type="password" id="pin" placeholder="예: 1234" autocomplete="new-password">
+      </label>
+      <label style="width:160px">일일 허용 시간(분)
+        <input type="number" id="limitMin" min="0" max="120" value="5">
+      </label>
+    </div>
+    <p id="syncMsg" class="msg" role="status">부모 창 암호 연동 대기 중…</p>
+  </section>
+
+  <section class="card">
+    <h2>3. ZIP 생성 및 설치</h2>
+    <div class="row">
+      <button type="button" class="primary" id="buildBtn">확장 프로그램 ZIP 내려받기</button>
+    </div>
+    <p id="buildMsg" class="msg" role="status"></p>
+    <ol>
+      <li>내려받은 <code>game-blocker-ext.zip</code> 압축을 풉니다.</li>
+      <li>Chrome/Edge 주소창에 <code>chrome://extensions</code> 또는 <code>edge://extensions</code>를 입력합니다.</li>
+      <li>오른쪽 위 <b>개발자 모드</b>를 켜고 <b>압축해제된 확장 프로그램을 로드</b>로 폴더를 선택합니다.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+(function(){
+  const el = id => document.getElementById(id);
+  let syncedMembers = [];
+
+  window.addEventListener("message", function(e){
+    if(e.data && e.data.type === "gb-member-pws"){
+      syncedMembers = Array.isArray(e.data.members) ? e.data.members : [];
+      if(e.data.dailyLimitSec){
+        el("limitMin").value = Math.max(0, Math.round(e.data.dailyLimitSec / 60));
+      }
+      el("syncMsg").textContent = syncedMembers.length
+        ? "연동된 구성원 암호 " + syncedMembers.length + "개 (해제 암호 비워두면 사용)"
+        : "별도 연동 암호 없음 (위 해제 암호를 직접 입력하세요)";
+    }
+  });
+  try{
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({type:"gb-request-member-pws"}, location.origin || "*");
+    }
+  }catch(_){}
+
+  function getDomains(){
+    return [...new Set(
+      el("domains").value.split(/\r?\n/)
+        .map(s => s.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split("/")[0])
+        .filter(s => s && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(s))
+    )];
+  }
+
+  el("presetBtn").onclick = () => {
+    el("domains").value = ["poki.com","crazygames.com","roblox.com","krunker.io","slither.io","y8.com","friv.com","bloxd.io","1v1.lol","shellshock.io"].join("\n");
+  };
+
+  el("testBtn").onclick = () => {
+    const raw = el("testUrl").value.trim().toLowerCase();
+    const msg = el("testMsg");
+    if(!raw){ msg.textContent = "테스트할 URL을 입력하세요."; msg.className = "msg err"; return; }
+    let host = raw;
+    try{ host = new URL(/^https?:\/\//.test(raw)? raw : "https://"+raw).hostname.replace(/^www\./,""); }catch(_){}
+    const hit = getDomains().find(d => host === d || host.endsWith("."+d));
+    if(hit){ msg.textContent = "차단 대상입니다 (" + hit + ")"; msg.className = "msg err"; }
+    else { msg.textContent = "차단 대상이 아닙니다 (" + host + ")"; msg.className = "msg ok"; }
+  };
+
+  function toHex(buf){
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+  }
+  async function pbkdf2(pw, saltHex){
+    const enc = new TextEncoder();
+    const salt = new Uint8Array(saltHex.match(/.{2}/g).map(h => parseInt(h,16)));
+    const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({name:"PBKDF2", salt, iterations:100000, hash:"SHA-256"}, key, 256);
+    return toHex(bits);
+  }
+
+  // Minimal pure-JS ZIP (STORE method) builder
+  const crcTable = new Uint32Array(256).map((_,n) => {
+    let c = n;
+    for(let k=0;k<8;k++) c = (c&1)? (0xedb88320 ^ (c>>>1)) : (c>>>1);
+    return c >>> 0;
+  });
+  function crc32(bytes){
+    let c = 0xffffffff;
+    for(let i=0;i<bytes.length;i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c>>>8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function makeZip(files){
+    const enc = new TextEncoder();
+    const locals = [], centrals = [];
+    let offset = 0;
+    files.forEach(f => {
+      const name = enc.encode(f.name);
+      const data = enc.encode(f.content);
+      const crc = crc32(data);
+      const lh = new ArrayBuffer(30 + name.length);
+      const lv = new DataView(lh);
+      lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0,true); lv.setUint16(8,0,true);
+      lv.setUint16(10,0,true); lv.setUint16(12,0,true); lv.setUint32(14,crc,true);
+      lv.setUint32(18,data.length,true); lv.setUint32(22,data.length,true);
+      lv.setUint16(26,name.length,true); lv.setUint16(28,0,true);
+      new Uint8Array(lh,30).set(name);
+      locals.push(new Uint8Array(lh), data);
+
+      const ch = new ArrayBuffer(46 + name.length);
+      const cv = new DataView(ch);
+      cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+      cv.setUint16(8,0,true); cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
+      cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+      cv.setUint16(28,name.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+      cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,offset,true);
+      new Uint8Array(ch,46).set(name);
+      centrals.push(new Uint8Array(ch));
+      offset += 30 + name.length + data.length;
+    });
+    const cSize = centrals.reduce((s,a)=>s+a.length,0);
+    const end = new ArrayBuffer(22);
+    const ev = new DataView(end);
+    ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
+    ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+    ev.setUint32(12,cSize,true); ev.setUint32(16,offset,true); ev.setUint16(20,0,true);
+    return new Blob([...locals,...centrals,new Uint8Array(end)], {type:"application/zip"});
+  }
+
+  el("buildBtn").onclick = async () => {
+    const msg = el("buildMsg");
+    const domains = getDomains();
+    if(!domains.length){ msg.textContent = "차단할 도메인을 1개 이상 입력하세요."; msg.className = "msg err"; return; }
+    const pin = el("pin").value.trim();
+    if(pin && pin.length < 4){ msg.textContent = "해제 암호는 4자 이상 입력하세요."; msg.className = "msg err"; return; }
+    let adminHash = null;
+    if(pin){
+      if(!crypto.subtle){ msg.textContent = "HTTPS 또는 localhost 환경에서 암호 해시를 생성할 수 있습니다."; msg.className = "msg err"; return; }
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      const hash = await pbkdf2(pin, salt);
+      adminHash = {salt, hash, iterations:100000};
+    }
+    const config = {
+      domains,
+      dailyLimitSec: Math.max(0, Number(el("limitMin").value)||0) * 60,
+      adminHash,
+      members: syncedMembers
+    };
+    const manifest = {
+      manifest_version: 3,
+      name: "게임 차단 확장 프로그램",
+      version: "1.0.0",
+      description: "설정된 게임 사이트를 차단합니다.",
+      permissions: ["declarativeNetRequest","storage"],
+      host_permissions: ["<all_urls>"],
+      declarative_net_request: {
+        rule_resources: [{id:"block_rules", enabled:true, path:"rules.json"}]
+      },
+      options_page: "options.html"
+    };
+    const rules = domains.map((d,i) => ({
+      id: i+1,
+      priority: 1,
+      action: {type:"block"},
+      condition: {urlFilter:"||"+d+"^", resourceTypes:["main_frame"]}
+    }));
+    const optionsHtml = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>차단 목록</title></head><body style="font-family:sans-serif;padding:20px"><h2>차단 중인 도메인 ('+domains.length+'개)</h2><ul>'+domains.map(d=>'<li>'+d+'</li>').join("")+'</ul></body></html>';
+    const blob = makeZip([
+      {name:"manifest.json", content:JSON.stringify(manifest,null,2)},
+      {name:"rules.json", content:JSON.stringify(rules,null,2)},
+      {name:"config.json", content:JSON.stringify(config,null,2)},
+      {name:"options.html", content:optionsHtml}
+    ]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "game-blocker-ext.zip";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    msg.textContent = "game-blocker-ext.zip 생성 완료 (" + domains.length + "개 도메인)";
+    msg.className = "msg ok";
+  };
+})();
+</script>
+</body>
+</html>

@@ -37,6 +37,9 @@ http.createServer(async(req,res)=>{
   if(u.pathname==="/"||u.pathname==="/index.html"){
     fs.readFile(path.join(__dirname,"index.html"),(e,b)=>{res.writeHead(e?500:200,{"Content-Type":"text/html; charset=utf-8"});res.end(e?"파일 읽기 실패":b)});return;
   }
+  if(u.pathname==="/blocker.html"){
+    fs.readFile(path.join(__dirname,"blocker.html"),(e,b)=>{res.writeHead(e?404:200,{"Content-Type":"text/html; charset=utf-8"});res.end(e?"Not found":b)});return;
+  }
   if(/^\/(css|js)\/(core|features|mac|vendor)\/[a-z0-9-]+\.(css|js)$/.test(u.pathname)){
     const file=path.join(__dirname,u.pathname.slice(1));
     fs.readFile(file,(e,b)=>{res.writeHead(e?404:200,{"Content-Type":u.pathname.endsWith(".css")?"text/css; charset=utf-8":"text/javascript; charset=utf-8"});res.end(e?"Not found":b)});return;
