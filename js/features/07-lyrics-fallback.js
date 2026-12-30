@@ -1,22 +1,12 @@
 
 (function(){
-  // Keep historical duty records while removing the remaining navigation.
-  function removeDutyLinks(root){
-    function remove(el){if(el.textContent.trim()==="당번표") el.remove();}
-    if(root.nodeType===1 && root.matches("button,a,summary")) remove(root);
-    if(root.querySelectorAll) root.querySelectorAll("button,a,summary").forEach(remove);
-  }
-  removeDutyLinks(document);
-  new MutationObserver(function(records){
-    records.forEach(function(r){r.addedNodes.forEach(removeDutyLinks);});
-  }).observe(document.body,{childList:true,subtree:true});
-  // MusicBrainz supplies recording metadata. LRCLIB supplies the lyrics.
+  // LRCLIB is queried first for fast responses. MusicBrainz is used as fallback only when LRCLIB returns no matches.
   var originalSearch=window.lrcSearchRaw, lastRequest=0, chain=Promise.resolve();
   function escapeQuery(s){return String(s).replace(/[\\"]/g,"\\$&");}
   function lookup(title,artist){
     var task=chain.then(async function(){
       var delay=Math.max(0,1100-(Date.now()-lastRequest));
-      await new Promise(function(resolve){setTimeout(resolve,delay);});
+      if(delay>0)await new Promise(function(resolve){setTimeout(resolve,delay);});
       lastRequest=Date.now();
       var q='recording:"'+escapeQuery(title)+'"'+(artist?' AND artist:"'+escapeQuery(artist)+'"':'');
       var ctrl=new AbortController(), timer=setTimeout(function(){ctrl.abort();},6000);
@@ -33,13 +23,17 @@
     return task;
   }
   if(typeof originalSearch==="function") window.lrcSearchRaw=async function(title,artist){
+    try{
+      var direct=await originalSearch(title,artist);
+      if(direct&&direct.length) return direct;
+    }catch(e){}
     var matches=await lookup(title,artist);
     if(matches.length){
       try{
         var found=await originalSearch(matches[0].title,matches[0].artist);
-        if(found.length) return found;
+        if(found&&found.length) return found;
       }catch(e){}
     }
-    try{return await originalSearch(title,artist);}catch(e){return [];}
+    return [];
   };
 })();

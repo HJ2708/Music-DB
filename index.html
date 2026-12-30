@@ -9,10 +9,10 @@
 <meta property="og:description" content="신청곡 검열, 이벤트 관리, 방송 편성, 방송반 정보, 보드, 별도 파일 보관함을 지원하는 브라우저 기반 아침 방송 관리 도구입니다.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="./css/style-01.css" id="ui-fsk">
-<link rel="stylesheet" href="./css/style-02.css">
-<link rel="stylesheet" href="./css/style-03.css" id="fouc-guard">
-<script src="./js/script-01.js"></script>
+<link rel="stylesheet" href="./css/core/01-font-scale.css" id="ui-fsk">
+<link rel="stylesheet" href="./css/core/02-base.css">
+<link rel="stylesheet" href="./css/mac/01-fouc-guard.css" id="fouc-guard">
+<script src="./js/mac/01-fouc-fallback.js"></script>
 </head>
 <body class="mac-os-desktop">
 <div id="printReport" aria-hidden="true"></div>
@@ -252,7 +252,7 @@
   </div>
   <p class="hint msgline" id="admGbMsg" role="status" aria-live="polite"></p>
 </section>
-<link rel="stylesheet" href="./css/style-04.css" id="macosGbWinStyles">
+<link rel="stylesheet" href="./css/features/06-game-blocker-win.css" id="macosGbWinStyles">
 <div id="gbMacWin" hidden role="dialog" aria-label="게임 차단 확장 프로그램 빌더 창">
   <div class="gb-mac-bar" id="gbMacBar">
     <div class="gb-mac-dots">
@@ -666,7 +666,7 @@
         <ul class='guide-list'>
           <li class='guide-item'>날짜 클릭 → 휴방일 · 사유 · 메모 저장</li>
           <li class='guide-item'>저장한 휴방 정보 → 홈 상단 요약 위젯 즉시 반영</li>
-          <li class='guide-item'>당번 · 이벤트 · 편성 곡 수 월간 확인 및 당번표 바로가기</li>
+          <li class='guide-item'>이벤트 · 편성 곡 수 월간 확인</li>
         </ul>
       </section>
 
@@ -808,19 +808,19 @@
   </div>
 </dialog>
 
-<script src="./js/script-02.js"></script>
-<script src="./js/script-03.js"></script>
-<link rel="stylesheet" href="./css/style-05.css">
-<script src="./js/script-04.js"></script>
+<script src="./js/vendor/xlsx.js"></script>
+<script src="./js/core/01-app.js"></script>
+<link rel="stylesheet" href="./css/core/03-auto-ink.css">
+<script src="./js/core/02-auto-ink.js"></script>
 <dialog id="featureGuideDlg"><div class="dwrap"><div class="dhead"><h2 id="featureGuideTitle">사용 안내 메모</h2></div>
 <p id="featureGuideText"></p><label class="lnkin">내 메모<textarea id="featureGuideMemo" rows="5" maxlength="5000"></textarea></label>
 <div class="acts"><button type="button" onclick="saveFeatureGuide()">저장</button><button type="button" onclick="closeD('featureGuideDlg')">닫기</button></div><p id="featureGuideStatus" role="status"></p></div></dialog>
-<script src="./js/script-05.js"></script>
-<link rel="stylesheet" href="./css/style-06.css" id="unified-type-and-surfaces">
-<link rel="stylesheet" href="./css/style-07.css">
-<link rel="stylesheet" href="./css/style-08.css">
-<link rel="stylesheet" href="./css/style-09.css" id="opaque-ui">
-<link rel="stylesheet" href="./css/style-10.css" id="seasonal-theme">
+<script src="./js/core/03-feature-guide.js"></script>
+<link rel="stylesheet" href="./css/core/04-typography.css" id="unified-type-and-surfaces">
+<link rel="stylesheet" href="./css/core/05-dialogs.css">
+<link rel="stylesheet" href="./css/core/06-date-inputs.css">
+<link rel="stylesheet" href="./css/core/07-surfaces.css" id="opaque-ui">
+<link rel="stylesheet" href="./css/core/08-seasonal-theme.css" id="seasonal-theme">
 <dialog id="cooldownDlg" aria-labelledby="cooldownT"><div class="dwrap">
   <div class="dhead"><h2 id="cooldownT">최근 재생 기록</h2><button type="button" onclick="closeD('cooldownDlg')">닫기</button></div>
   <p class="hint" id="cooldownHint"></p>
@@ -832,8 +832,8 @@
   <div id="storyBody" class="storydlg-body"></div>
   <div class="acts"><button type="button" class="pick" onclick="closeD('storyDlg')">닫기</button></div>
 </div></dialog>
-<link rel="stylesheet" href="./css/style-11.css" id="phase1-styles">
-<script id="phase1-features" src="./js/script-06.js"></script>
+<link rel="stylesheet" href="./css/features/01-home-summary.css" id="phase1-styles">
+<script id="phase1-features" src="./js/features/01-home-cooldown.js"></script>
 
 <!-- ===== Phase 2: 대본·프롬프터 (아침 방송 음악 검열 탭 내부에 배치) ===== -->
 <div id="scriptView">
@@ -997,20 +997,19 @@
       <div class="sc-acts" style="margin-top:10px">
         <button type="button" onclick="calOpenQueue()">이 날 편성</button>
         <button type="button" onclick="calOpenScript()">이 날 대본</button>
-        <button type="button" onclick="openFeature('club','cd')">당번표</button>
       </div>
     </aside>
   </div>
 </main>
 
-<link rel="stylesheet" href="./css/style-12.css" id="phase23-styles">
+<link rel="stylesheet" href="./css/features/02-script-calendar.css" id="phase23-styles">
 
-<script id="phase23-features" src="./js/script-07.js"></script>
+<script id="phase23-features" src="./js/features/02-script-calendar.js"></script>
 
-<link rel="stylesheet" href="./css/style-13.css" id="lrclib-styles">
+<link rel="stylesheet" href="./css/features/03-lrclib-lyrics.css" id="lrclib-styles">
 
-<script id="lrclib-features" src="./js/script-08.js"></script>
-<link rel="stylesheet" href="./css/style-14.css" id="macAppDockStyles">
+<script id="lrclib-features" src="./js/features/03-lrclib-lyrics.js"></script>
+<link rel="stylesheet" href="./css/mac/02-dock.css" id="macAppDockStyles">
 <div id="macAppDockWrap" aria-label="하단 독">
   <nav id="macAppDock" aria-label="빠른 앱 전환">
     <button type="button" class="mac-dock-item" data-dock="music" data-tip="음악 검열" aria-label="음악 검열" onclick="macDockOpen('music')">
@@ -1098,8 +1097,8 @@
   </nav>
 </div>
 <div class="mac-dock-tip" id="macDockTip" aria-hidden="true"></div>
-<script id="macAppDockScript" src="./js/script-09.js"></script>
-<link rel="stylesheet" href="./css/style-15.css" id="macDesktopStyles">
+<script id="macAppDockScript" src="./js/mac/02-dock.js"></script>
+<link rel="stylesheet" href="./css/mac/03-desktop.css" id="macDesktopStyles">
 
 <header id="macMenuBar" aria-label="상단 메뉴 바">
   <div class="mac-mb-left">
@@ -1126,21 +1125,21 @@
 <button type="button" id="skyCelestialHit" hidden aria-label="" tabindex="-1"></button>
 <section id="macAdminPad" aria-label="숫자 키패드"></section>
 
-<script id="macDesktopScript" src="./js/script-10.js"></script>
-<link rel="stylesheet" href="./css/style-16.css" id="appleLiquidGlassStyles">
-<script id="appleLiquidGlassScript" src="./js/script-11.js"></script>
-<link rel="stylesheet" href="./css/style-17.css" id="suite-ext-styles">
-<script id="suite-ext-features" src="./js/script-12.js"></script>
-<link rel="stylesheet" href="./css/style-18.css" id="ui-fixes">
-<script id="ui-fixes-fit" src="./js/script-13.js"></script>
-<link rel="stylesheet" href="./css/style-19.css" id="ui-wg-shape">
-<link rel="stylesheet" href="./css/style-20.css" id="liquid-glass-all">
-<link rel="stylesheet" href="./css/style-21.css" id="censor-strong">
-<script id="song-find" src="./js/script-14.js"></script>
-<link rel="stylesheet" href="./css/style-22.css" id="glass-finish">
-<script id="glass-and-search-updates" src="./js/script-15.js"></script>
+<script id="macDesktopScript" src="./js/mac/03-desktop.js"></script>
+<link rel="stylesheet" href="./css/mac/04-liquid-glass.css" id="appleLiquidGlassStyles">
+<script id="appleLiquidGlassScript" src="./js/mac/04-liquid-glass.js"></script>
+<link rel="stylesheet" href="./css/features/04-suite-extensions.css" id="suite-ext-styles">
+<script id="suite-ext-features" src="./js/features/04-suite-extensions.js"></script>
+<link rel="stylesheet" href="./css/mac/05-ui-fixes.css" id="ui-fixes">
+<script id="ui-fixes-fit" src="./js/features/05-widget-fit.js"></script>
+<link rel="stylesheet" href="./css/mac/06-widget-shape.css" id="ui-wg-shape">
+<link rel="stylesheet" href="./css/mac/07-glass-cards.css" id="liquid-glass-all">
+<link rel="stylesheet" href="./css/features/05-censor-buttons.css" id="censor-strong">
+<script id="song-find" src="./js/features/06-itunes-search.js"></script>
+<link rel="stylesheet" href="./css/mac/08-glass-finish.css" id="glass-finish">
+<script id="glass-and-search-updates" src="./js/features/07-lyrics-fallback.js"></script>
 
-<script id="catalog-workflow" src="./js/script-17.js"></script>
+<script id="catalog-workflow" src="./js/features/08-catalog-search.js"></script>
 
 </body>
 </html>

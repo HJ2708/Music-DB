@@ -669,7 +669,7 @@ function calRenderDetail(){
 
 if(typeof featureGuideTexts!== "undefined"){
   featureGuideTexts.script = ["대본·프롬프터", "• 대본 만들기: 편성·사연 자동 불러오기 · 자유 편집\n• 템플릿: 자주 쓰는 멘트 저장 · 불러오기\n• 프롬프터 단축키\n  - Space: 재생 / 정지\n  - ↑ / ↓: 줄 이동\n  - + / -: 스크롤 속도 조절\n  - R: 처음으로\n  - Esc: 정지 · 닫기"];
-  featureGuideTexts.cal = ["방송 캘린더", "• 날짜 클릭 → 휴방일 · 사유 · 메모 저장\n• 저장 내용 → 홈 상단 요약 위젯 즉시 반영\n• 월간 당번 · 이벤트 · 편성 곡 수 확인\n• 당번표 바로가기 지원"];
+  featureGuideTexts.cal = ["방송 캘린더", "• 날짜 클릭 → 휴방일 · 사유 · 메모 저장\n• 저장 내용 → 홈 상단 요약 위젯 즉시 반영\n• 월간 이벤트 · 편성 곡 수 확인"];
 }
 
 /* Override showTab so 'script' behaves as a first-class tab inside 아침 방송 음악 검열 */

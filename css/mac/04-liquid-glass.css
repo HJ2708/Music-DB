@@ -15,8 +15,8 @@
   --lg-rim-side:rgba(255,255,255,.38);
   --lg-shadow:0 22px 54px rgba(15,23,42,.20),0 4px 14px rgba(15,23,42,.08);
   --lg-shadow-sm:0 12px 30px rgba(15,23,42,.15),0 2px 6px rgba(15,23,42,.06);
-  --lg-filter:blur(28px) saturate(215%) brightness(1.07);
-  --lg-filter-win:blur(36px) saturate(195%) brightness(1.04);
+  --lg-filter:blur(14px) saturate(145%) brightness(1.04);
+  --lg-filter-win:blur(18px) saturate(150%) brightness(1.03);
   --lg-sheen:rgba(255,255,255,.46);
   --lg-mx:50%;
   --lg-my:0%;
@@ -33,8 +33,8 @@
   --lg-rim-side:rgba(255,255,255,.16);
   --lg-shadow:0 26px 64px rgba(0,0,0,.46),0 6px 18px rgba(0,0,0,.24);
   --lg-shadow-sm:0 16px 38px rgba(0,0,0,.38),0 3px 10px rgba(0,0,0,.2);
-  --lg-filter:blur(30px) saturate(200%) brightness(.96);
-  --lg-filter-win:blur(38px) saturate(190%) brightness(.92);
+  --lg-filter:blur(14px) saturate(145%) brightness(.96);
+  --lg-filter-win:blur(18px) saturate(150%) brightness(.94);
   --lg-sheen:rgba(255,255,255,.22);
 }
 
@@ -123,8 +123,8 @@
     0 4px 14px rgba(15,23,42,.10),
     inset 0 1px .5px var(--lg-rim-top),
     inset 0 -1px .5px rgba(255,255,255,.18)!important;
-  backdrop-filter:blur(22px) saturate(210%)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(210%)!important;
+  backdrop-filter:blur(16px) saturate(150%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
 }
 #macMenuBar .mac-mb-search:hover{
   background:
@@ -279,8 +279,6 @@ body.mac-os-desktop main.mac-win .mac-win-bar,
 }
 #macWgToolbar button{
   border-radius:999px!important;
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
 }
 
 /* 7. 독 아이콘 타일(.mac-dock-tile): Liquid Glass 상단 광택 림 */
@@ -308,8 +306,6 @@ body.mac-os-desktop main.mac-win .mac-win-bar,
 #macMenuBar .mac-mb-btn:hover{
   background:rgba(255,255,255,.34)!important;
   box-shadow:inset 0 1px .5px rgba(255,255,255,.72),0 2px 8px rgba(15,23,42,.08)!important;
-  backdrop-filter:blur(16px) saturate(190%);
-  -webkit-backdrop-filter:blur(16px) saturate(190%);
 }
 :root[data-scene-night]:not([data-theme="light"]) #macMenuBar .mac-mb-btn:hover,
 :root[data-theme="dark"] #macMenuBar .mac-mb-btn:hover{
@@ -334,8 +330,8 @@ body.mac-os-desktop .mac-dock-tip{
     inset 0 1px .5px var(--lg-rim-top),
     inset 0 -1px .5px var(--lg-rim-bot),
     inset 1px 0 0 var(--lg-rim-side)!important;
-  backdrop-filter:blur(34px) saturate(210%)!important;
-  -webkit-backdrop-filter:blur(34px) saturate(210%)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
 }
 body.mac-os-desktop .suite-toast,
 body.mac-os-desktop .mac-dock-tip{border-radius:999px!important;color:#0f172a!important}
@@ -378,8 +374,6 @@ body.mac-os-desktop :where(
     inset 0 1px .5px rgba(255,255,255,.88),
     inset 0 -1px .5px rgba(255,255,255,.22),
     0 2px 8px rgba(15,23,42,.08)!important;
-  backdrop-filter:blur(16px) saturate(185%)!important;
-  -webkit-backdrop-filter:blur(16px) saturate(185%)!important;
 }
 body.mac-os-desktop :where(
   button:not([role="tab"]):not(.mac-win-dot):not(.gb-mac-dot):not(.mac-dock-item):not(.mac-mb-btn):not(.mac-mb-search):not(.mac-pad-btn):not(.hopen):not(.pick):not(.add):not(.sure):not(.on):not(.on-present):not(.on-late):not(.on-absent):not(.evt):not(.hnotice):not([aria-pressed="true"]),
@@ -418,8 +412,6 @@ body.mac-os-desktop :where(
 }
 /* 강조(Primary)·선택 버튼: 컬러 리퀴드 글래스 */
 body.mac-os-desktop :where(.pick,.add,.filebtn,.chips button[aria-pressed="true"],.chips button.on,.fuprev-tabs button[aria-pressed="true"],.gs-cats button[aria-pressed="true"],.ontimer-modes button[aria-pressed="true"],.admlog-tools button[aria-pressed="true"],.seg.p-o[aria-pressed="true"]){
-  backdrop-filter:blur(16px) saturate(200%)!important;
-  -webkit-backdrop-filter:blur(16px) saturate(200%)!important;
   box-shadow:
     inset 0 1px .5px rgba(255,255,255,.46),
     inset 0 -1px .5px rgba(0,0,0,.12),

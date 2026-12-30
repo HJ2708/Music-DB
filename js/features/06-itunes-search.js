@@ -5,8 +5,9 @@
   var box=document.createElement("div"); box.id="songFind"; input.insertAdjacentElement("afterend",box);
   var timer=0, seq=0;
   function search(q){
-    var n=++seq, name="itunesCb"+n, sc=document.createElement("script");
-    function done(){ delete window[name]; sc.remove(); }
+    var n=++seq, name="itunesCb"+n, sc=document.createElement("script"), timer2=0;
+    function done(){ clearTimeout(timer2); try{ delete window[name]; }catch(_){ window[name]=undefined; } sc.remove(); }
+    timer2=setTimeout(done,8000);
     window[name]=function(j){
       done(); if(n!==seq) return;
       box.textContent="";

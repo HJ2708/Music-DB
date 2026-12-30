@@ -188,7 +188,6 @@ function renderHomeSummary(){
     + '<div class="homesum-acts">'
     + '<button type="button" class="pick" onclick="p1OpenTodayOnAir()">'+(q.length? '방송 모드 시작' : '오늘 편성 만들기')+'</button>'
     + '<button type="button" onclick="openFeature(\'music\',\'q\')">방송 편성</button>'
-    + '<button type="button" onclick="openFeature(\'club\',\'cd\')">당번표</button>'
     + '</div>';
 }
 

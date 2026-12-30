@@ -5,17 +5,22 @@
   var K_LALW = "morningMusic.suiteLyricAllow.v1";
   var K_PERS = "morningMusic.persistPref.v1";
   var K_AUTO = "morningMusic.suiteAutoCfg.v1";
-  var K_GRAD = "morningMusic.suiteGradDone.v1";
 
   function jLoad(k, def){ try{ var v = store.getItem(k); return v? JSON.parse(v) : def; }catch(e){ return def; } }
-  function jSave(k, v){ try{ store.setItem(k, JSON.stringify(v)); }catch(e){ console.warn("저장 실패", e); } }
+  function jSave(k, v){
+    try{ store.setItem(k, JSON.stringify(v)); return true; }
+    catch(e){
+      console.warn("저장 실패", e);
+      try{ if(typeof toast === "function") toast("브라우저 저장 실패 (저장 공간 부족 또는 차단됨)", false); }catch(_){}
+      return false;
+    }
+  }
 
   var suiteGear = jLoad(K_GEAR, []);
   var suiteTT = jLoad(K_TT, {classes:{}, notes:{}, sel:"6-1"});
   var suiteLyricAllow = jLoad(K_LALW, {});
   var suitePersistPref = (store.getItem(K_PERS) !== "0");
   var suiteAutoCfg = jLoad(K_AUTO, {lat:37.5665, lon:126.9780, atpt:"", schul:"", neisKey:""});
-  var suiteGradDone = jLoad(K_GRAD, {});
 
   function saveGear(){ jSave(K_GEAR, suiteGear); }
   function saveTT(){ jSave(K_TT, suiteTT); }
@@ -370,31 +375,85 @@
     suiteGear.splice(i, 1); saveGear(); renderSuiteGear();
   };
 
-  /* ===== 3-3. 졸업식 기준 6학년 자동 활동 종료 ===== */
-  /* ===== 3-4. 전 학급 시간표 ===== */
+  /* ===== 3-4. 전 학급 시간표 (추가·삭제 + ±1달 주간 이동) ===== */
   var TT_DAYS = ["월","화","수","목","금"];
+  var ttWeekOffset = 0; // -4 .. +4 weeks (약 1달 이전 ~ 1달 이후)
   function ttCurCls(){ return suiteTT.sel || "6-1"; }
-  function ttGridOf(cls){
-    if(!suiteTT.classes[cls]) suiteTT.classes[cls] = Array.from({length:7}, function(){ return ["","","","",""]; });
-    var grid = suiteTT.classes[cls];
-    for(var i=0;i<7;i++){
-      if(!Array.isArray(grid[i])) grid[i]=[];
-      for(var j=0;j<5;j++) if(grid[i][j]==null) grid[i][j]="";
-    }
-    return grid;
+  function ttAllClasses(){
+    var list = Object.keys(suiteTT.classes || {}).filter(function(c){ return /^6\s*[-–]\s*\d+$/.test(c); });
+    if(!list.length) list = ["6-1"];
+    list.sort(function(a,b){ return Number(a.match(/\d+$/)[0]) - Number(b.match(/\d+$/)[0]); });
+    return list;
   }
+  function ttMondayOf(offsetWeeks){
+    var d = new Date();
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var wd = d.getDay();
+    d.setDate(d.getDate() + (wd===0? 1 : 1-wd) + (offsetWeeks||0)*7);
+    return d;
+  }
+  function ttWeekKey(offsetWeeks){ return ymd(ttMondayOf(offsetWeeks)); }
+  function ttGridOf(cls, offsetWeeks){
+    var wk = (typeof offsetWeeks === "number")? offsetWeeks : ttWeekOffset;
+    var target;
+    if(wk === 0){
+      if(!suiteTT.classes[cls]) suiteTT.classes[cls] = Array.from({length:7}, function(){ return ["","","","",""]; });
+      target = suiteTT.classes[cls];
+    }else{
+      if(!suiteTT.weeks) suiteTT.weeks = {};
+      var key = ttWeekKey(wk);
+      if(!suiteTT.weeks[key]) suiteTT.weeks[key] = {};
+      if(!suiteTT.weeks[key][cls]) suiteTT.weeks[key][cls] = Array.from({length:7}, function(){ return ["","","","",""]; });
+      target = suiteTT.weeks[key][cls];
+    }
+    for(var i=0;i<7;i++){
+      if(!Array.isArray(target[i])) target[i]=[];
+      for(var j=0;j<5;j++) if(target[i][j]==null) target[i][j]="";
+    }
+    return target;
+  }
+  window.suiteTTMoveWeek = function(delta){
+    var next = (delta === 0)? 0 : Math.max(-4, Math.min(4, ttWeekOffset + delta));
+    ttWeekOffset = next;
+    suiteOpenTimetableDlg();
+    if(suiteAutoCfg.atpt && suiteAutoCfg.schul){
+      suiteSync(ttWeekOffset).then(function(t){
+        toast(t, true);
+        var dlg = document.getElementById("suiteTTDlg");
+        if(dlg && dlg.open) suiteOpenTimetableDlg();
+      });
+    }
+  };
+  window.suiteTTDelClass = function(cls){
+    var list = ttAllClasses();
+    if(list.length <= 1){ toast("최소 1개 반은 남겨 두어야 합니다.", false); return; }
+    delete suiteTT.classes[cls];
+    if(suiteTT.weeks){
+      Object.keys(suiteTT.weeks).forEach(function(k){ if(suiteTT.weeks[k]) delete suiteTT.weeks[k][cls]; });
+    }
+    if(suiteTT.sel === cls) suiteTT.sel = ttAllClasses()[0];
+    saveTT(); suiteOpenTimetableDlg(); renderSuiteWidgets();
+    toast(cls+"반 시간표를 삭제했습니다.", true);
+  };
   window.suiteOpenTimetableDlg = function(){
-    var classes=Object.keys(suiteTT.classes||{}).filter(function(c){return /^6\s*[-–]\s*\d+$/.test(c);});
-    if(!classes.length) classes=["6-1"];
-    classes.sort(function(a,b){return Number(a.match(/\d+$/)[0])-Number(b.match(/\d+$/)[0]);});
+    var classes = ttAllClasses();
+    var mon = ttMondayOf(ttWeekOffset), fri = new Date(mon); fri.setDate(mon.getDate()+4);
+    var wkLabel = (mon.getMonth()+1)+"/"+mon.getDate()+" ~ "+(fri.getMonth()+1)+"/"+fri.getDate() + (ttWeekOffset===0? " (이번 주)" : (ttWeekOffset>0? " (+"+ttWeekOffset+"주)" : " ("+ttWeekOffset+"주)"));
     var qToday=(typeof qEntries==="function")?qEntries(todayStr()):[];
     var qTxt=qToday.length?qToday.map(function(e,i){return (i+1)+". "+e.title;}).join(" · "):"오늘 방송 편성 없음";
     var body='<div class="dwrap" style="max-width:1000px"><div class="dhead"><h2>6학년 전체 시간표</h2><button type="button" onclick="closeD(\'suiteTTDlg\')">닫기</button></div>'
-      +'<p class="hint">학급을 추가하고 각 반의 시간표를 입력하세요. 오늘 방송: '+esc(qTxt)+'</p>'
-      +'<div class="suite-bar"><label>학급 추가 <input type="number" id="ttNewClass" min="1" max="20" placeholder="반 번호"></label><button type="button" onclick="suiteTTAddClass()">추가</button></div>'
+      +'<p class="hint">학급을 추가·삭제하고 각 반의 시간표를 관리하세요. 오늘 방송: '+esc(qTxt)+'</p>'
+      +'<div class="suite-bar">'
+      +'<label>학급 추가 <input type="number" id="ttNewClass" min="1" max="20" placeholder="반 번호"></label>'
+      +'<button type="button" onclick="suiteTTAddClass()">추가</button>'
+      +'<span style="margin-left:auto;display:inline-flex;gap:4px;align-items:center">'
+      +'<button type="button" onclick="suiteTTMoveWeek(-1)"'+(ttWeekOffset<=-4?' disabled':'')+'>◀ 이전 주</button>'
+      +'<button type="button" onclick="suiteTTMoveWeek(0)">'+esc(wkLabel)+'</button>'
+      +'<button type="button" onclick="suiteTTMoveWeek(1)"'+(ttWeekOffset>=4?' disabled':'')+'>다음 주 ▶</button>'
+      +'</span></div>'
       +classes.map(function(cls){
-        var grid=ttGridOf(cls);
-        return '<section class="dcard"><h3>'+esc(cls)+'반</h3><table class="suite-tt-tbl"><thead><tr><th>교시</th>'+TT_DAYS.map(function(d){return '<th>'+d+'</th>';}).join("")+'</tr></thead><tbody>'
+        var grid=ttGridOf(cls, ttWeekOffset);
+        return '<section class="dcard"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><h3 style="margin:0">'+esc(cls)+'반</h3><button type="button" class="del" onclick="suiteTTDelClass(\''+esc(cls)+'\')">삭제</button></div><table class="suite-tt-tbl"><thead><tr><th>교시</th>'+TT_DAYS.map(function(d){return '<th>'+d+'</th>';}).join("")+'</tr></thead><tbody>'
           +grid.map(function(row,r){return '<tr><th>'+(r+1)+'</th>'+row.map(function(v,c){return '<td><input type="text" value="'+esc(v)+'" onchange="suiteTTSetFor(\''+esc(cls)+'\','+r+','+c+',this.value)"></td>';}).join("")+'</tr>';}).join("")
           +'</tbody></table></section>';
       }).join("")+'</div>';
@@ -405,9 +464,10 @@
     if(!Number.isInteger(n)||n<1||n>20){toast("반 번호를 1~20 사이로 입력하세요.",false);return;}
     var cls="6-"+n;
     if(!suiteTT.classes[cls])suiteTT.classes[cls]=Array.from({length:7},function(){return ["","","","",""];});
-    saveTT();suiteOpenTimetableDlg();
+    saveTT();suiteOpenTimetableDlg();renderSuiteWidgets();
+    if(suiteAutoCfg.atpt && suiteAutoCfg.schul) suiteSync(ttWeekOffset);
   };
-  window.suiteTTSetFor=function(cls,r,c,v){ttGridOf(cls)[r][c]=String(v||"").trim();saveTT();};  window.suiteTTSet = function(r, c, v){ ttGridOf(ttCurCls())[r][c] = String(v||"").trim(); saveTT(); renderSuiteWidgets(); };
+  window.suiteTTSetFor=function(cls,r,c,v){ttGridOf(cls, ttWeekOffset)[r][c]=String(v||"").trim();saveTT();renderSuiteWidgets();};  window.suiteTTSet = function(r, c, v){ ttGridOf(ttCurCls(), 0)[r][c] = String(v||"").trim(); saveTT(); renderSuiteWidgets(); };
   window.suiteTTNote = function(v){ suiteTT.notes[ttCurCls()] = String(v||""); saveTT(); };
   window.suiteTTExportXlsx = function(){
     if(typeof XLSX === "undefined"){ toast("XLSX 라이브러리를 찾을 수 없습니다.", false); return; }
@@ -456,48 +516,61 @@
     return (j[name] && j[name][1] && j[name][1].row) || [];
   }
   var syncPending = null;
-  window.suiteSync = function(){
+  window.suiteSync = function(offsetWeeks){
+    var wk = (typeof offsetWeeks === "number")? offsetWeeks : 0;
     if(syncPending) return syncPending;
     syncPending = (async function(){
       if(!suiteAutoCfg.atpt || !suiteAutoCfg.schul) return "학교 등록 필요";
-      var msg = [], today = new Date(), cls = ttCurCls();
+      var msg = [];
       neisNote = "";
-      try {
-        var meals = await neis("mealServiceDietInfo","&MLSV_YMD="+ymd(today));
-        meal = {ymd:todayStr(), menu:meals.map(function(r){
-          return String(r.DDISH_NM||"").replace(/<br\s*\/?>/gi,", ").replace(/\([^)]*\)/g,"").trim();
-        }).filter(Boolean).join(" / ")};
-        localStorage.setItem(MEALKEY,JSON.stringify(meal));
-        msg.push(meal.menu ? "급식 완료" : "오늘 급식 정보 없음");
-      } catch(e){ neisNote = "급식 조회 실패 · 학교 설정과 인터넷 연결 확인"; msg.push(neisNote); }
-      try {
+      if(wk === 0){
+        try {
+          var meals = await neis("mealServiceDietInfo","&MLSV_YMD="+ymd(new Date()));
+          meal = {ymd:todayStr(), menu:meals.map(function(r){
+            return String(r.DDISH_NM||"").replace(/<br\s*\/?>/gi,", ").replace(/\([^)]*\)/g,"").trim();
+          }).filter(Boolean).join(" / ")};
+          localStorage.setItem(MEALKEY,JSON.stringify(meal));
+          msg.push(meal.menu ? "급식 완료" : "오늘 급식 정보 없음");
+        } catch(e){ neisNote = "급식 조회 실패 · 학교 설정과 인터넷 연결 확인"; msg.push(neisNote); }
+      }
+      var mon = ttMondayOf(wk), fri = new Date(mon); fri.setDate(mon.getDate()+4);
+      var kind = suiteAutoCfg.kind || "";
+      var apis = /중학/.test(kind)? ["misTimetable"] : /고등/.test(kind)? ["hisTimetable"] : /초등/.test(kind)? ["elsTimetable"] : ["elsTimetable","misTimetable","hisTimetable"];
+      var allClasses = ttAllClasses(), okCount = 0;
+      for(var ci=0; ci<allClasses.length; ci++){
+        var cls = allClasses[ci];
         var c = cls.match(/^(\d+)\s*[-–학년 ]+\s*(\d+)\s*반?$/);
-        if(!c) throw new Error("학급은 6-1 형식으로 입력해 주세요.");
-        var mon = new Date(today.getFullYear(),today.getMonth(),today.getDate());
-        var wd = mon.getDay();
-        mon.setDate(mon.getDate() + (wd===0?1:1-wd));
-        var fri = new Date(mon); fri.setDate(mon.getDate()+4);
-        var kind = suiteAutoCfg.kind || "";
-        var apis = /중학/.test(kind)? ["misTimetable"] : /고등/.test(kind)? ["hisTimetable"] : /초등/.test(kind)? ["elsTimetable"] : ["elsTimetable","misTimetable","hisTimetable"];
-        var rows = [], lastErr;
-        for(var i=0;i<apis.length && !rows.length;i++){
-          try { rows = await neis(apis[i],"&GRADE="+encodeURIComponent(c[1])+"&CLASS_NM="+encodeURIComponent(c[2])+"&TI_FROM_YMD="+ymd(mon)+"&TI_TO_YMD="+ymd(fri)); }
-          catch(e){ lastErr=e; }
-        }
-        if(rows.length){
-          var fresh = Array.from({length:7},function(){return ["","","","",""];});
-          var count = 0;
-          rows.forEach(function(r){
-            var t=String(r.ALL_TI_YMD||""), date=new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8));
-            var d=date.getDay()-1, p=Number(r.PERIO)-1;
-            if(t.length!==8 || d<0 || d>4 || !Number.isInteger(p) || p<0 || p>6) return;
-            fresh[p][d]=String(r.ITRT_CNTNT||"").replace(/^\s*-\s*/,"").trim(); count++;
-          });
-          if(count){ suiteTT.classes[cls]=fresh; saveTT(); msg.push("시간표 완료"); }
-          else msg.push("시간표 날짜·교시 형식을 확인해 주세요.");
-        } else if(lastErr) { throw lastErr; }
-        else msg.push("이번 주 시간표 정보 없음");
-      } catch(e){ msg.push("시간표 조회 실패 · "+e.message); }
+        if(!c) continue;
+        try {
+          var rows = [], lastErr;
+          for(var i=0;i<apis.length && !rows.length;i++){
+            try { rows = await neis(apis[i],"&GRADE="+encodeURIComponent(c[1])+"&CLASS_NM="+encodeURIComponent(c[2])+"&TI_FROM_YMD="+ymd(mon)+"&TI_TO_YMD="+ymd(fri)); }
+            catch(e){ lastErr=e; }
+          }
+          if(rows.length){
+            var fresh = Array.from({length:7},function(){return ["","","","",""];});
+            var count = 0;
+            rows.forEach(function(r){
+              var t=String(r.ALL_TI_YMD||""), date=new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8));
+              var d=date.getDay()-1, p=Number(r.PERIO)-1;
+              if(t.length!==8 || d<0 || d>4 || !Number.isInteger(p) || p<0 || p>6) return;
+              fresh[p][d]=String(r.ITRT_CNTNT||"").replace(/^\s*-\s*/,"").trim(); count++;
+            });
+            if(count){
+              if(wk === 0) suiteTT.classes[cls] = fresh;
+              else {
+                if(!suiteTT.weeks) suiteTT.weeks = {};
+                var wKey = ttWeekKey(wk);
+                if(!suiteTT.weeks[wKey]) suiteTT.weeks[wKey] = {};
+                suiteTT.weeks[wKey][cls] = fresh;
+              }
+              okCount++;
+            }
+          }
+        } catch(e){}
+      }
+      if(okCount){ saveTT(); msg.push("시간표 "+okCount+"개 반 완료"); }
+      else msg.push("시간표 정보 없음");
       try { renderSuiteWidgets(); if(typeof renderHome==="function") renderHome(); } catch(e){}
       return msg.join(" · ");
     })().finally(function(){ syncPending=null; });
@@ -532,14 +605,31 @@
       hd.innerHTML = '<h3><span>오늘 급식</span></h3><div class="meal">'+esc(suiteMealText())+'</div>'
         + (dday!==null && dday>=0? '<div class="dday">졸업식 '+(dday? 'D-'+dday : 'D-Day')+'</div>' : '');
     }
-    // 오늘 반별 시간표
+    // 오늘 반별 시간표 (위젯 크기에 따라 표시 반 개수 자동 조절)
     var ht = document.getElementById("homeTimetable");
     if(ht){
       var wd = new Date().getDay(); var di = (wd>=1 && wd<=5)? wd-1 : 0;
-      var cls = ttCurCls(), g = ttGridOf(cls);
-      ht.innerHTML = '<h3><span>'+esc(cls)+' '+TT_DAYS[di]+'요일 시간표</span><button type="button" onclick="suiteOpenTimetableDlg()" style="font-size:calc(.7rem * var(--fsk,1));padding:2px 6px">편집</button></h3><ul>'
-        + g.slice(0, g[6] && g[6][di]? 7 : 6).map(function(row,i){ return '<li><span>'+(i+1)+'교시</span><b>'+esc(row[di]||"-")+'</b></li>'; }).join("")
-        + '</ul>';
+      var allCls = ttAllClasses();
+      var w = ht.clientWidth || 320, h = ht.clientHeight || 220;
+      var maxShow = Math.max(1, Math.min(allCls.length, (w >= 540? 2 : 1) * (h >= 340? 2 : 1) + (h >= 500? 2 : 0)));
+      var shown = allCls.slice(0, maxShow);
+      ht.innerHTML = '<h3><span>오늘 ('+TT_DAYS[di]+') 시간표 · '+shown.length+'/'+allCls.length+'반</span><button type="button" onclick="suiteOpenTimetableDlg()" style="font-size:calc(.7rem * var(--fsk,1));padding:2px 6px">편집</button></h3>'
+        + '<div style="display:grid;grid-template-columns:repeat('+(w>=540&&shown.length>1?2:1)+',minmax(0,1fr));gap:8px;overflow:auto">'
+        + shown.map(function(c){
+            var g = ttGridOf(c, 0);
+            return '<div><div style="font-weight:700;font-size:.82em;margin-bottom:2px">'+esc(c)+'반</div><ul>'
+              + g.slice(0, g[6] && g[6][di]? 7 : 6).map(function(row,i){ return '<li><span>'+(i+1)+'교시</span><b>'+esc(row[di]||"-")+'</b></li>'; }).join("")
+              + '</ul></div>';
+          }).join("")
+        + '</div>';
+      if(!ht._ttRo && window.ResizeObserver){
+        ht._ttRo = new ResizeObserver(function(){
+          var nw = ht.clientWidth || 320, nh = ht.clientHeight || 220;
+          var key = Math.round(nw/40)+"x"+Math.round(nh/40);
+          if(ht._ttSizeKey !== key){ ht._ttSizeKey = key; renderSuiteWidgets(); }
+        });
+        ht._ttRo.observe(ht);
+      }
     }
     try{ if(typeof _macWgApply==="function") _macWgApply(); }catch(e){}
   }
