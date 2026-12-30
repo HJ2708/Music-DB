@@ -1,6 +1,6 @@
 
 :root{--lg-bg:linear-gradient(135deg,rgba(232,242,255,.78),rgba(176,204,242,.60));--lg-edge:1px solid rgba(255,255,255,.85);--lg-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -8px 20px rgba(255,255,255,.18),0 10px 28px rgba(30,58,110,.20)}
-html body :is(#homeSummary,#homeQueue,#homeMeal,#homeStat,#homeStorageBreak,#homeTimetable,#homeNotice:not(:empty),main.mac-win,dialog,.dcard,.moremenu){background:var(--lg-bg)!important;border:var(--lg-edge)!important;border-radius:22px!important;box-shadow:var(--lg-shadow)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);color:#14213d}
+html body :is(#homeSummary,#homeQueue,#homeMeal,#homeStat,#homeStorageBreak,#homeTimetable,#homeNotice:not(:empty),main.mac-win,dialog,.dcard,.moremenu){background:var(--lg-bg)!important;border:var(--lg-edge)!important;border-radius:22px!important;box-shadow:var(--lg-shadow)!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#14213d}
 html body :is(main.mac-win,dialog,.moremenu){background:linear-gradient(135deg,rgba(244,249,255,.93),rgba(208,226,250,.86))!important}
 html body :is(.storagecard,.homesum-cell,.hs,.suite-bar,main.mac-win li,dialog li){background:rgba(255,255,255,.38)!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:14px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.9)!important}
 html body .mac-win-bar{background:rgba(255,255,255,.42)!important;border-bottom:var(--lg-edge)!important}
