@@ -118,3 +118,116 @@ html body #actionRingLayer .aring-item:focus-visible {
   outline:2px solid #fff!important;
   outline-offset:2px;
 }
+
+/* 관리자 창은 CMD 전용 어두운 표면과 읽기 쉬운 명령어 안내를 유지 */
+html body.mac-os-desktop main#adminView.mac-win:not([hidden]),
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-body {
+  background:#000!important;
+  color:#b7f7c5!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+html body.mac-os-desktop main#adminView.mac-win:not([hidden]) {
+  border:1px solid #28743a!important;
+  border-radius:0!important;
+  box-shadow:0 12px 38px rgba(0,0,0,.7)!important;
+}
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar {
+  background:#000!important;
+  border-bottom:1px solid #28743a!important;
+  border-radius:0!important;
+}
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-lights {display:none!important}
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-title {color:#b7f7c5!important}
+html body.mac-os-desktop main#adminView.mac-win .topbar,
+html body.mac-os-desktop main#adminView.mac-win .lead,
+html body.mac-os-desktop main#adminView.mac-win #admMsg,
+html body.mac-os-desktop main#adminView.mac-win .adm-cmd-hint {background:#000!important;color:#b7f7c5!important}
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-dot {
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+  border-radius:2px!important;border:1px solid #28743a!important;background:#000!important;color:#65f184!important;
+}
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-dot.close,
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-dot.min,
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-dot.max {background:#000!important;color:#65f184!important}
+html body.mac-os-desktop main#adminView.mac-win .adm-console {
+  background:#000!important;
+  border:1px solid #28743a!important;
+  border-radius:0!important;
+  color:#b7f7c5!important;
+}
+html body.mac-os-desktop main#adminView.mac-win #admCommandInput {
+  background:#000!important;
+  border:1px solid #4cae60!important;
+  color:#d6ffdc!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+html body.mac-os-desktop main#adminView.mac-win #admCommandOutput {background:#000!important;border-color:#28743a!important;border-radius:0!important;color:#8fffa2!important}
+html body.mac-os-desktop main#adminView.mac-win #admHelpOpen,
+html body.mac-os-desktop main#adminView.mac-win #admHelpClose {
+  background:#000!important;
+  background-image:none!important;
+  border:1px solid #4cae60!important;
+  color:#d6ffdc!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+html body.mac-os-desktop main#adminView.mac-win dialog#admHelpDialog {
+  position:fixed!important;
+  inset:auto!important;
+  width:min(620px,calc(100% - 28px))!important;
+  max-height:82vh!important;
+  overflow:auto!important;
+  padding:18px!important;
+  margin:0!important;
+  background:#000!important;
+  color:#b7f7c5!important;
+  border:1px solid #4cae60!important;
+  border-radius:0!important;
+  box-shadow:0 22px 64px rgba(0,0,0,.68)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+html body.mac-os-desktop main#adminView.mac-win dialog#admHelpDialog::backdrop {background:transparent!important;backdrop-filter:none!important}
+html body.mac-os-desktop main#adminView.mac-win #admHelpDialog h2 {color:#b7f7c5!important}
+html body.mac-os-desktop main#adminView.mac-win #admHelpDialog .adm-help-list {color:#b7f7c5!important}
+html body.mac-os-desktop main#adminView.mac-win #admHelpDialog code {
+  background:#000!important;
+  color:#65f184!important;
+  border:1px solid #28743a!important;
+}
+
+html body.mac-os-desktop #gbMacWin {
+  background:#000!important;color:#b7f7c5!important;border:1px solid #28743a!important;
+  border-radius:0!important;box-shadow:0 12px 38px rgba(0,0,0,.7)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.mac-os-desktop #gbMacWin .gb-mac-bar,
+html body.mac-os-desktop #gbMacWin .gb-mac-body {background:#000!important;border-radius:0!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-bar {border-bottom:1px solid #28743a!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dots {visibility:hidden!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-title {color:#b7f7c5!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dot {
+  border-radius:2px!important;border:1px solid #28743a!important;background:#000!important;color:#65f184!important;
+}
+html body.mac-os-desktop #gbMacWin .gb-mac-dot.close,
+html body.mac-os-desktop #gbMacWin .gb-mac-dot.min,
+html body.mac-os-desktop #gbMacWin .gb-mac-dot.max {background:#000!important;color:#65f184!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-resize::after {border-color:#55e879!important}
+
+html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#appCfmDlg,
+html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#admRstDlg {
+  background:#000!important;color:#b7f7c5!important;border:1px solid #4cae60!important;
+  border-radius:0!important;box-shadow:0 14px 42px #000!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#appCfmDlg .dwrap,
+html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#admRstDlg .dwrap {
+  background:#000!important;color:#b7f7c5!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#appCfmDlg button,
+html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#admRstDlg button {
+  background:#000!important;background-image:none!important;color:#b7f7c5!important;
+  border:1px solid #4cae60!important;border-radius:0!important;box-shadow:none!important;
+}

@@ -584,6 +584,7 @@ body.scene-only{overscroll-behavior:none;touch-action:none}
 #adminView .admsec{display:none!important}
 #adminView .adm-console{max-width:920px;margin:18px auto;background:#050c08;border:1px solid #21482d;border-radius:6px;padding:14px;box-shadow:0 0 22px rgba(32,196,90,.1)}
 #adminView .adm-command-line{display:flex;align-items:center;gap:9px}
+#adminView .adm-cmd-hint{margin:8px 0 0;color:#a3d8ad;font-size:.9rem}
 #adminView .adm-prompt{color:#55e879;font-weight:800;white-space:nowrap}
 #adminView #admCommandInput{min-width:0;flex:1;padding:10px 12px;font:inherit;background:#020604;border:1px solid #21482d;border-radius:4px;color:#b7f7c5}
 #adminView #admCommandOutput{min-height:180px;margin:12px 0 0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#020604;border:1px solid #17351f;color:#76b784;font:inherit}

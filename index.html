@@ -217,9 +217,10 @@
 <section class="adm-console" aria-label="관리자 명령 프롬프트">
   <div class="adm-command-line">
     <span class="adm-prompt">C:\ADMIN&gt;</span>
-    <input type="text" id="admCommandInput" autocomplete="off" spellcheck="false" aria-label="관리자 명령어 입력" placeholder="명령어 입력 후 Enter">
+    <input type="text" id="admCommandInput" autocomplete="off" spellcheck="false" aria-label="관리자 명령어 입력" placeholder="예: status 또는 blocker">
     <button type="button" id="admHelpOpen">명령어 도움말</button>
   </div>
+  <p class="adm-cmd-hint">관리자 기능은 이 입력칸에 명령어로 입력하고 Enter를 누르세요. 전체 명령어는 도움말에 있습니다.</p>
   <pre id="admCommandOutput" role="status" aria-live="polite">관리자 세션 준비됨. help 를 입력하거나 명령어 도움말을 여세요.</pre>
 </section>
 <dialog id="admHelpDialog" class="adm-help-dialog" aria-labelledby="admHelpTitle">
@@ -235,9 +236,10 @@
     <div><code>reset</code> — 선택 초기화 확인 창 열기</div>
     <div><code>html</code> — 앱 HTML 파일 내려받기</div>
     <div><code>blocker</code> — 사이트 차단 빌더 창 열기·닫기</div>
-    <div><code>logs</code> — 최근 작업 기록 표시</div>
+    <div><code>logs</code> / <code>logs 암호</code> — 전체 또는 종류별 작업 기록 표시</div>
     <div><code>logs clear</code> — 작업 기록 삭제 확인</div>
     <div><code>persist on</code> / <code>persist off</code> — 저장소 영구 보존 요청 설정</div>
+    <div><code>window close|minimize|maximize|restore</code> — 관리자 창 제어</div>
     <div><code>exit</code> — 홈으로 돌아가기</div>
   </div>
   <button type="button" id="admHelpClose">닫기</button>

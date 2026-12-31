@@ -6771,7 +6771,7 @@ function admLogClear(){
     output.textContent = text;
     output.style.color = bad? "#ff8585" : "#76b784";
   }
-  var helpText = "명령어: help, status, pw show|hide|copy|set <숫자암호>|change <현재암호> <새암호>|delete, reset, html, blocker, logs, logs clear, persist on|off, exit";
+  var helpText = "명령어: help, status, pw show|hide|copy|set <숫자암호>|change <현재암호> <새암호>|delete, reset, html, blocker, logs [all|초기화|암호|백업|일괄 수정], logs clear, persist on|off, window close|minimize|maximize|restore, exit";
   input.addEventListener("keydown", async function(event){
     if(event.key !== "Enter") return;
     event.preventDefault();
@@ -6782,8 +6782,8 @@ function admLogClear(){
     try{
       if(cmd === "help") print(helpText);
       else if(cmd === "status") print("관리자 인증: " + (admOK?"완료":"확인 필요") + "\n관리자 암호: " + (hasPw()?"등록됨":"미등록") + "\n사이트 차단 빌더: " + (document.getElementById("gbMacWin") && !document.getElementById("gbMacWin").hidden?"열림":"닫힘"));
-      else if(cmd === "pw" && sub === "show"){ admTogglePwShow(); print("현재 세션 암호 표시 상태를 전환했습니다."); }
-      else if(cmd === "pw" && sub === "hide"){ if(admPwShown) admTogglePwShow(); print("현재 세션 암호를 숨겼습니다."); }
+      else if(cmd === "pw" && sub === "show"){ admPwShown = true; admRenderPwBox(); print(admCurPw?"현재 세션 암호를 표시했습니다.":"암호가 등록되어 있지 않거나 현재 세션에서 확인되지 않았습니다.", !admCurPw); }
+      else if(cmd === "pw" && sub === "hide"){ admPwShown = false; admRenderPwBox(); print("현재 세션 암호를 숨겼습니다."); }
       else if(cmd === "pw" && sub === "copy"){ admCopyPw(); print(admCurPw?"현재 세션 암호 복사를 요청했습니다.":"현재 세션 암호가 없어 복사할 수 없습니다.", !admCurPw); }
       else if(cmd === "pw" && sub === "delete"){ admDeletePw(); print("암호 삭제 확인 창을 열었습니다."); }
       else if(cmd === "pw" && (sub === "set" || sub === "change")){
@@ -6802,7 +6802,11 @@ function admLogClear(){
       else if(cmd === "blocker"){ admToggleSiteBlocker(); print("사이트 차단 빌더 창 상태를 전환했습니다."); }
       else if(cmd === "logs" && sub === "clear"){ admLogClear(); print("작업 기록 삭제 확인 창을 열었습니다."); }
       else if(cmd === "logs"){
-        var records = loadAuditLog().slice(-15).reverse();
+        var category = parts.slice(1).join(" ") || "all";
+        var allowedCategories = ["all","초기화","암호","백업","일괄 수정"];
+        if(allowedCategories.indexOf(category) < 0){ print("사용법: logs [all|초기화|암호|백업|일괄 수정]", true); return; }
+        admLogSetCat(category);
+        var records = loadAuditLog().filter(function(r){ return category === "all" || r.c === category; }).slice(-15).reverse();
         print(records.length? records.map(function(r){ return fmtTime(r.t)+" ["+r.c+"] "+r.d; }).join("\n") : "작업 기록이 없습니다.");
       }else if(cmd === "persist" && /^(on|off)$/.test(sub)){
         var toggle = document.getElementById("admPersistChk");
@@ -6810,12 +6814,34 @@ function admLogClear(){
         toggle.checked = sub === "on";
         toggle.dispatchEvent(new Event("change", {bubbles:true}));
         print("저장소 영구 보존 요청: "+(toggle.checked?"켜짐":"꺼짐"));
+      }else if(cmd === "window"){
+        if(sub === "close") macWinClose("admin");
+        else if(sub === "minimize") macWinMin("admin");
+        else if(sub === "maximize"){ if(!_macWins.admin.max) macWinToggleMax("admin"); }
+        else if(sub === "restore"){ if(_macWins.admin.max) macWinToggleMax("admin"); else macWinOpen("admin"); }
+        else { print("사용법: window close|minimize|maximize|restore", true); return; }
+        print("관리자 창 명령을 실행했습니다.");
       }else if(cmd === "exit"){ go("home"); }
       else print("알 수 없는 명령어입니다. help 를 입력하세요.", true);
     }catch(error){ print("명령 실행 오류: "+(error && error.message?error.message:"알 수 없는 오류"), true); }
   });
-  document.getElementById("admHelpOpen").addEventListener("click", function(){ help.showModal(); });
+  var helpButton = document.getElementById("admHelpOpen");
+  function placeHelp(){
+    if(!help.open) return;
+    var r = helpButton.getBoundingClientRect(), box = help.getBoundingClientRect();
+    var left = Math.max(8, Math.min(window.innerWidth-box.width-8, r.right-box.width));
+    var below = r.bottom+8;
+    var top = below+box.height <= window.innerHeight-8 ? below : Math.max(8,r.top-box.height-8);
+    help.style.setProperty("left", Math.round(left)+"px", "important");
+    help.style.setProperty("top", Math.round(top)+"px", "important");
+  }
+  helpButton.addEventListener("click", function(){ if(help.open) help.close(); else { help.show(); placeHelp(); } });
   document.getElementById("admHelpClose").addEventListener("click", function(){ help.close(); });
+  window.addEventListener("resize", placeHelp);
+  window.addEventListener("scroll", placeHelp, true);
+  document.addEventListener("pointerdown", function(event){
+    if(help.open && !help.contains(event.target) && event.target !== helpButton) help.close();
+  });
 })();
 
 function migrateLegacySafely(){
