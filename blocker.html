@@ -47,6 +47,11 @@
       <li>메모장을 관리자 권한으로 열고 <code>C:\Windows\System32\drivers\etc\hosts</code> 파일을 엽니다. 파일 형식은 ‘모든 파일’로 선택하세요.</li>
       <li>생성된 줄을 파일 맨 아래에 붙이고 저장한 뒤 브라우저를 완전히 다시 엽니다.</li>
     </ol>
+    <h3>차단 해제</h3>
+    <ol>
+      <li>같은 방법으로 hosts 파일을 관리자 권한으로 열고, 해제할 사이트의 <code>127.0.0.1 도메인</code> 줄을 삭제한 뒤 저장합니다.</li>
+      <li>관리자 명령 프롬프트에서 <code>ipconfig /flushdns</code>를 실행하고 브라우저에서 다시 접속합니다.</li>
+    </ol>
   </section>
 
   <section class="card">
