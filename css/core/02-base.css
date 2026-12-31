@@ -577,3 +577,8 @@ body.scene-only{overscroll-behavior:none;touch-action:none}
 .holiday-burst{animation:holidayBurst 7s ease-out var(--burst-delay) infinite;transform-origin:0 0}
 :root[data-season-still].holiday-bulb,:root[data-season-still].holiday-burst{animation:none}
 @media(prefers-reduced-motion:reduce){.holiday-bulb,.holiday-burst{animation:none}}
+#adminView{font-family:ui-monospace,SFMono-Regular,Consolas,"Noto Sans KR",monospace;background:#07110d;color:#b7f7c5}
+#adminView .hcard{background:#0b1811;border:1px solid #21482d;border-radius:6px;box-shadow:0 0 18px rgba(32,196,90,.08)}
+#adminView h1,#adminView h2,#adminView h3,#adminView .hint,#adminView label{color:#b7f7c5}
+#adminView button{font-family:inherit;border-radius:4px;background:#102318;border-color:#21482d;color:#b7f7c5}
+#adminView input,#adminView textarea{font-family:inherit;background:#050c08;border-color:#21482d;color:#b7f7c5;border-radius:4px}
