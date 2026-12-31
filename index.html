@@ -250,27 +250,27 @@
   <p class="hint msgline" id="admHtmlMsg" role="status" aria-live="polite"></p>
 </section>
 <section class="hcard admsec" aria-labelledby="admGbH">
-  <h2 id="admGbH">게임 차단 확장 프로그램</h2>
-  <p class="hint">Chrome · Edge Manifest V3 게임 차단 확장 프로그램(비밀번호 잠금 · PBKDF2-HMAC-SHA256) 설정 · 테스트 · ZIP 내려받기</p>
+  <h2 id="admGbH">사이트 차단 빌더</h2>
+  <p class="hint">사이트 차단 목록과 Windows hosts 차단 줄 생성 · 테스트 · 확장 프로그램 ZIP 내려받기</p>
   <div class="acts">
-    <button type="button" id="admGbToggleBtn" onclick="admToggleGameBlocker()">빌더 창 열기</button>
+    <button type="button" id="admGbToggleBtn" onclick="admToggleSiteBlocker()">사이트 차단 빌더 열기</button>
   </div>
   <p class="hint msgline" id="admGbMsg" role="status" aria-live="polite"></p>
 </section>
 <link rel="stylesheet" href="./css/features/06-game-blocker-win.css" id="macosGbWinStyles">
-<div id="gbMacWin" hidden role="dialog" aria-label="게임 차단 확장 프로그램 빌더 창">
+<div id="gbMacWin" hidden role="dialog" aria-label="사이트 차단 빌더 창">
   <div class="gb-mac-bar" id="gbMacBar">
     <div class="gb-mac-dots">
       <button type="button" class="gb-mac-dot close" onclick="gbMacClose()" aria-label="창 닫기" title="닫기"><span>×</span></button>
       <button type="button" class="gb-mac-dot min" onclick="gbMacMinimize()" aria-label="창 최소화" title="최소화"><span>−</span></button>
       <button type="button" class="gb-mac-dot max" onclick="gbMacToggleMax()" aria-label="창 확대/복원" title="확대 / 복원"><span>+</span></button>
     </div>
-    <div class="gb-mac-title">게임 차단 확장 프로그램 빌더</div>
+    <div class="gb-mac-title">사이트 차단 빌더</div>
     <div></div>
   </div>
   <div class="gb-mac-body">
     <div class="gb-mac-shield" aria-hidden="true"></div>
-    <iframe id="admGbFrame" title="게임 차단 확장 프로그램 빌더"></iframe>
+    <iframe id="admGbFrame" title="사이트 차단 빌더"></iframe>
   </div>
   <div class="gb-mac-resize" id="gbMacResize" aria-hidden="true"></div>
 </div>
@@ -1090,7 +1090,7 @@
       </span>
       <span class="mac-dock-dot" aria-hidden="true"></span>
     </button>
-    <button type="button" class="mac-dock-item" data-dock="blocker" data-tip="게임 차단 빌더" aria-label="게임 차단 빌더" onclick="macDockOpen('blocker')" hidden>
+    <button type="button" class="mac-dock-item" data-dock="blocker" data-tip="사이트 차단 빌더" aria-label="사이트 차단 빌더" onclick="macDockOpen('blocker')" hidden>
       <span class="mac-dock-tile" style="background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 58%,#0f172a 100%)">
         <svg viewBox="0 0 32 32" width="27" height="27">
           <path d="M16 4.5 25.5 8.2v7.3c0 6.2-4.1 10.6-9.5 12-5.4-1.4-9.5-5.8-9.5-12V8.2L16 4.5Z" fill="#ffffff"/>

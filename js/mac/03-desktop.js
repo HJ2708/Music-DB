@@ -320,7 +320,7 @@ go = function(view, fromHash){
   macWinOpen(view, fromHash);
 };
 
-/* 게임 차단 빌더 창 클릭 시에도 창 z-index 통합 정렬 */
+/* 사이트 차단 빌더 창 클릭 시에도 창 z-index 통합 정렬 */
 (function(){
   var gb = document.getElementById("gbMacWin");
   if(gb) gb.addEventListener("pointerdown", macWinBringGbFront);

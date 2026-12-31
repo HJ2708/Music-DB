@@ -23,7 +23,7 @@ function macDockOpen(id){
     var win = document.getElementById("gbMacWin");
     if(typeof _gbMin!=="undefined" && _gbMin){ gbMacRestore(); if(typeof macWinBringGbFront==="function") macWinBringGbFront(); return; }
     if(win && !win.hidden){ gbMacMinimize(); return; }
-    if(typeof admToggleGameBlocker==="function"){ admToggleGameBlocker(); if(typeof macWinBringGbFront==="function") macWinBringGbFront(); }
+    if(typeof admToggleSiteBlocker==="function"){ admToggleSiteBlocker(); if(typeof macWinBringGbFront==="function") macWinBringGbFront(); }
     return;
   }
   if(typeof _macWins!=="undefined" && _macWins[id]){
@@ -56,7 +56,7 @@ function macDockSync(){
   var sep = document.getElementById("macDockAdminSep");
   if(sep) sep.hidden = !admOpenState;
   var win = document.getElementById("gbMacWin");
-  // 관리자 창이 닫히면 게임 차단 빌더 창과 메모리 암호 표시를 즉시 정리
+  // 관리자 창이 닫히면 사이트 차단 빌더 창과 메모리 암호 표시를 즉시 정리
   if(!admOpenState){
     try{ if(typeof admCurPw!=="undefined") admCurPw = ""; }catch(e){}
     try{ if(typeof admRenderPwBox==="function") admRenderPwBox(); }catch(e){}

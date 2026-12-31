@@ -3836,7 +3836,7 @@ window.addEventListener("message", function(e){
   if(location.origin && location.origin !== "null" && e.origin !== location.origin) return;
   if(e.data && e.data.type === "gb-request-member-pws"){ gbPushMemberPws(); }
 });
-function admToggleGameBlocker(){
+function admToggleSiteBlocker(){
   var win = document.getElementById("gbMacWin"), msg = document.getElementById("admGbMsg"), frame = document.getElementById("admGbFrame");
   if(!win || !frame) return;
   if(!win.hidden || _gbMin){
@@ -3844,7 +3844,7 @@ function admToggleGameBlocker(){
     return;
   }
   if(location.protocol==="file:"){
-    if(msg) msg.textContent = "게임 차단 빌더는 웹 앱으로 열었을 때 관리자 탭 안에서 사용할 수 있습니다.";
+    if(msg) msg.textContent = "사이트 차단 빌더는 웹 앱으로 열었을 때 관리자 탭 안에서 사용할 수 있습니다.";
     return;
   }
   _gbEnsureInit();

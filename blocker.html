@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>게임 차단 확장 프로그램 빌더</title>
+<title>사이트 차단 빌더</title>
 <style>
   :root{--bg:#f4f7fb;--card:#fff;--ink:#172b46;--sub:#526580;--line:#d5e0ee;--acc:#2563eb;--bad:#c63340;--ok:#147b49}
   *{box-sizing:border-box}
@@ -29,13 +29,28 @@
 <body>
 <div class="wrap">
   <section class="card">
-    <h1>게임 차단 확장 프로그램 빌더 (Manifest V3)</h1>
-    <p class="sub">Chrome · Edge용 게임 사이트 차단 확장 프로그램을 설정하고 ZIP 파일로 내려받습니다. 암호는 PBKDF2-HMAC-SHA256 해시로 저장됩니다.</p>
+    <h1>사이트 차단 빌더</h1>
+    <p class="sub">사이트 차단 목록을 만들 수 있습니다. 확장 프로그램 ZIP 또는 Windows hosts 파일에 추가할 내용을 생성합니다. 127.0.0.1은 모든 컴퓨터에서 자기 컴퓨터를 가리키는 주소입니다.</p>
   </section>
 
   <section class="card">
-    <h2>1. 차단할 도메인 목록</h2>
-    <label>한 줄에 하나씩 입력 (예: <code>poki.com</code>, <code>roblox.com</code>)
+    <h2>Windows hosts용 차단 줄 만들기</h2>
+    <p class="sub">아래 버튼은 현재 목록의 도메인마다 127.0.0.1 연결 줄을 만듭니다. 내려받은 내용을 hosts 파일 맨 아래에 붙여 넣어 저장하세요. 기존 hosts 파일을 통째로 바꾸면 안 됩니다.</p>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="primary" id="hostsBtn">hosts 차단 줄 만들기</button>
+      <button type="button" id="hostsCopyBtn">줄 복사</button>
+    </div>
+    <textarea id="hostsOut" readonly aria-label="hosts 차단 줄" placeholder="차단 줄이 여기에 표시됩니다."></textarea>
+    <p id="hostsMsg" class="msg" role="status"></p>
+    <ol>
+      <li>메모장을 관리자 권한으로 열고 <code>C:\Windows\System32\drivers\etc\hosts</code> 파일을 엽니다. 파일 형식은 ‘모든 파일’로 선택하세요.</li>
+      <li>생성된 줄을 파일 맨 아래에 붙이고 저장한 뒤 브라우저를 완전히 다시 엽니다.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>1. 차단할 사이트 주소</h2>
+    <label>도메인 또는 특정 경로를 한 줄에 하나씩 입력. 예: <code>poki.com</code>, <code>chromewebstore.google.com</code>, <code>microsoftedge.microsoft.com/addons</code>. 아래 목록은 직접 수정할 수 있습니다.
       <textarea id="domains">crazygames.com
 poki.com
 y8.com
@@ -208,7 +223,7 @@ kickru.com
     </div>
     <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-top:4px">
       <input type="checkbox" id="askGame" checked style="width:auto">
-      게임인 것 같은 사이트는 화면 상단에 "게임인가요?" 확인 배너 표시
+      게임으로 감지된 사이트는 차단 여부 확인 배너 표시
     </label>
     <p id="syncMsg" class="msg" role="status">부모 창 암호 연동 대기 중…</p>
   </section>
@@ -220,7 +235,7 @@ kickru.com
     </div>
     <p id="buildMsg" class="msg" role="status"></p>
     <ol>
-      <li>내려받은 <code>game-blocker-ext.zip</code> 압축을 풉니다.</li>
+      <li>내려받은 <code>site-blocker-ext.zip</code> 압축을 풉니다.</li>
       <li>Chrome/Edge 주소창에 <code>chrome://extensions</code> 또는 <code>edge://extensions</code>를 입력합니다.</li>
       <li>오른쪽 위 <b>개발자 모드</b>를 켜고 <b>압축해제된 확장 프로그램을 로드</b>로 폴더를 선택합니다.</li>
     </ol>
@@ -230,13 +245,14 @@ kickru.com
 <script>
 (function(){
   const el = id => document.getElementById(id);
-  const STORE_KEY = "morningMusic.gameBlockerCfg.v1";
+  const STORE_KEY = "morningMusic.siteBlockerCfg.v1";
+  const LEGACY_STORE_KEY = "morningMusic.gameBlockerCfg.v1";
   let syncedMembers = [];
 
   // Save/restore non-secret settings only (password is never stored)
   function loadCfg(){
     try{
-      const raw = localStorage.getItem(STORE_KEY);
+      const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(LEGACY_STORE_KEY);
       if(!raw) return;
       const cfg = JSON.parse(raw);
       if(typeof cfg.domains === "string") el("domains").value = cfg.domains;
@@ -282,6 +298,30 @@ kickru.com
         .filter(s => s && /^[a-z0-9.-]+\.[a-z]{2,}(\/[^\s?#]*)?$/.test(s))
     )];
   }
+
+  function makeHostsLines(){
+    const hosts = new Set();
+    getDomains().forEach(d => {
+      const host = d.split("/")[0].replace(/^www\./, "");
+      if(!host) return;
+      hosts.add(host);
+      hosts.add("www." + host);
+    });
+    return [...hosts].map(host => "127.0.0.1 " + host).join("\r\n");
+  }
+  el("hostsBtn").onclick = () => {
+    const lines = makeHostsLines();
+    el("hostsOut").value = lines;
+    el("hostsMsg").textContent = lines ? "차단 줄 " + lines.split(/\r?\n/).length + "개 생성됨. 기존 hosts 파일 맨 아래에 추가하세요." : "유효한 도메인이 없습니다.";
+    el("hostsMsg").className = "msg" + (lines ? " ok" : " err");
+  };
+  el("hostsCopyBtn").onclick = async () => {
+    const out = el("hostsOut"), msg = el("hostsMsg");
+    if(!out.value){ el("hostsBtn").click(); }
+    if(!out.value) return;
+    try{ await navigator.clipboard.writeText(out.value); msg.textContent = "hosts 차단 줄을 복사했습니다."; msg.className = "msg ok"; }
+    catch(_){ out.focus(); out.select(); msg.textContent = "자동 복사가 안 됐어요. 선택된 줄을 직접 복사하세요."; msg.className = "msg err"; }
+  };
 
   el("testBtn").onclick = () => {
     const raw = el("testUrl").value.trim().toLowerCase();
@@ -388,9 +428,9 @@ kickru.com
     };
     const manifest = {
       manifest_version: 3,
-      name: "게임 차단 확장 프로그램",
-      version: "1.1.0",
-      description: "설정된 게임 사이트를 차단하고, 게임 의심 사이트는 상단에서 확인합니다.",
+      name: "사이트 차단 확장 프로그램",
+      version: "1.2.0",
+      description: "사용자가 설정한 사이트와 경로를 차단합니다.",
       permissions: ["declarativeNetRequest","storage"],
       host_permissions: ["<all_urls>"],
       declarative_net_request: {
@@ -478,10 +518,10 @@ kickru.com
     const blob = makeZip(zipFiles);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "game-blocker-ext.zip";
+    a.download = "site-blocker-ext.zip";
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
-    msg.textContent = "game-blocker-ext.zip 생성 완료 (" + domains.length + "개 도메인)";
+    msg.textContent = "site-blocker-ext.zip 생성 완료 (" + domains.length + "개 주소)";
     msg.className = "msg ok";
   };
 })();
