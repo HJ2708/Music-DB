@@ -715,6 +715,8 @@ body.mac-os-desktop #homeView #homeStorageBreak .storagecard::-webkit-scrollbar{
   cursor:default!important;
   user-select:none;
   pointer-events:auto!important;
+  transform:none!important;
+  animation:none!important;
 }
 #macAdminPad.is-peek{
   opacity:.10!important;
@@ -743,9 +745,24 @@ body.mac-wg-editing #macAdminPad{
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:5px;
   min-height:14px;
-  flex-wrap:wrap;
+  width:100%;
+  overflow:hidden;
+}
+.mac-pad-number{
+  display:block;
+  width:100%;
+  min-height:18px;
+  color:rgba(15,23,42,.9);
+  font-size:calc(15px * var(--fsk,1));
+  font-weight:700;
+  line-height:18px;
+  letter-spacing:0;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:clip;
+  font-variant-numeric:tabular-nums;
 }
 .mac-pad-dot{
   width:7px;

@@ -936,13 +936,7 @@ function _macPadRender(){
   var dotsEl = document.getElementById("macPadDots");
   var msgEl = document.getElementById("macPadMsg");
   if(dotsEl){
-    var len = _macPadVal.length;
-    var showN = Math.max(4, len);
-    var s = "";
-    for(var i=0;i<showN;i++){
-      s += '<span class="mac-pad-dot'+(i<len? '' : ' empty')+'"></span>';
-    }
-    dotsEl.innerHTML = s;
+    dotsEl.innerHTML = '<span class="mac-pad-number">'+esc(_macPadVal)+'</span>';
   }
   if(msgEl){
     var text = _macPadMsg || _macPadDefaultMsg();
@@ -955,9 +949,8 @@ function _macPadRender(){
 function _macPadShake(){
   var pad = document.getElementById("macAdminPad");
   if(!pad) return;
+  // 키패드 자체의 위치가 흔들리지 않도록 오류 표시만 갱신합니다.
   pad.classList.remove("is-shake");
-  void pad.offsetWidth;
-  pad.classList.add("is-shake");
 }
 function _macPadDigit(d){
   if(_macPadVal.length >= 12) return;

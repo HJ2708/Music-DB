@@ -52,6 +52,8 @@
 </div>
 <div class="backup">
   <button type="button" id="bwBtn" onclick="openBadWords()">금지어 관리</button>
+  <span id="phraseBtns" class="chips" aria-label="자주 쓰는 방송 멘트"></span>
+  <button type="button" onclick="openPhraseManager()">방송 멘트 관리</button>
 </div>
 <p class="msg" id="bkmsg" role="status" aria-live="polite"></p>
 <div class="tabs" role="tablist">
@@ -75,6 +77,8 @@
     <input type="text" id="title" placeholder="곡명" required autocomplete="off" aria-label="곡명">
     <input type="text" id="artist" placeholder="아티스트명 (선택)" autocomplete="off" aria-label="아티스트명">
     <button class="add" type="submit">곡 등록</button>
+    <button type="button" onclick="openGlobalSearch()">통합 곡 검색</button>
+    <button type="button" onclick="openLyricsSearch()">가사 검색</button>
     <div class="reqtime">
       <label>구분 <select id="kind" aria-label="구분"><option value="req" selected>신청곡</option><option value="pick">선곡</option><option value="event">이벤트곡</option></select></label>
       <label><input type="checkbox" id="useTime"> 신청 시간 입력</label>
@@ -133,6 +137,7 @@
     <label>방송 날짜 <input type="date" id="qDate" onchange="qSetDate(this.value)"></label>
     <button type="button" onclick="qSetDate(todayStr())">오늘</button>
     <button type="button" class="add" onclick="onairOpen()">방송 모드 시작</button>
+    <button type="button" onclick="qPreflight()">방송 전 점검</button>
     <button type="button" onclick="qCopy()">편성표 복사</button>
   </div>
   <p class="msg" id="qmsg" role="status" aria-live="polite"></p>

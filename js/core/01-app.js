@@ -383,7 +383,7 @@ function doReset(sel){
   if(sel.res){ results = []; notDup = []; delKeys = []; artSame = {}; artDiff = {}; store.removeItem(RKEY); store.removeItem(NDKEY); store.removeItem(DELKEY); store.removeItem(AAKEY); names.push("검열 결과"); }
   if(sel.lyrics){ lyricDB = []; store.removeItem(LYKEY); names.push("가사"); }
   if(sel.bad){ badWords = BAD_DEFAULT.slice(); store.removeItem(BWKEY); names.push("금지어"); }
-  if(sel.extra){ bcQ = []; songLinks = []; lkVer++; xflt = ""; [QKEY,LNKKEY,HISTKEY,FLTKEY].forEach(function(k){ store.removeItem(k); }); try{ fuLinks.dates = {}; saveFuLinks(); }catch(e){} names.push("방송 편성·링크"); }
+  if(sel.extra){ bcQ = []; songLinks = []; phrases=[]; lkVer++; xflt = ""; [QKEY,LNKKEY,HISTKEY,FLTKEY,PHRASEKEY].forEach(function(k){ store.removeItem(k); }); try{ fuLinks.dates = {}; saveFuLinks(); }catch(e){} names.push("방송 편성·링크"); }
   if(sel.club){ hov.files.forEach(function(f){ cdb.remove(HOVFILE+f.id); }); club = {info:{}, members:[], duty:[], weekly:{}, prefs:{}}; cdb.remove(CLUBKEY); hov = {memo:"", html:"", files:[]}; cdb.remove(HOVKEY); chShown = null; try{ bcLog = {items:BCL_DEFAULTS.map(function(t,i){ return {id:"d"+(i+1), text:t}; }), logs:{}}; store.removeItem(BCLKEY); }catch(e){} names.push("방송반 정보"); }
   if(sel.board){ board = {items:[]}; store.removeItem(BKEY); names.push("보드"); }
   if(sel.files){ try{ fuClearAll(); fuLinks = {songs:{}, dates:{}}; store.removeItem(FU_LINK_KEY); fuBulkSel = {}; }catch(e){} names.push("파일 보관함"); }
@@ -393,8 +393,9 @@ function doReset(sel){
   return names;
 }
 /* ---- 되돌리기: 검열 해제·결과 삭제 직후 8초 동안 되돌릴 수 있음 ---- */
-var undoSnap = null, undoT = 0;
+var undoSnap = null, qUndoSnap = null, undoT = 0;
 function setUndo(title, artist, had, hs){
+  qUndoSnap = null;
   undoSnap = {title:title, artist:artist,
     rec: had? {id:had.id, title:had.title, artist:had.artist, result:had.result, at:had.at, from:had.from} : null,
     items: hs.map(function(h){ return {id:h.it.id, cen:itCen(h), play:h.it.play||"", pAt:h.it.playedAt}; })};
@@ -415,6 +416,12 @@ function showUndoBar(text){
 }
 function hideUndoBar(){ var b = document.getElementById("undoBar"); if(b) b.style.display = "none"; clearTimeout(undoT); }
 function undoLast(){
+  if(qUndoSnap){
+    var q = qUndoSnap; qUndoSnap=null; hideUndoBar();
+    var A0=openAll(); A0.holders(q.key).forEach(function(h){ var x=q.items[h.it.id]; if(!x) return; if(x.play) h.it.play=x.play; else delete h.it.play; if(x.pAt!=null) h.it.playedAt=x.pAt; else delete h.it.playedAt; h.file.dirty=true; });
+    var qe=bcQ.find(function(e){return e.id===q.qid}); if(qe) qe.done=q.done;
+    A0.flush(); saveQ(); render(); renderE(); renderQ(); return;
+  }
   var u = undoSnap; if(!u) return; undoSnap = null; hideUndoBar();
   var A = openAll(), byId = {}; u.items.forEach(function(x){ byId[x.id] = x; });
   if(u.rec){ var cur = findResult(u.rec.title, u.rec.artist); if(cur) cur.result = u.rec.result; else results.unshift({id:u.rec.id, title:u.rec.title, artist:u.rec.artist, result:u.rec.result, at:u.rec.at, from:u.rec.from}); }
@@ -499,6 +506,21 @@ function renderReqChips(){
     }).join("");
   });
 }
+function songMemoTarget(id){
+  if(String(id).indexOf("ev-")===0){ var eid=String(id).slice(3), found=null; evYears().some(function(y){ var arr=getEv(y); return arr.some(function(ev){ var e=ev.entries.find(function(x){return x.id===eid}); if(e){found={it:e, ev:ev, y:y, arr:arr}; return true;} return false; }); }); return found; }
+  var s=songs.find(function(x){return x.id===id}); return s? {it:s, ev:null, y:year} : null;
+}
+function openSongMemo(id){
+  var t=songMemoTarget(id); if(!t) return;
+  xdlg("songMemoDlg", '<div class="dwrap"><div class="dhead"><h2>신청곡별 메모</h2><button type="button" onclick="closeD(\'songMemoDlg\')">닫기</button></div><p class="hint">'+esc(t.it.title)+(t.it.artist?' · '+esc(t.it.artist):'')+'</p><textarea id="songMemoTa" rows="5" maxlength="1000" style="width:100%;box-sizing:border-box;font:inherit">'+esc(t.it.memo||"")+'</textarea><div class="acts"><button type="button" class="pick" onclick="saveSongMemo(\''+esc(id)+'\')">저장</button></div></div>');
+  openD("songMemoDlg");
+}
+function saveSongMemo(id){
+  var t=songMemoTarget(id); if(!t) return; var v=nz(document.getElementById("songMemoTa").value).trim().slice(0,1000);
+  if(v) t.it.memo=v; else delete t.it.memo;
+  if(t.ev){ if(t.y===year) saveE(); else{ store.setItem(evkey(t.y),JSON.stringify(t.arr)); schedAuto(); } } else save();
+  closeD("songMemoDlg"); render(); renderE(); note("신청곡 메모 저장 완료.");
+}
 function toggleRf(g, v){
   if(v===""){ rf[g] = []; }                       // 전체를 누르면 전체만 표시
   else{
@@ -524,6 +546,7 @@ function timeVal(s){
   return parseInt(s.reqTime.slice(0,2),10)*60 + parseInt(s.reqTime.slice(3),10);
 }
 function evOverlaps(ev){   // 이벤트 기간이 지금 보는 달과 겹치는지
+  if(ev.archived) return false;
   var first = year+"-"+pad2(month)+"-01", last = year+"-"+pad2(month)+"-"+pad2(new Date(year, month, 0).getDate());
   var st = String(ev.start || ev.date || "").slice(0,10), en = String(ev.end || "").slice(0,10) || st;
   if(!st){ if(!ev.at) return false; var d = new Date(ev.at); st = en = d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-15"; }   // 날짜 없는 이벤트는 만든 달에 표시
@@ -536,7 +559,7 @@ function eventRows(){   // 이벤트 목록의 신청곡을 신청곡 목록 형
     arr.filter(evOverlaps).forEach(function(ev){
       ev.entries.forEach(function(e){
         rows.push({id:"ev-"+e.id, fromEvent:true, evId:ev.id, evYear:y, evName:ev.name, title:e.title, artist:e.artist, censor:e.result||"", play:e.play||"", playedAt:e.playedAt,
-          requested:(e.requested!==false), reqTime:e.reqTime, cls:e.cls, person:e.name, nd:e.nd, dupOk:e.dupOk, entry:e, evArr:arr});
+          requested:(e.requested!==false), reqTime:e.reqTime, cls:e.cls, person:e.name, nd:e.nd, dupOk:e.dupOk, memo:e.memo, entry:e, evArr:arr});
       });
     });
   });
@@ -1000,6 +1023,7 @@ function renderList(){
       + (isEv && (s.cls||s.person) ? '<span class="tag">'+(s.cls ? esc(s.cls)+(/반$/.test(s.cls)?'':'반') : '')+(s.cls&&s.person ? ' · ' : '')+esc(s.person||'')+'</span>' : '');
     var more = '<details class="more"><summary aria-label="더 보기">…</summary><div class="moremenu">'
       + '<button type="button" onclick="copyName(this,\'song\',\''+s.id+'\')">곡명, 아티스트 복사</button>'
+      + '<button type="button" onclick="openSongMemo(\''+s.id+'\')">신청곡 메모'+(s.memo?' 있음':'')+'</button>'
       + ''
       + '<button type="button" onclick="'+(isEv? 'lyricsEv' : 'lyrics')+'(\''+s.id+'\')">가사 등록</button>'
       + (isEv? '<button type="button" onclick="eventLyricsCopy(\''+s.evId+'\',\''+s.entry.id+'\')">가사 복사</button><button type="button" onclick="eventLyricsPrompt(\''+s.evId+'\',\''+s.entry.id+'\')">검열 프롬프트 복사</button>' : '<button type="button" onclick="songLyricsCopy(\''+s.id+'\')">가사 복사</button><button type="button" onclick="songLyricsPrompt(\''+s.id+'\')">검열 프롬프트 복사</button>')
@@ -1238,7 +1262,7 @@ function setPeriod(y, m){
   if(!(y>=1 && y<=9999 && m>=1 && m<=12)){ syncYear(); return; }
   year = y; month = m; pend = "";
   try{ store.setItem("morningMusic.year", String(y)); store.setItem("morningMusic.month", String(m)); }catch(e){ console.warn("저장 실패", e); }
-  songs = loadKey(skey(y, m)); loadEvents(); evOpen = "";
+  songs = loadKey(skey(y, m)); loadEvents(); archiveExpiredEvents(); evOpen = "";
   note(""); var n = cleanup();
   syncYear(); render(); renderE();
   if(n) note("중복곡 "+n+"곡을 자동으로 삭제 완료.");
@@ -1552,6 +1576,11 @@ function cleanEvents(list){
   list.forEach(function(ev){ if(!Array.isArray(ev.entries)) ev.entries = []; });
   return list;
 }
+function archiveExpiredEvents(){
+  var today=todayStr(), changed=false;
+  events.forEach(function(ev){ if(!ev.archived && ev.end && ev.end<today){ ev.archived=true; ev.archivedAt=Date.now(); changed=true; } });
+  if(changed) saveE();
+}
 function getEv(y){ return y===year? events : cleanEvents(loadKey(evkey(y))); }
 function evYears(){   // 이벤트가 저장된 연도들
   var ys = [];
@@ -1823,7 +1852,7 @@ function evListHtml(ev){
   if(!rows.length) return h + '<div class="empty">검색 조건에 맞는 곡이 없음.</div>';
   return h + '<ul>'+rows.map(function(e){
         var r = e.result, locked = (r==="x");
-        var bCopy = '<details class="more"><summary aria-label="더 보기">…</summary><div class="moremenu"><button type="button" onclick="copyName(this,\'ent\',\''+ev.id+'\',\''+e.id+'\')">곡명, 아티스트 복사</button><button type="button" onclick="evLyrics(\''+ev.id+'\',\''+e.id+'\')">가사 등록</button><button type="button" onclick="eventLyricsCopy(\''+ev.id+'\',\''+e.id+'\')">가사 복사</button><button type="button" onclick="eventLyricsPrompt(\''+ev.id+'\',\''+e.id+'\')">검열 프롬프트 복사</button>'+xMenu({id:"ev-"+e.id})+'</div></details>';
+        var bCopy = '<details class="more"><summary aria-label="더 보기">…</summary><div class="moremenu"><button type="button" onclick="copyName(this,\'ent\',\''+ev.id+'\',\''+e.id+'\')">곡명, 아티스트 복사</button><button type="button" onclick="openSongMemo(\'ev-'+e.id+'\')">신청곡 메모'+(e.memo?' 있음':'')+'</button><button type="button" onclick="evLyrics(\''+ev.id+'\',\''+e.id+'\')">가사 등록</button><button type="button" onclick="eventLyricsCopy(\''+ev.id+'\',\''+e.id+'\')">가사 복사</button><button type="button" onclick="eventLyricsPrompt(\''+ev.id+'\',\''+e.id+'\')">검열 프롬프트 복사</button>'+xMenu({id:"ev-"+e.id})+'</div></details>';
         var bEdit = '<button type="button" onclick="openEnDlg(\''+ev.id+'\',\''+e.id+'\')">수정</button>'
           + '<button type="button" class="del'+(pend===e.id&&!e.play?' sure':'')+'"'+(e.play?' disabled title="재생 여부가 선택된 곡은 삭제 불가"':'')+' onclick="delEntry(\''+ev.id+'\',\''+e.id+'\')" aria-label="삭제">'+(pend===e.id?'정말 삭제?':'삭제')+'</button>';
         return '<li id="en-'+e.id+'" class="'+(r?'s-'+r:'')+(e.play==="o"?' played':'')+'"><div><div class="name"><input type="checkbox" class="selchk" data-sid="ev-'+e.id+'" '+(bulkSel["ev-"+e.id]?'checked ':'')+'onchange="bulkToggle(\'ev-'+e.id+'\',this.checked)" aria-label="선택"> '+titleHtml(e.title,e.artist)+(e.requested===false?'<span class="tag sel">선곡</span>':'<span class="tag req">신청곡</span>')+(e.cls||e.name?'<span class="tag">'+(e.cls?esc(e.cls)+(/반$/.test(e.cls)?'':'반'):'')+(e.cls&&e.name?' · ':'')+esc(e.name||'')+'</span>':'')+dupTag(e, dgE, "openDupTag('ent','"+e.id+"','"+ev.id+"')")+'</div>'+(e.artist?'<div class="artist">'+esc(e.artist)+'</div>':'')+(e.reqTime?'<div class="ptime">신청 '+fmtReq(e.reqTime)+'</div>':'')+(e.play==="o"?'<div class="ptime">재생 완료'+(e.playedAt?' · '+fmtTime(e.playedAt):'')+'</div>':e.play==="x"?'<div class="ptime">재생 안 함</div>':'')+xRowExtra({id:"ev-"+e.id,title:e.title,artist:e.artist})+'</div>'
@@ -1848,6 +1877,7 @@ function evSearch(id, v){   // 이벤트 안 검색: 목록만 다시 그림
 }
 /* ---- 이벤트 메모 ---- */
 var memoT = {};
+var evShowArchived = false;
 function evMemoHtml(ev){
   return '<div class="evmemo"><label>이벤트 메모<textarea id="evMemo-'+ev.id+'" rows="3" placeholder="이 이벤트에 대한 메모를 적어 두기 (자동 저장)" oninput="evMemoInput(\''+ev.id+'\',this.value)" onblur="evMemoFlush(\''+ev.id+'\')">'+esc(ev.memo||"")+'</textarea></label><span class="yhint" id="evMemoSt-'+ev.id+'"></span></div>';
 }
@@ -1881,8 +1911,10 @@ function renderListE(){
 }
 function renderE0(){
   var box = document.getElementById("evlist");
-  if(!events.length){ box.innerHTML = '<div class="empty">등록된 이벤트가 없음. 위의 ‘이벤트 추가하기’ 버튼으로 첫 이벤트를 생성.</div>'; return; }
-  box.innerHTML = events.map(function(ev){
+  var archivedCount=events.filter(function(ev){return !!ev.archived;}).length;
+  var activeEvents=events.filter(function(ev){return evShowArchived?!!ev.archived:!ev.archived;});
+  if(!activeEvents.length){ box.innerHTML = '<div class="empty">'+(evShowArchived?'보관된 이벤트가 없음.':'등록된 이벤트가 없음. 위의 ‘이벤트 추가하기’ 버튼으로 첫 이벤트를 생성.')+'</div>'+(archivedCount?'<p class="hint">종료된 이벤트 '+archivedCount+'개 자동 보관 <button type="button" onclick="evShowArchived=!evShowArchived;renderE()">'+(evShowArchived?'진행 중 이벤트 보기':'보관 이벤트 보기')+'</button></p>':''); return; }
+  box.innerHTML = (archivedCount?'<p class="hint">종료된 이벤트 '+archivedCount+'개 자동 보관 <button type="button" onclick="evShowArchived=!evShowArchived;renderE()">'+(evShowArchived?'진행 중 이벤트 보기':'보관 이벤트 보기')+'</button></p>':'')+activeEvents.map(function(ev){
     var open = evOpen===ev.id, nCls = Object.keys(ev.entries.reduce(function(o,e){ if(ckey(e.cls)) o[ckey(e.cls)] = 1; return o; }, {})).length;
     var h = '<section class="evcard"><div class="evhead"><button type="button" class="evt" aria-expanded="'+open+'" onclick="toggleEv(\''+ev.id+'\')">'+(open?'▼ ':'▶ ')+esc(ev.name)
       + '<span class="evmeta">'+(fmtPeriod(ev)? fmtPeriod(ev)+' · ' : '')+ev.entries.length+'건 · '+nCls+'개 반</span><span class="evmeta" id="evFlag-'+ev.id+'"'+(ev.memo? '' : ' hidden')+'>· 메모 있음</span></button>'
@@ -1985,7 +2017,7 @@ function importEventRows(rows, defY){
     var rtm = String(r[10]==null ? "" : r[10]).match(/^0?([78]):(\d{1,2})/);
     var grp = groups[idx[gk]], rk = c+"|"+(nmc||"")+"|"+t+"|"+a, on = grp.occ[rk] = (grp.occ[rk]||0)+1;
     var rid = sid(r[14]) || "Le"+hash36(gk+"|"+rk+"|"+on);   // id 열이 없는 옛 백업은 내용으로 같은 id를 만듦
-    grp.entries.push({id:rid, cls:c, name:nmc, title:t, artist:a, result:parseResult(r[7]), play:parsePlay(r[11]), playedAt:(parseStamp(r[12])||0), requested:(String(r[9]||"")!=="선곡"), nd:(String(r[16]||"").trim()==="다른곡"), dupOk:(String(r[16]||"").trim()==="같은곡"), reqTime:(rtm? "0"+rtm[1]+":"+(rtm[2].length<2? "0" : "")+rtm[2] : ""), story:(r[17]==null? "" : nz(r[17]).trim().slice(0,500))});
+    grp.entries.push({id:rid, cls:c, name:nmc, title:t, artist:a, result:parseResult(r[7]), play:parsePlay(r[11]), playedAt:(parseStamp(r[12])||0), requested:(String(r[9]||"")!=="선곡"), nd:(String(r[16]||"").trim()==="다른곡"), dupOk:(String(r[16]||"").trim()==="같은곡"), reqTime:(rtm? "0"+rtm[1]+":"+(rtm[2].length<2? "0" : "")+rtm[2] : ""), story:(r[17]==null? "" : nz(r[17]).trim().slice(0,500)), memo:(r[18]==null? "" : nz(r[18]).trim().slice(0,1000))});
   });
   return mergeEvents(groups, defY);
 }
@@ -2032,25 +2064,25 @@ function buildBackup(){
   var ms = savedMonths(), nsongs = 0, parts = [];
   ms.forEach(function(ym){
     var arr = loadKey(skey(ym.y, ym.m));
-    var rows = [["곡명","아티스트명","구분","신청시간","검열결과","재생","재생완료시각","중복판정","항목ID","사연"]];
+    var rows = [["곡명","아티스트명","구분","신청시간","검열결과","재생","재생완료시각","중복판정","항목ID","사연","메모"]];
     arr.forEach(function(s){
       rows.push([s.title, s.artist,
         s.requested===true? "신청곡" : s.requested===false? "선곡" : "",
         s.reqTime? "오전 "+parseInt(s.reqTime.slice(0,2),10)+"시 "+parseInt(s.reqTime.slice(3),10)+"분" : "",
-        KO_RES[s.censor]||"", KO_PLAY[s.play]||"", s.playedAt? stamp(s.playedAt) : "", s.nd? "다른곡" : s.dupOk? "같은곡" : "", s.id||"", s.story? String(s.story).slice(0,500) : ""]);
+        KO_RES[s.censor]||"", KO_PLAY[s.play]||"", s.playedAt? stamp(s.playedAt) : "", s.nd? "다른곡" : s.dupOk? "같은곡" : "", s.id||"", s.story? String(s.story).slice(0,500) : "", s.memo? String(s.memo).slice(0,1000) : ""]);
     });
-    var w2 = XLSX.utils.aoa_to_sheet(rows); w2["!cols"] = [{wch:36},{wch:26},{wch:8},{wch:16},{wch:10},{wch:10},{wch:20},{wch:10},{wch:22},{wch:36}];
+    var w2 = XLSX.utils.aoa_to_sheet(rows); w2["!cols"] = [{wch:36},{wch:26},{wch:8},{wch:16},{wch:10},{wch:10},{wch:20},{wch:10},{wch:22},{wch:36},{wch:50}];
     XLSX.utils.book_append_sheet(wb, w2, "신청곡 "+ym.y+"-"+pad2(ym.m));
     nsongs += arr.length; parts.push(ym.y+"년 "+ym.m+"월 "+arr.length+"곡");
   });
   var nev = 0, nevents = 0;
   evYears().forEach(function(y){
-    var list = getEv(y), evRows = [["이벤트명","시작일","종료일","표시통계","반","곡명","아티스트명","검열결과","이름","구분","신청시간","재생","재생완료시각","이벤트ID","항목ID","메모","중복판정","사연"]];
+    var list = getEv(y), evRows = [["이벤트명","시작일","종료일","표시통계","반","곡명","아티스트명","검열결과","이름","구분","신청시간","재생","재생완료시각","이벤트ID","항목ID","메모","중복판정","사연","신청곡 메모"]];
     list.forEach(function(ev){
       var on = evOn(ev), sl = STAT_DEFS.filter(function(d){return on[d[0]]}).map(function(d){return d[1]}).join(", ") || "없음";
       var pre = [ev.name, ev.start || ev.date || "", ev.end||"", sl];
       if(!ev.entries.length) evRows.push(pre.concat(["","","","","","","","","", ev.id, "", String(ev.memo||"").slice(0,32000), "", ""]));
-      ev.entries.forEach(function(e){ evRows.push(pre.concat([e.cls, e.title, e.artist, KO_RES[e.result]||"", e.name||"", e.requested===false? "선곡" : "신청곡", e.reqTime||"", KO_PLAY[e.play]||"", e.playedAt? stamp(e.playedAt) : "", ev.id, e.id, String(ev.memo||"").slice(0,32000), e.nd? "다른곡" : e.dupOk? "같은곡" : "", e.story? String(e.story).slice(0,500) : ""])); nev++; });
+      ev.entries.forEach(function(e){ evRows.push(pre.concat([e.cls, e.title, e.artist, KO_RES[e.result]||"", e.name||"", e.requested===false? "선곡" : "신청곡", e.reqTime||"", KO_PLAY[e.play]||"", e.playedAt? stamp(e.playedAt) : "", ev.id, e.id, String(ev.memo||"").slice(0,32000), e.nd? "다른곡" : e.dupOk? "같은곡" : "", e.story? String(e.story).slice(0,500) : "", e.memo? String(e.memo).slice(0,1000) : ""])); nev++; });
     });
     nevents += list.length;
     var w3 = XLSX.utils.aoa_to_sheet(evRows); w3["!cols"] = [{wch:26},{wch:12},{wch:12},{wch:30},{wch:8},{wch:36},{wch:26},{wch:10},{wch:12},{wch:8},{wch:10},{wch:8},{wch:20},{wch:12},{wch:12},{wch:40},{wch:10}];
@@ -2275,7 +2307,7 @@ function restoreBackup(file){
           if(s.play==="o"){ var pa = parseStamp(r[6]); if(pa) s.playedAt = pa; }
           var dj = String(r[7]==null? "" : r[7]).trim(); if(dj==="다른곡") s.nd = true; else if(dj==="같은곡") s.dupOk = true;
           var bid = String(r[8]==null? "" : r[8]).trim(); if(bid) s.id = bid;   // 백업의 항목ID (편성표 연결용)
-          var sty = r[9]==null? "" : nz(r[9]).trim().slice(0,500); if(sty) s.story = sty;
+          var sty = r[9]==null? "" : nz(r[9]).trim().slice(0,500); if(sty) s.story = sty; var smemo = r[10]==null? "" : nz(r[10]).trim().slice(0,1000); if(smemo) s.memo = smemo;
           inc.push(s);   // 같은 곡이 여러 줄이면 그 수만큼 보존
         });
         cnt = mergeSongList(arr, inc);
@@ -2556,7 +2588,16 @@ function openBadWords(){ var d=document.getElementById("bwDlg");
 function saveBadWordsDialog(){ var a=document.getElementById("bwTa").value.split(/[\n,]+/).map(function(x){return x.trim();}).filter(Boolean), seen={}; badWords=a.filter(function(x){var k=x.toLowerCase(); if(seen[k])return false; seen[k]=1; return true;}); saveBadWords(); document.getElementById("bwMsg").textContent="금지어 "+badWords.length+"개 저장 완료."; }
 function resetBadWords(){ badWords=BAD_DEFAULT.slice(); saveBadWords(); document.getElementById("bwTa").value=badWords.join("\n"); document.getElementById("bwMsg").textContent="기본 목록으로 초기화 완료."; }
 function evFilterState(id){ return evFilters[id]||(evFilters[id]={c:[],p:[],k:[]}); }
-function evFilterHtml(id){ var f=evFilterState(id), opts=[["c","전체",""],["c","✓","ok"],["c","△","tri"],["c","✕","x"],["c","미검열","none"],["p","재생","o"],["p","안 함","x"],["p","미재생","none"],["k","신청곡","req"],["k","선곡","pick"]]; return opts.map(function(o){var on=f[o[0]].indexOf(o[2])>-1||(o[2]===""&&!f[o[0]].length);return '<button type="button" class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="toggleEvFilter(\''+id+'\',\''+o[0]+'\',\''+o[2]+'\')">'+o[1]+'</button>';}).join(""); }
+function evFilterHtml(id){
+  var f = evFilterState(id), html = "";
+  Object.keys(RF_OPTS).forEach(function(g){
+    html += RF_OPTS[g].map(function(o){
+      var on = o[0]===""? f[g].length===0 : f[g].indexOf(o[0])>-1;
+      return '<button type="button" class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="toggleEvFilter(\''+id+'\',\''+g+'\',\''+o[0]+'\')">'+o[1]+'</button>';
+    }).join("");
+  });
+  return html;
+}
 function toggleEvFilter(id,g,v){ var f=evFilterState(id); if(v===""){f[g]=[];}else{var i=f[g].indexOf(v);if(i>-1)f[g].splice(i,1);else f[g].push(v);} renderE(); }
 function evPassFilter(e,id){ var f=evFilterState(id), cv=e.result||"none", pv=e.play||"none", kv=e.requested===false?"pick":"req"; return (!f.c.length||f.c.indexOf(cv)>-1)&&(!f.p.length||f.p.indexOf(pv)>-1)&&(!f.k.length||f.k.indexOf(kv)>-1); }
 function curCensor(id){ var s=songs.find(function(x){return x.id===id}); if(s) return {k:mk(s.title,s.artist), v:s.censor||""}; var r=eventRows().find(function(x){return x.id===id}); return r? {k:mk(r.title,r.artist), v:r.censor||""} : null; }
@@ -2766,13 +2807,23 @@ document.addEventListener("click", function(e){ var inside=e.target.closest? e.t
 
 /* ===== 추가 기능: 방송 편성·일괄 작업·검열 사유·대시보드·링크·방송 모드·곡명 정리=====  */
 var rsIdMap = {}, rsQ = [];   // 복원 중: 백업의 옛 항목ID → 실제로 쓰인 항목ID, 이번 복원으로 들어온 편성 항목
-var QKEY = "morningMusic.queue.v1", LNKKEY = "morningMusic.links.v1", HISTKEY = "morningMusic.hist.v1", FLTKEY = "morningMusic.filters.v1";
-var bcQ = [], songLinks = [], lkVer = 0, lkCache = null, xflt = "", bulkSel = {}, bkQdSel = "", bkMvSel = "", qDate = "", qCandQ = "", onairIdx = 0, whyCtx = null, linkCtx = null, histCtx = null;
+var QKEY = "morningMusic.queue.v1", LNKKEY = "morningMusic.links.v1", HISTKEY = "morningMusic.hist.v1", FLTKEY = "morningMusic.filters.v1", PHRASEKEY = "morningMusic.phrases.v1";
+var bcQ = [], songLinks = [], lkVer = 0, lkCache = null, xflt = "", bulkSel = {}, bkQdSel = "", bkMvSel = "", qDate = "", qCandQ = "", onairIdx = 0, whyCtx = null, linkCtx = null, histCtx = null, phrases = [];
 var xfCnt = {}, xfLy = {}, qRefMap = {};
 function loadExtras(){
   bcQ = loadKey(QKEY); songLinks = loadKey(LNKKEY); lkVer++;
+  phrases = loadKey(PHRASEKEY); if(!phrases.length) phrases = ["좋은 하루 보내세요.", "다음 곡 들려드리겠습니다.", "신청해 주셔서 감사합니다."];
   qDate = todayStr();
 }
+function savePhrases(){ try{ store.setItem(PHRASEKEY, JSON.stringify(phrases)); }catch(e){ console.warn("저장 실패", e); } schedAuto(); }
+function renderPhrases(){ var b=document.getElementById("phraseBtns"); if(!b) return; b.innerHTML=phrases.map(function(p,i){ return '<button type="button" onclick="copyPhrase('+i+')">'+esc(p)+'</button>'; }).join(""); }
+function copyPhrase(i){ if(!phrases[i]) return; copyTxt(phrases[i]); note("방송 멘트를 복사 완료."); }
+function openLyricsSearch(){ openGlobalSearch(); setTimeout(function(){ gsSetCat("lyrics"); }, 0); }
+function openPhraseManager(){
+  xdlg("phraseDlg", '<div class="dwrap"><div class="dhead"><h2>자주 쓰는 방송 멘트</h2><button type="button" onclick="closeD(\'phraseDlg\')">닫기</button></div><p class="hint">멘트를 한 줄에 하나씩 입력하면 음악 목록 공용 버튼으로 저장됩니다. 백업에도 포함됩니다.</p><textarea id="phraseTa" rows="8" maxlength="2000" style="width:100%;box-sizing:border-box;font:inherit">'+esc(phrases.join("\n"))+'</textarea><div class="acts"><button type="button" class="pick" onclick="savePhraseManager()">저장</button></div></div>');
+  openD("phraseDlg");
+}
+function savePhraseManager(){ phrases=document.getElementById("phraseTa").value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean).slice(0,30); savePhrases(); renderPhrases(); closeD("phraseDlg"); note("방송 멘트 저장 완료."); }
 function saveQ(){ try{ store.setItem(QKEY, JSON.stringify(bcQ)); }catch(e){ console.warn("저장 실패", e); } }
 function saveLinks(){ lkVer++; try{ store.setItem(LNKKEY, JSON.stringify(songLinks)); }catch(e){ console.warn("저장 실패", e); } }
 function xdlg(id, html){ var d = document.getElementById(id); if(!d){ d = document.createElement("dialog"); d.id = id; document.body.appendChild(d); } d.innerHTML = html; return d; }
@@ -3078,25 +3129,46 @@ function qRemove(id){
   var e = bcQ.find(function(x){return x.id===id}); if(!e) return; bcQ.splice(bcQ.indexOf(e),1); qRenum(e.d);
   histAdd(e.title, e.artist, "방송 대기열에서 제외 ("+e.d+")"); saveQ(); saveHist(); render(); renderQ();
 }
-function qDone(id){
+function qDone(id, confirmed, applyAll){
   var e = bcQ.find(function(x){return x.id===id}); if(!e) return false;
-  var A = openAll(), h = findHolder(A, e.ref, e.title, e.artist);
+  var A = openAll(), h = findHolder(A, e.ref, e.title, e.artist), hs = h ? A.holders(mk(h.it.title, h.it.artist)) : [];
+  var targets = applyAll===false? (h?[h]:[]) : hs, qBefore = {}; targets.forEach(function(x){ qBefore[x.it.id]={play:x.it.play||"",pAt:x.it.playedAt}; });
   if(e.done){
-    if(h && h.it.play==="o"){ h.it.play = ""; delete h.it.playedAt; h.file.dirty = true; A.flush(); }
+    targets.forEach(function(x){
+      if(x.it.play==="o"){ x.it.play = ""; delete x.it.playedAt; x.file.dirty = true; }
+    });
+    if(hs.length) A.flush();
     e.done = false; histAdd(e.title, e.artist, "방송 완료 취소 (편성 "+e.d+")");
   }else{
     if(!h){ qMsg("삭제된 곡. 대기열에서 제외필요.", true); return false; }
     var c = itCen(h); if(c!=="ok" && c!=="tri"){ qMsg("검열 결과(✓ △)가 있는 곡만 방송 완료로 처리가능.", true); return false; }
-    if(h.it.play!=="o"){ h.it.play = "o"; h.it.playedAt = Date.now(); h.file.dirty = true; A.flush(); }
+    if(!confirmed && hs.length>1){
+      appConfirm("같은 곡으로 등록된 신청곡·이벤트 "+hs.length+"건이 있습니다. 어디까지 재생 완료로 표시할까요?", function(){ qDone(id, true, true); }, function(){ qDone(id, true, false); }, {yes:"모두 완료", no:"이 편성만 완료"});
+      return false;
+    }
+    var playedAt = Date.now();
+    targets.forEach(function(x){
+      if(x.it.play!=="o"){ x.it.play = "o"; x.it.playedAt = playedAt; x.file.dirty = true; }
+    });
+    A.flush();
     e.done = true; histAdd(e.title, e.artist, "방송 완료 처리 (편성 "+e.d+")");
   }
-  saveQ(); saveHist(); qMsg(""); render(); renderE(); renderQ(); return true;
+  undoSnap = null;
+  qUndoSnap={qid:id, done:!e.done, key:h?mk(h.it.title,h.it.artist):mk(e.title,e.artist), items:qBefore};
+  saveQ(); saveHist(); qMsg(""); render(); renderE(); renderQ(); showUndoBar(e.done? "방송 완료 처리 완료 · 되돌리기 가능" : "방송 완료 취소 완료 · 되돌리기 가능"); return true;
 }
 function qCopy(){
   var l = qEntries(qDate); if(!l.length){ qMsg("복사할 편성이 없음.", true); return; }
   var dd = qDate.split("-"), tot = 0, out = [parseInt(dd[1],10)+"월 "+parseInt(dd[2],10)+"일 방송"]; var du0 = dutyText(qDate); if(du0) out.push("당번: "+du0);
   l.forEach(function(e,i){out.push((i+1)+". "+e.title+(e.artist?" - "+e.artist:""));});
   copyTxt(out.join("\n")); qMsg("편성표 복사 완료.");
+}
+function qPreflight(){
+  var l=qEntries(qDate), A=openAll(), bad=[], noLink=[];
+  l.forEach(function(e){ var inf=qHolderInfo(A,e), links=fuSongLinks(e.title,e.artist); if(!inf.h || (inf.c!=="ok"&&inf.c!=="tri")) bad.push(e.title); if(!links.length) noLink.push(e.title); });
+  var msg="방송 전 점검\n\n방송 가능: "+(l.length-bad.length)+"곡\n검열 확인 필요: "+bad.length+"곡\n곡 링크 없음: "+noLink.length+"곡";
+  if(bad.length) msg+="\n\n검열 확인 필요\n- "+bad.slice(0,8).join("\n- ");
+  appConfirm(msg, function(){} , function(){} , {ok:"닫기",cancel:"닫기"});
 }
 function qHolderInfo(A, e){
   var h = findHolder(A, e.ref, e.title, e.artist); if(!h) return {h:null};
@@ -3203,6 +3275,8 @@ function onairRender(){
     + '<div class="ontitle">'+esc(cur.title)+'</div>'+(cur.artist?'<div class="onartist">'+esc(cur.artist)+'</div>':'')
     + '<div class="onmeta"><span class="onbadge'+(c?' b-'+c:'')+'">'+(c?SYM[c]+' '+LABEL[c]:'미검열')+'</span>'+(inf.who?'<span>신청: '+esc((inf.ev?inf.ev+' · ':'')+inf.who)+'</span>':'')+(cur.sec?'<span>'+esc(fmtDur(cur.sec))+'</span>':'')+'</div>'
     + (whyOf(cur.title,cur.artist)? '<div class="why onwhy">사유: '+esc(whyOf(cur.title,cur.artist))+'</div>' : '')
+    + (inf.h && inf.h.it.story? '<div class="why onwhy">사연: '+esc(inf.h.it.story)+'</div>' : '')
+    + (inf.h && inf.h.it.memo? '<div class="why onwhy">메모: '+esc(inf.h.it.memo)+'</div>' : '')
     + linksHtml(cur.title, cur.artist)
     + (typeof onairFilesHtml==="function"? onairFilesHtml(qDate) : '')
     + '<div class="onnext">'+(nxt? '다음 곡: <b>'+esc(nxt.title)+'</b>'+(nxt.artist?' - '+esc(nxt.artist):'') : '마지막 곡')+'</div>'
@@ -3216,8 +3290,16 @@ function onairDone(){
   var l = qEntries(qDate), cur = l[onairIdx]; if(!cur) return; var wasDone = cur.done;
   if(!qDone(cur.id)){ var m = document.getElementById("onmsg"); if(m){ m.style.color = "var(--bad)"; m.textContent = document.getElementById("qmsg").textContent; } return; }
   if(!wasDone && onairIdx < l.length-1) onairIdx++;
-  onairRender();
+  onairRender(); if(qUndoSnap) showUndoBar(wasDone? "방송 완료 취소 완료 · 되돌리기 가능" : "방송 완료 처리 완료 · 되돌리기 가능");
 }
+document.addEventListener("keydown", function(e){
+  var d=document.getElementById("onairDlg");
+  if(!d || !d.open || (e.target && e.target.closest && e.target.closest("input,textarea,select"))) return;
+  if(e.key===" "){ e.preventDefault(); otToggleRun(); }
+  else if(e.key==="Enter"){ e.preventDefault(); onairDone(); }
+  else if(e.key==="ArrowLeft" || e.key==="ArrowUp"){ e.preventDefault(); onairGo(-1); }
+  else if(e.key==="ArrowRight" || e.key==="ArrowDown"){ e.preventDefault(); onairGo(1); }
+}, true);
 
 /* ---- 대시보드 ---- */
 function dashStats(all){
@@ -3233,6 +3315,13 @@ function updDashMini(){
   box.innerHTML = [["신청곡",st.total],["검열 완료",st.cen],["미검열",st.unc],["방송 완료",st.played],["방송 대기",st.wait]].map(function(x){ return '<div class="dm"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'; }).join("");
 }
 function dBar(label, n, max, cls){ return '<div class="dbar"><span class="dl">'+label+'</span><span class="dtrack"><i class="'+(cls||"")+'" style="width:'+(max?Math.round(n/max*100):0)+'%"></i></span><span class="dn">'+n+'</span></div>'; }
+function broadcastStatsHtml(){
+  var song={}, weekday=[0,0,0,0,0,0,0], total=0, played={}, A=openAll();
+  A.items.forEach(function(h){ var it=h.it; if(it.playedAt){ var k=mk(it.title,it.artist), eventKey=k+"|"+it.playedAt; if(played[eventKey]) return; played[eventKey]=1; if(!song[k]) song[k]={t:it.title,a:it.artist,n:0}; song[k].n++; total++; weekday[new Date(it.playedAt).getDay()]++; } });
+  var top=Object.keys(song).map(function(k){return song[k];}).sort(function(a,b){return b.n-a.n;}).slice(0,7), max=top.length?top[0].n:1;
+  var days=["일","월","화","수","목","금","토"], dmax=Math.max.apply(null,weekday.concat([1]));
+  return '<div class="dcard"><h3>실제 방송 통계</h3><p class="hint">기록된 재생 완료 기준 총 '+total+'회</p>'+(top.length?top.map(function(x,i){return dBar((i+1)+". "+esc(x.t)+(x.a?" - "+esc(x.a):""),x.n,max);}).join(""): '<p class="hint">방송 완료 기록이 없음.</p>')+'<h4>요일별 방송 곡 수</h4>'+weekday.map(function(n,i){return dBar(days[i]+"요일",n,dmax);}).join("")+'</div>';
+}
 function renderDash(){
   var box = document.getElementById("dashBox"); if(!box) return;
   var all = allSongs(), st = dashStats(all);
@@ -3270,6 +3359,7 @@ function renderDash(){
     + '<div class="dcard"><h3>검열 결과 비율</h3>'+dBar("✓ 통과",st.ok,cmax,"c-ok")+dBar("△ 주의",st.tri,cmax,"c-tri")+dBar("✕ 불가",st.x,cmax,"c-x")
     + '<p class="hint">검열한 '+st.cen+'곡 중 ✓ '+(st.cen?Math.round(st.ok/st.cen*100):0)+'% · △ '+(st.cen?Math.round(st.tri/st.cen*100):0)+'% · ✕ '+(st.cen?Math.round(st.x/st.cen*100):0)+'%</p></div>'
     + '<div class="dcard"><h3>가장 많이 신청된 곡 (중복 '+dups.length+'곡)</h3>'+(dups.length? dups.slice(0,8).map(function(g,i){ return dBar((i+1)+". "+esc(g.t)+(g.a?" - "+esc(g.a):"")+(g.c?" "+SYM[g.c]:""), g.n, dups[0].n, g.c?"c-"+g.c:""); }).join("") : (topList.length? '<p class="hint">이 달에 2번 이상 중복 신청된 곡이 없음.</p>' : '<p class="hint">신청곡이 없음.</p>'))+'</div>'
+    + broadcastStatsHtml()
     + '<div class="dcard"><h3>인기 가수 TOP 7</h3>'+(arts.length? arts.map(function(x,i){ return dBar((i+1)+". "+esc(x[0]), x[1], arts[0][1]); }).join("") : '<p class="hint">가수 정보가 있는 신청곡이 없음.</p>')+'</div>'
     + '<div class="dcard"><h3>신청자별 누적 횟수 TOP 7</h3>'+(reqs.length? reqs.map(function(x,i){ return dBar((i+1)+". "+esc(x[0]), x[1], reqs[0][1]); }).join("") : '<p class="hint">이 달에 신청자 이름이 적힌 곡이 없음.</p>')+'</div>'
     + '<div class="dcard"><h3>가장 많이 신청한 반 (이벤트)</h3>'+(cl.length? cl.map(function(x){ return dBar(esc(x[0]), x[1], cl[0][1]); }).join("") : '<p class="hint">이 달에 반 정보가 있는 이벤트 신청이 없음.</p>')+'</div>'
@@ -3410,6 +3500,7 @@ function buildExtraSheets(wb){
   var why = [["곡명","아티스트명","검열 사유"]]; results.forEach(function(r){ if(r.why) why.push([r.title, r.artist||"", r.why]); }); add("검열사유", why, [28,20,40]);
   var lk = [["곡명","아티스트명"].concat(LNK_FIELDS.map(function(f){ return f[1]; }))]; songLinks.forEach(function(r){ lk.push([r.title, r.artist||""].concat(LNK_FIELDS.map(function(f){ return r[f[0]]||""; }))); }); add("곡링크", lk, [28,20,30,30,30,30,30]);
   var q = [["방송 날짜","순서","곡명","아티스트명","재생 시간(초)","방송 완료","항목ID"]]; bcQ.slice().sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:(a.o||0)-(b.o||0); }).forEach(function(e){ q.push([e.d, e.o||0, e.title, e.artist||"", e.sec||0, e.done?1:0, e.ref]); }); add("방송편성", q, [12,6,28,20,12,10,22]);
+  add("방송멘트", [["멘트"]].concat(phrases.map(function(p){return [p];})), [80]);
     
 }
 function restoreExtraSheet(nm, rows){   // 추가 정보 시트면 합쳐 넣고 넣은 건수를, 아니면 -1
@@ -3436,10 +3527,15 @@ function restoreExtraSheet(nm, rows){   // 추가 정보 시트면 합쳐 넣고
     });
     if(n){ var ds = {}; bcQ.forEach(function(e){ ds[e.d] = 1; }); Object.keys(ds).forEach(function(d){ qRenum(d); }); saveQ(); } return n;
   }
+  if(nm==="방송멘트"){
+    var ps = body.map(function(r){return s(r[0]);}).filter(Boolean);
+    if(ps.length){ phrases = ps.slice(0,30); savePhrases(); renderPhrases(); return phrases.length; }
+    return 0;
+  }
   if(nm==="변경이력" || nm==="저장필터") return 0;   // 없앤 기능의 시트: 옛 백업에 있어도 오류 없이 건너뜀
   return -1;
 }
-function extraObj(){ return {queue:bcQ, links:songLinks, club:club, handover:hov.memo, handoverHtml:hov.html, board:boardObj(), fileLinks:fuLinks, bcLog:bcLog}; }
+function extraObj(){ return {queue:bcQ, links:songLinks, phrases:phrases, club:club, handover:hov.memo, handoverHtml:hov.html, board:boardObj(), fileLinks:fuLinks, bcLog:bcLog}; }
 function restoreExtraObj(o){
   if(!o || typeof o!=="object") return 0; var n = 0;
   try{ restoreClubObj(o.club); }catch(e){}
@@ -3449,6 +3545,7 @@ function restoreExtraObj(o){
   try{ n += restoreBoardObj(o.board); }catch(e){}
   try{ if(o.fileLinks && typeof o.fileLinks==="object"){ restoreFuLinksObj(o.fileLinks); } }catch(e){}
   try{ if(o.bcLog && typeof o.bcLog==="object"){ restoreBcLogObj(o.bcLog); } }catch(e){}
+  if(Array.isArray(o.phrases) && o.phrases.length){ phrases=o.phrases.map(function(x){return String(x).trim();}).filter(Boolean).slice(0,30); savePhrases(); renderPhrases(); n++; }
   (Array.isArray(o.links)? o.links : []).forEach(function(r){ if(r && r.title &&!linkRec(r.title, r.artist)){ songLinks.push(r); n++; } });
   (Array.isArray(o.queue)? o.queue : []).forEach(function(e){ if(e && e.d && e.title &&!bcQ.some(function(x){ return x.d===e.d && x.ref===e.ref; })){ e.id = uid(); bcQ.push(e); rsQ.push(e); n++; } });
   if(n){ saveQ(); saveLinks(); } return n;
@@ -6343,6 +6440,13 @@ function gsCollect(){
       hay:(r.title+" "+(r.artist||"")+" "+(r.result?LABEL[r.result]:"")).toLowerCase(),
       go:function(){ openFeature("music","res"); var qEl=document.getElementById("q"); if(qEl){ qEl.value=r.title; query=r.title; renderR(); } }});
   });
+  // 등록된 가사
+  lyricDB.forEach(function(x){
+    if(!x || !x.title || !x.text) return;
+    out.push({cat:"lyrics", tag:"가사", title:x.title, sub:[x.artist||"", "등록 가사"].filter(Boolean).join(" · "),
+      hay:(x.title+" "+(x.artist||"")+" "+x.text).toLowerCase(),
+      go:function(){ openFeature("music","req"); var rqEl=document.getElementById("rq"); if(rqEl){ rqEl.value=x.title; rq=x.title; render(); } }});
+  });
   // 보드 글
   ((board&&board.items)||[]).forEach(function(b){
     if(!b) return;
@@ -6365,7 +6469,7 @@ function gsCollect(){
 function gsRender(){
   var catEl = document.getElementById("gsCats"), listEl = document.getElementById("gsList"), cntEl = document.getElementById("gsCount");
   if(!listEl) return;
-  var cats = [["all","전체"],["song","신청곡"],["ev","이벤트"],["res","검열 결과"],["club","방송반"],["board","보드"],["file","파일"]];
+  var cats = [["all","전체"],["song","신청곡"],["ev","이벤트"],["res","검열 결과"],["lyrics","가사"],["club","방송반"],["board","보드"],["file","파일"]];
   if(catEl) catEl.innerHTML = cats.map(function(c){ return '<button type="button" aria-pressed="'+(_gsCat===c[0])+'" onclick="gsSetCat(\''+c[0]+'\')">'+c[1]+'</button>'; }).join("");
   var qStr = ((document.getElementById("gsInp")||{value:""}).value || "").trim().toLowerCase();
   var terms = qStr? qStr.split(/\s+/).filter(Boolean) : [];
@@ -6700,6 +6804,7 @@ function startApp(){
   lyricDB=loadKey(LYKEY); loadExtras(); loadClub(); cdbMigrate(); loadSettings(); loadBoard(); fuLoad(); loadFuLinks(); loadBcLog(); fuInitDB(); applyLook(); loadBadWords(); loadArtMaps(); updateResetUI(); notDup=loadKey(NDKEY); delKeys=loadKey(DELKEY);
   songs = loadKey(skey(year, month)); results = loadKey(RKEY); loadEvents();
   loaded = true;
+  archiveExpiredEvents();
   setTimeout(initObserverLocation,0);
   var dupN = cleanup();
   try{ migrateV12(); }catch(e){ showErr(e && e.message? e.message : "데이터 정리 중 오류"); }
@@ -6707,7 +6812,7 @@ function startApp(){
   var btv = document.getElementById("bkToVault"); if(btv) btv.checked = fuSaveOnExport();
   try{ fuBkSyncUI(); }catch(e){}
   var sm0 = pref("music","sort",""); if(sm0){ sortMode = sm0; var ss0 = document.getElementById("sortSel"); if(ss0) ss0.value = sm0; }
-  qeSync(); cdbShow();
+  qeSync(); cdbShow(); renderPhrases();
   syncYear(); initQDrag(); render(); renderE(); go(viewFromHash(), true);
   if(dupN) note("중복곡 "+dupN+"곡을 자동으로 삭제 완료.");
   periodicCheck(); initAutoBackup();
