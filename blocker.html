@@ -39,6 +39,7 @@
     <div class="row" style="margin-top:10px">
       <button type="button" class="primary" id="hostsBtn">hosts 차단 줄 만들기</button>
       <button type="button" id="hostsCopyBtn">줄 복사</button>
+      <button type="button" id="hostsWithFlushCopyBtn">hosts 줄 + DNS 명령 복사</button>
     </div>
     <textarea id="hostsOut" readonly aria-label="hosts 차단 줄" placeholder="차단 줄이 여기에 표시됩니다."></textarea>
     <p id="hostsMsg" class="msg" role="status"></p>
@@ -322,6 +323,14 @@ kickru.com
     try{ await navigator.clipboard.writeText(out.value); msg.textContent = "hosts 차단 줄을 복사했습니다."; msg.className = "msg ok"; }
     catch(_){ out.focus(); out.select(); msg.textContent = "자동 복사가 안 됐어요. 선택된 줄을 직접 복사하세요."; msg.className = "msg err"; }
   };
+  el("hostsWithFlushCopyBtn").onclick = async () => {
+    const out = el("hostsOut"), msg = el("hostsMsg");
+    if(!out.value) el("hostsBtn").click();
+    if(!out.value) return;
+    const payload = "[아래 줄만 hosts 파일 맨 아래에 붙여 넣기]\r\n" + out.value + "\r\n\r\n[hosts 저장 후 관리자 명령 프롬프트에서 실행]\r\nipconfig /flushdns";
+    try{ await navigator.clipboard.writeText(payload); msg.textContent = "hosts 줄과 DNS 갱신 명령을 구분해 복사했습니다."; msg.className = "msg ok"; }
+    catch(_){ out.value = payload; out.focus(); out.select(); msg.textContent = "자동 복사가 안 됐어요. 표시된 내용을 복사하되, 명령어는 hosts 파일에 넣지 마세요."; msg.className = "msg err"; }
+  };
 
   el("testBtn").onclick = () => {
     const raw = el("testUrl").value.trim().toLowerCase();
@@ -438,14 +447,12 @@ kickru.com
       },
       options_page: "options.html"
     };
-    if(askGame){
-      manifest.background = { service_worker: "bg.js" };
-      manifest.content_scripts = [{
-        matches: ["http://*/*","https://*/*"],
-        js: ["detect.js"],
-        run_at: "document_idle"
-      }];
-    }
+    manifest.content_scripts = [{
+      matches: ["http://*/*","https://*/*"],
+      js: ["detect.js"],
+      run_at: "document_idle"
+    }];
+    if(askGame) manifest.background = { service_worker: "bg.js" };
     const rules = domains.map((d,i) => ({
       id: i+1,
       priority: 1,
@@ -459,7 +466,7 @@ kickru.com
       {name:"config.json", content:JSON.stringify(config,null,2)},
       {name:"options.html", content:optionsHtml}
     ];
-    if(askGame){
+    {
       const bgJs = `chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === "gb-add-block" && msg.host) {
     const host = String(msg.host).toLowerCase().replace(/^www\\./, "");
@@ -479,6 +486,19 @@ kickru.com
 });`;
       const detectJs = `(function(){
   if (window.top !== window) return;
+  const blockedDomains = ${JSON.stringify(domains)};
+  function isConfiguredBlocked(){
+    const hostNow=location.hostname.toLowerCase().replace(/^www\\./, "");
+    const pathNow=location.pathname;
+    return blockedDomains.some(d=>{const i=d.indexOf("/");const dh=i<0?d:d.slice(0,i);const dp=i<0?"":d.slice(i);return (hostNow===dh||hostNow.endsWith("."+dh))&&(!dp||pathNow===dp||pathNow.startsWith(dp+"/"));});
+  }
+  function coverRestoredPage(){
+    if(!isConfiguredBlocked()) return;
+    document.documentElement.innerHTML='<head><meta charset="utf-8"><title>사이트 차단</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#101827;color:white;font:20px sans-serif"><main style="text-align:center;padding:30px"><h1>차단된 사이트</h1><p>이 주소는 사이트 차단 목록에 있습니다.</p></main></body>';
+  }
+  window.addEventListener("pageshow", coverRestoredPage);
+  if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") coverRestoredPage();
+  if (!${askGame ? "true" : "false"}) return;
   const host = location.hostname.toLowerCase().replace(/^www\\./, "");
   if (!host || /^(localhost|127\\.0\\.0\\.1)$/.test(host)) return;
   chrome.storage.local.get({ ignoredHosts: [], customBlocked: [] }, (res) => {
