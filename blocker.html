@@ -22,8 +22,19 @@
   button:disabled{opacity:.55;cursor:not-allowed}
   .msg{margin:6px 0 0;font-size:.88rem;color:var(--sub)}
   .msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
-  code{background:#eef3fa;padding:1px 5px;border-radius:5px;font-size:.86em}
+  code{background:#102318;padding:1px 5px;border-radius:3px;font-size:.86em;color:#d6ffdc}
   ol{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:.9rem}
+  .command-line{display:flex;align-items:center;gap:9px;margin-top:12px}
+  .prompt{color:var(--ok);font-weight:800;white-space:nowrap}
+  #commandInput{min-width:0;flex:1}
+  #commandOutput{min-height:90px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .command-only-hidden{display:none!important}
+  dialog{width:min(620px,calc(100% - 28px));max-height:82vh;overflow:auto;background:#07110d;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:18px;box-shadow:0 20px 70px #000a}
+  dialog::backdrop{background:#0009}
+  dialog h2{margin-bottom:12px}
+  dialog .help-list{display:grid;gap:9px;color:var(--sub)}
+  dialog .help-list code{color:var(--ok)}
+  dialog button{margin-top:14px}
 </style>
 </head>
 <body>
@@ -31,12 +42,39 @@
   <section class="card">
     <h1>사이트 차단 빌더</h1>
     <p class="sub">사이트 차단 목록을 만들 수 있습니다. 확장 프로그램 ZIP 또는 Windows hosts 파일에 추가할 내용을 생성합니다. 127.0.0.1은 모든 컴퓨터에서 자기 컴퓨터를 가리키는 주소입니다.</p>
+    <div class="command-line">
+      <span class="prompt">C:\BLOCKER&gt;</span>
+      <input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder="명령어 입력 후 Enter">
+      <button type="button" id="helpOpen">명령어 도움말</button>
+    </div>
+    <pre id="commandOutput" class="msg" role="status" aria-live="polite">준비됨. help 를 입력하거나 명령어 도움말을 여세요.</pre>
   </section>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">명령어 설명</h2>
+    <div class="help-list">
+      <div><code>help</code> — 명령어 목록 표시</div>
+      <div><code>list</code> — 현재 차단 목록 표시</div>
+      <div><code>add poki.com</code> — 차단 목록에 주소 추가</div>
+      <div><code>remove poki.com</code> — 해당 주소를 목록에서 삭제</div>
+      <div><code>clear</code> — 차단 목록 비우기</div>
+      <div><code>hosts</code> — Windows hosts용 차단 줄 생성 및 표시</div>
+      <div><code>copy hosts</code> — hosts 차단 줄 복사</div>
+      <div><code>copy setup</code> — hosts 줄과 DNS 갱신 명령을 구분해 복사</div>
+      <div><code>test https://poki.com</code> — 주소가 현재 목록에 걸리는지 확인</div>
+      <div><code>limit 5</code> — 일일 허용 시간(분) 설정 (0~120)</div>
+      <div><code>pin 1234</code> — 확장 프로그램 해제 암호 설정 (최소 4자)</div>
+      <div><code>pin off</code> — 해제 암호 비우기</div>
+      <div><code>ask on</code> / <code>ask off</code> — 게임 감지 질문 켜기/끄기</div>
+      <div><code>build</code> — 확장 프로그램 ZIP 생성</div>
+    </div>
+    <button type="button" id="helpClose">닫기</button>
+  </dialog>
 
   <section class="card">
     <h2>Windows hosts용 차단 줄 만들기</h2>
-    <p class="sub">아래 버튼은 현재 목록의 도메인마다 127.0.0.1 연결 줄을 만듭니다. 내려받은 내용을 hosts 파일 맨 아래에 붙여 넣어 저장하세요. 기존 hosts 파일을 통째로 바꾸면 안 됩니다.</p>
-    <div class="row" style="margin-top:10px">
+    <p class="sub"><code>hosts</code> 명령으로 현재 목록의 도메인마다 127.0.0.1 연결 줄을 표시합니다. 생성된 줄을 hosts 파일 맨 아래에 붙여 넣어 저장하세요. 기존 hosts 파일을 통째로 바꾸면 안 됩니다.</p>
+    <div class="row command-only-hidden" style="margin-top:10px">
       <button type="button" class="primary" id="hostsBtn">hosts 차단 줄 만들기</button>
       <button type="button" id="hostsCopyBtn">줄 복사</button>
       <button type="button" id="hostsWithFlushCopyBtn">hosts 줄 + DNS 명령 복사</button>
@@ -54,7 +92,7 @@
     </ol>
   </section>
 
-  <section class="card">
+  <section class="card command-only-hidden">
     <h2>1. 차단할 사이트 주소</h2>
     <label>도메인 또는 특정 경로를 한 줄에 하나씩 입력. 예: <code>poki.com</code>, <code>chromewebstore.google.com</code>, <code>microsoftedge.microsoft.com/addons</code>. 아래 목록은 직접 수정할 수 있습니다.
       <textarea id="domains">crazygames.com
@@ -217,7 +255,7 @@ kickru.com
     <p id="testMsg" class="msg" role="status"></p>
   </section>
 
-  <section class="card">
+  <section class="card command-only-hidden">
     <h2>2. 잠금 설정 (PBKDF2-HMAC-SHA256)</h2>
     <div class="row" style="align-items:flex-end">
       <label style="flex:1;min-width:180px">해제 암호 (4자 이상)
@@ -236,7 +274,7 @@ kickru.com
 
   <section class="card">
     <h2>3. ZIP 생성 및 설치</h2>
-    <div class="row">
+    <div class="row command-only-hidden">
       <button type="button" class="primary" id="buildBtn">확장 프로그램 ZIP 내려받기</button>
     </div>
     <p id="buildMsg" class="msg" role="status"></p>
@@ -549,6 +587,89 @@ kickru.com
     msg.textContent = "site-blocker-ext.zip 생성 완료 (" + domains.length + "개 주소)";
     msg.className = "msg ok";
   };
+
+  const commandInput = el("commandInput"), commandOutput = el("commandOutput");
+  function say(text, isError){
+    commandOutput.textContent = text;
+    commandOutput.className = "msg" + (isError ? " err" : " ok");
+  }
+  const commandHelp = "명령어: help, list, add <주소>, remove <주소>, clear, hosts, copy hosts, copy setup, test <URL>, limit <0~120>, pin <암호|off>, ask <on|off>, build";
+  commandInput.addEventListener("keydown", async function(event){
+    if(event.key !== "Enter") return;
+    event.preventDefault();
+    const raw = commandInput.value.trim();
+    commandInput.value = "";
+    if(!raw) return;
+    const splitAt = raw.indexOf(" ");
+    const cmd = (splitAt < 0 ? raw : raw.slice(0, splitAt)).toLowerCase();
+    const arg = splitAt < 0 ? "" : raw.slice(splitAt + 1).trim();
+    try{
+      if(cmd === "help") say(commandHelp);
+      else if(cmd === "list"){
+        const list = getDomains();
+        say(list.length ? list.join("\n") : "차단 목록이 비어 있습니다.");
+      }else if(cmd === "add" || cmd === "remove"){
+        const normalized = arg.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
+        if(!normalized || !/^[a-z0-9.-]+\.[a-z]{2,}(\/[^\s?#]*)?$/.test(normalized)){
+          say("주소 형식이 올바르지 않습니다. 예: add poki.com", true);
+          return;
+        }
+        const list = getDomains();
+        const next = cmd === "add"
+          ? [...new Set([...list, normalized])]
+          : list.filter(d => d !== normalized);
+        el("domains").value = next.join("\n");
+        saveCfg();
+        say(cmd === "add" ? normalized + " 추가됨 (총 " + next.length + "개)" : normalized + (next.length === list.length ? " 목록에서 찾지 못함" : " 삭제됨"));
+      }else if(cmd === "clear"){
+        el("domains").value = "";
+        saveCfg();
+        say("차단 목록을 비웠습니다.");
+      }else if(cmd === "hosts"){
+        el("hostsBtn").click();
+        say(el("hostsMsg").textContent, !getDomains().length);
+      }else if(cmd === "copy" && arg.toLowerCase() === "hosts"){
+        await el("hostsCopyBtn").onclick();
+        say(el("hostsMsg").textContent, el("hostsMsg").classList.contains("err"));
+      }else if(cmd === "copy" && arg.toLowerCase() === "setup"){
+        await el("hostsWithFlushCopyBtn").onclick();
+        say(el("hostsMsg").textContent, el("hostsMsg").classList.contains("err"));
+      }else if(cmd === "test"){
+        if(!arg){ say("사용법: test https://poki.com/kr", true); return; }
+        el("testUrl").value = arg;
+        el("testBtn").click();
+        say(el("testMsg").textContent, el("testMsg").classList.contains("err"));
+      }else if(cmd === "limit"){
+        const n = Number(arg);
+        if(!/^\d+$/.test(arg) || n > 120){ say("사용법: limit 0~120", true); return; }
+        el("limitMin").value = n;
+        saveCfg();
+        say("일일 허용 시간: " + n + "분");
+      }else if(cmd === "pin"){
+        if(arg.toLowerCase() === "off"){
+          el("pin").value = "";
+          say("해제 암호를 비웠습니다.");
+        }else if(arg.length < 4){
+          say("암호는 4자 이상이어야 합니다. 사용법: pin 1234", true);
+        }else{
+          el("pin").value = arg;
+          say("해제 암호를 이번 ZIP 생성에 설정했습니다. 암호는 저장되지 않습니다.");
+        }
+      }else if(cmd === "ask" && /^(on|off)$/i.test(arg)){
+        el("askGame").checked = arg.toLowerCase() === "on";
+        saveCfg();
+        say("게임 감지 질문: " + (el("askGame").checked ? "켜짐" : "꺼짐"));
+      }else if(cmd === "build"){
+        await el("buildBtn").onclick();
+        say(el("buildMsg").textContent, el("buildMsg").classList.contains("err"));
+      }else say("알 수 없는 명령어입니다. help 를 입력하세요.", true);
+    }catch(error){
+      say("명령 실행 중 오류: " + (error && error.message ? error.message : "알 수 없는 오류"), true);
+    }
+  });
+  const helpDialog = el("helpDialog");
+  el("helpOpen").addEventListener("click", () => helpDialog.showModal());
+  el("helpClose").addEventListener("click", () => helpDialog.close());
 })();
 </script>
 </body>
