@@ -6761,6 +6761,63 @@ function admLogClear(){
   }, null, {yes:"비우기", no:"취소"});
 }
 
+/* ===== 관리자 CMD 명령 입력 ===== */
+(function initAdminCommandConsole(){
+  var input = document.getElementById("admCommandInput");
+  var output = document.getElementById("admCommandOutput");
+  var help = document.getElementById("admHelpDialog");
+  if(!input || !output || !help) return;
+  function print(text, bad){
+    output.textContent = text;
+    output.style.color = bad? "#ff8585" : "#76b784";
+  }
+  var helpText = "명령어: help, status, pw show|hide|copy|set <숫자암호>|change <현재암호> <새암호>|delete, reset, html, blocker, logs, logs clear, persist on|off, exit";
+  input.addEventListener("keydown", async function(event){
+    if(event.key !== "Enter") return;
+    event.preventDefault();
+    var raw = input.value.trim();
+    input.value = "";
+    if(!raw) return;
+    var parts = raw.split(/\s+/), cmd = parts[0].toLowerCase(), sub = (parts[1]||"").toLowerCase();
+    try{
+      if(cmd === "help") print(helpText);
+      else if(cmd === "status") print("관리자 인증: " + (admOK?"완료":"확인 필요") + "\n관리자 암호: " + (hasPw()?"등록됨":"미등록") + "\n사이트 차단 빌더: " + (document.getElementById("gbMacWin") && !document.getElementById("gbMacWin").hidden?"열림":"닫힘"));
+      else if(cmd === "pw" && sub === "show"){ admTogglePwShow(); print("현재 세션 암호 표시 상태를 전환했습니다."); }
+      else if(cmd === "pw" && sub === "hide"){ if(admPwShown) admTogglePwShow(); print("현재 세션 암호를 숨겼습니다."); }
+      else if(cmd === "pw" && sub === "copy"){ admCopyPw(); print(admCurPw?"현재 세션 암호 복사를 요청했습니다.":"현재 세션 암호가 없어 복사할 수 없습니다.", !admCurPw); }
+      else if(cmd === "pw" && sub === "delete"){ admDeletePw(); print("암호 삭제 확인 창을 열었습니다."); }
+      else if(cmd === "pw" && (sub === "set" || sub === "change")){
+        var current = sub === "change"? (parts[2]||"") : "";
+        var next = sub === "change"? (parts[3]||"") : (parts[2]||"");
+        if(sub === "set" && hasPw()){ print("암호가 이미 등록되어 있습니다. pw change 현재암호 새암호 를 사용하세요.", true); return; }
+        if(sub === "change" && !hasPw()){ print("현재 암호가 없습니다. pw set 새암호 를 사용하세요.", true); return; }
+        if(!/^\d{4,12}$/.test(next) || (sub === "change" && !/^\d{4,12}$/.test(current))){ print("암호는 숫자 4~12자리여야 합니다.", true); return; }
+        document.getElementById("admPwCur").value = current;
+        document.getElementById("admPwNew").value = next;
+        document.getElementById("admPwNew2").value = next;
+        await admChangePw();
+        print(document.getElementById("admPwMsg").textContent || "암호 처리 완료.", !!document.getElementById("admPwMsg").textContent && /실패|오류|다르|올바르지/.test(document.getElementById("admPwMsg").textContent));
+      }else if(cmd === "reset"){ admResetStart(); print("초기화 확인 창을 열었습니다."); }
+      else if(cmd === "html"){ admDownloadHtml(); print("앱 HTML 파일 내려받기를 시작했습니다."); }
+      else if(cmd === "blocker"){ admToggleSiteBlocker(); print("사이트 차단 빌더 창 상태를 전환했습니다."); }
+      else if(cmd === "logs" && sub === "clear"){ admLogClear(); print("작업 기록 삭제 확인 창을 열었습니다."); }
+      else if(cmd === "logs"){
+        var records = loadAuditLog().slice(-15).reverse();
+        print(records.length? records.map(function(r){ return fmtTime(r.t)+" ["+r.c+"] "+r.d; }).join("\n") : "작업 기록이 없습니다.");
+      }else if(cmd === "persist" && /^(on|off)$/.test(sub)){
+        var toggle = document.getElementById("admPersistChk");
+        if(!toggle){ print("저장소 영구 보존 설정을 찾지 못했습니다.", true); return; }
+        toggle.checked = sub === "on";
+        toggle.dispatchEvent(new Event("change", {bubbles:true}));
+        print("저장소 영구 보존 요청: "+(toggle.checked?"켜짐":"꺼짐"));
+      }else if(cmd === "exit"){ go("home"); }
+      else print("알 수 없는 명령어입니다. help 를 입력하세요.", true);
+    }catch(error){ print("명령 실행 오류: "+(error && error.message?error.message:"알 수 없는 오류"), true); }
+  });
+  document.getElementById("admHelpOpen").addEventListener("click", function(){ help.showModal(); });
+  document.getElementById("admHelpClose").addEventListener("click", function(){ help.close(); });
+})();
+
 function migrateLegacySafely(){
   var writes=Object.create(null), deletes=[];
   function read(k){var raw=Object.prototype.hasOwnProperty.call(writes,k)?writes[k]:store.getItem(k);
