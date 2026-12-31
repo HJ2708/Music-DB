@@ -137,7 +137,8 @@ html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar {
   border-bottom:1px solid #28743a!important;
   border-radius:0!important;
 }
-html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-lights {display:none!important}
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-lights {display:flex!important}
+html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-dot:not(.close) {display:none!important}
 html body.mac-os-desktop main#adminView.mac-win > .mac-win-bar .mac-win-title {color:#b7f7c5!important}
 html body.mac-os-desktop main#adminView.mac-win .topbar,
 html body.mac-os-desktop main#adminView.mac-win .lead,
@@ -206,7 +207,8 @@ html body.mac-os-desktop #gbMacWin {
 html body.mac-os-desktop #gbMacWin .gb-mac-bar,
 html body.mac-os-desktop #gbMacWin .gb-mac-body {background:#000!important;border-radius:0!important}
 html body.mac-os-desktop #gbMacWin .gb-mac-bar {border-bottom:1px solid #28743a!important}
-html body.mac-os-desktop #gbMacWin .gb-mac-dots {visibility:hidden!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dots {visibility:visible!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dot:not(.close) {display:none!important}
 html body.mac-os-desktop #gbMacWin .gb-mac-title {color:#b7f7c5!important}
 html body.mac-os-desktop #gbMacWin .gb-mac-dot {
   border-radius:2px!important;border:1px solid #28743a!important;background:#000!important;color:#65f184!important;
