@@ -16,8 +16,17 @@
     }
   }
 
-  var suiteGear = jLoad(K_GEAR, []);
-  var suiteTT = jLoad(K_TT, {classes:{}, notes:{}, sel:"6-1"});
+  function objMap(v){ return v && typeof v==="object" && !Array.isArray(v)?v:{}; }
+  function cleanGear(v){ return Array.isArray(v)?v.filter(function(g){return g && typeof g==="object" && !Array.isArray(g);}).map(function(g){return {id:String(g.id||uid()),name:String(g.name||""),type:String(g.type||"기타"),status:String(g.status||"정상"),cycleDays:Math.max(0,Number(g.cycleDays)||0),lastDate:String(g.lastDate||"")};}):[]; }
+  function cleanTimetable(v){
+    function grid(g){ if(!Array.isArray(g))return null;return Array.from({length:7},function(_,i){return Array.from({length:5},function(__,j){return String(Array.isArray(g[i])?g[i][j]||"":"");});}); }
+    v=objMap(v); var classes={},weeks={};
+    Object.keys(objMap(v.classes)).forEach(function(k){var g=grid(v.classes[k]);if(g)classes[k]=g;});
+    Object.keys(objMap(v.weeks)).forEach(function(w){var source=objMap(v.weeks[w]),week={};Object.keys(source).forEach(function(k){var g=grid(source[k]);if(g)week[k]=g;});weeks[w]=week;});
+    return {classes:classes,notes:objMap(v.notes),weeks:weeks,sel:String(v.sel||"6-1")};
+  }
+  var suiteGear = cleanGear(jLoad(K_GEAR, []));
+  var suiteTT = cleanTimetable(jLoad(K_TT, {classes:{}, notes:{}, sel:"6-1"}));
   var suiteLyricAllow = jLoad(K_LALW, {});
   var suitePersistPref = (store.getItem(K_PERS) !== "0");
   var suiteAutoCfg = jLoad(K_AUTO, {lat:37.5665, lon:126.9780, atpt:"", schul:"", neisKey:""});
@@ -62,13 +71,13 @@
         }});}catch(e){}
         suiteAutoCfg=jLoad(K_AUTO,suiteAutoCfg);
       }
-      if(Array.isArray(o.suiteGear)){ suiteGear = o.suiteGear; saveGear(); }
-      if(o.suiteTimetable && typeof o.suiteTimetable === "object"){ suiteTT = o.suiteTimetable; saveTT(); }
+      if(Array.isArray(o.suiteGear)){ suiteGear = cleanGear(o.suiteGear); saveGear(); }
+      if(o.suiteTimetable && typeof o.suiteTimetable === "object"){ suiteTT = cleanTimetable(o.suiteTimetable); saveTT(); }
       if(o.suiteLyricAllow && typeof o.suiteLyricAllow === "object"){ suiteLyricAllow = o.suiteLyricAllow; saveLAlw(); }
       if(typeof o.suitePersistPref === "boolean"){ suitePersistPref = o.suitePersistPref; try{ store.setItem(K_PERS, suitePersistPref?"1":"0"); }catch(e){ console.warn("저장 실패", e); } }
-      try{ if(o.suiteSc && typeof scState !== "undefined"){ scState = o.suiteSc; if(typeof scSaveState==="function") scSaveState(); } }catch(e){}
+      try{ if(o.suiteSc && typeof scState !== "undefined"){ scState = typeof scNormalizeState==="function"?scNormalizeState(o.suiteSc):o.suiteSc; if(typeof scSaveState==="function") scSaveState(); } }catch(e){}
       try{ if(o.suiteCal && typeof calState !== "undefined"){ calState = o.suiteCal; if(typeof calSaveState==="function") calSaveState(); } }catch(e){}
-      try{ if(o.suiteLrc && typeof lrcState !== "undefined"){ lrcState = o.suiteLrc; if(typeof lrcSaveState==="function") lrcSaveState(); } }catch(e){}
+      try{ if(o.suiteLrc && typeof lrcState !== "undefined"){ lrcState = typeof lrcNormalizeState==="function"?lrcNormalizeState(o.suiteLrc):o.suiteLrc; if(typeof lrcSaveState==="function") lrcSaveState(); } }catch(e){}
       try{ if(o.suiteAtt) localStorage.setItem("morningMusic.att.v1", JSON.stringify(o.suiteAtt)); }catch(e){}
       try{ renderSuiteWidgets(); renderSuiteGear(); }catch(e){}
     };

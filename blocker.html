@@ -340,6 +340,7 @@ kickru.com
     try{localStorage.setItem(HISTORY_KEY,JSON.stringify(commandHistory));}catch(_){}
     renderCommandHistory();
   }
+  let commandRecallIndex=-1, commandDraft="";
   renderCommandHistory();
 
   // Save/restore non-secret settings only (password is never stored)
@@ -644,11 +645,22 @@ kickru.com
   }
   const commandHelp = "명령어: help, list, add <주소>, remove <주소>, clear, hosts, copy hosts, copy setup, test <URL>, limit <0~120>, pin <암호|off>, ask <on|off>, settings, window close|minimize|maximize|restore, build";
   commandInput.addEventListener("keydown", async function(event){
+    if(event.key==="ArrowUp"||event.key==="ArrowDown"){
+      const recallable=commandHistory.filter(x=>!/^pin(?:\s|$)/i.test(x.text)&&x.text!=="pin [암호 숨김]");
+      if(!recallable.length)return;
+      event.preventDefault();
+      if(commandRecallIndex<0)commandDraft=commandInput.value;
+      commandRecallIndex=event.key==="ArrowUp"?Math.min(commandRecallIndex+1,recallable.length-1):Math.max(commandRecallIndex-1,-1);
+      commandInput.value=commandRecallIndex<0?commandDraft:recallable[commandRecallIndex].text;
+      commandInput.setSelectionRange(commandInput.value.length,commandInput.value.length);
+      return;
+    }
     if(event.key !== "Enter") return;
     event.preventDefault();
     const raw = commandInput.value.trim();
     commandInput.value = "";
     if(!raw) return;
+    commandRecallIndex=-1;commandDraft="";
     rememberCommand(raw);
     const splitAt = raw.indexOf(" ");
     const cmd = (splitAt < 0 ? raw : raw.slice(0, splitAt)).toLowerCase();

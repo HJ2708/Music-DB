@@ -40,6 +40,11 @@ http.createServer(async(req,res)=>{
   if(u.pathname==="/blocker.html"){
     fs.readFile(path.join(__dirname,"blocker.html"),(e,b)=>{res.writeHead(e?404:200,{"Content-Type":"text/html; charset=utf-8"});res.end(e?"Not found":b)});return;
   }
+  const rootFiles={".gitattributes":"text/plain; charset=utf-8",".gitignore":"text/plain; charset=utf-8",".nojekyll":"text/plain; charset=utf-8","README.md":"text/markdown; charset=utf-8","package.json":"application/json; charset=utf-8","serve.cjs":"text/javascript; charset=utf-8","start.cmd":"text/plain; charset=utf-8"};
+  let rootName="";try{rootName=decodeURIComponent(u.pathname.slice(1));}catch(e){}
+  if(Object.prototype.hasOwnProperty.call(rootFiles,rootName)){
+    fs.readFile(path.join(__dirname,rootName),(e,b)=>{res.writeHead(e?404:200,{"Content-Type":rootFiles[rootName]});res.end(e?"Not found":b)});return;
+  }
   if(/^\/(css|js)\/(core|features|mac|vendor)\/[a-z0-9-]+\.(css|js)$/.test(u.pathname)){
     const file=path.join(__dirname,u.pathname.slice(1));
     fs.readFile(file,(e,b)=>{res.writeHead(e?404:200,{"Content-Type":u.pathname.endsWith(".css")?"text/css; charset=utf-8":"text/javascript; charset=utf-8"});res.end(e?"Not found":b)});return;

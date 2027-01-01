@@ -36,7 +36,7 @@
     return (j.results||[]).map(x=>({title:x.trackName,artist:x.artistName,album:x.collectionName,seconds:Math.round((x.trackTimeMillis||0)/1000),source:"음원 카탈로그"}));
   }
   const d=document.createElement("dialog");d.id="catalogDlg";
-  d.innerHTML='<div class="dwrap"><div class="dhead"><h2>곡 정보·가사 검색</h2><button type="button" id="catClose">닫기</button></div><label class="lnkin">곡명<input id="catTitle" type="text"></label><label class="lnkin">아티스트<input id="catArtist" type="text"></label><button type="button" id="catTJ"'+(isLocal?'':' hidden title="로컬 서버(start.cmd)에서만 사용 가능"')+'>TJ 교정 후보</button> <button type="button" id="catMeta">곡 정보 조회</button><p id="catMsg" role="status"></p><div id="catList"></div><button type="button" id="catLyrics" disabled>선택 곡 가사 검색</button></div>';
+  d.innerHTML='<div class="dwrap"><div class="dhead"><h2>곡·가사 통합 검색</h2><button type="button" id="catClose">닫기</button></div><label class="lnkin">곡명<input id="catTitle" type="text"></label><label class="lnkin">아티스트<input id="catArtist" type="text"></label><button type="button" id="catTJ"'+(isLocal?'':' hidden title="로컬 서버(start.cmd)에서만 사용 가능"')+'>TJ 교정 후보</button> <button type="button" id="catMeta">곡과 가사 찾기</button><p id="catMsg" role="status"></p><div id="catList"></div><button type="button" id="catLyrics" disabled>가사 후보 직접 고르기</button></div>';
   document.body.appendChild(d);
   const el=id=>document.getElementById(id), message=s=>el("catMsg").textContent=s;
   function show(rows){
@@ -50,7 +50,8 @@
         el("catLyrics").disabled=false;
         if(el("title"))el("title").value=x.title;
         if(el("artist"))el("artist").value=x.artist;
-        message("선택 완료 · "+x.source);
+        message("곡 선택 완료 · 가사도 자동으로 찾는 중…");
+        if(typeof lrcAutoCheck==="function") lrcAutoCheck(x.title,x.artist,{notify:false}).then(r=>{ if(r) message(r.status==="found"?"곡 선택 완료 · 가사 자동 저장 완료":"곡 선택 완료 · 가사 후보를 확인 목록에 저장"); });
         if(x.source==="TJ")el("catMeta").click();
       };
       box.appendChild(b);
@@ -90,7 +91,5 @@
     else if(typeof openLyricsEditor==="function"){d.close();openLyricsEditor(t,a);}
   };
   el("catClose").onclick=()=>d.close();
-  const b=document.createElement("button");b.type="button";b.textContent="통합 곡·가사 검색";
-  b.onclick=()=>{el("catTitle").value=el("title")?.value||"";el("catArtist").value=el("artist")?.value||"";el("catLyrics").disabled=true;el("catList").replaceChildren();message("");d.showModal();if(el("catTitle").value){if(isLocal)el("catTJ").click();else el("catMeta").click();}};
-  el("title")?.insertAdjacentElement("afterend",b);
+  window.openCatalogSearch=()=>{el("catTitle").value=el("title")?.value||"";el("catArtist").value=el("artist")?.value||"";el("catLyrics").disabled=true;el("catList").replaceChildren();message("");d.showModal();if(el("catTitle").value){if(isLocal)el("catTJ").click();else el("catMeta").click();}};
 })();

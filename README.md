@@ -4,6 +4,12 @@
 
 ## 실행 방법
 
+### GitHub Pages에서 실행
+
+이 저장소를 GitHub에 올린 뒤 저장소의 **Settings → Pages**에서 배포할 브랜치와 폴더를 지정하면 정적 웹 앱으로 열 수 있습니다. 저장소 루트의 `index.html`을 기준으로 모든 앱 파일을 상대 경로로 불러오므로 `https://계정.github.io/Music-DB/` 같은 프로젝트 주소에서도 경로가 유지됩니다. `.nojekyll` 파일은 그대로 포함해 둡니다.
+
+GitHub Pages는 HTML·CSS·JavaScript를 제공하는 정적 호스팅입니다. 방송 관리, 브라우저 저장, 백업 파일 가져오기·내보내기, 차단 목록 빌더와 외부 공개 API 검색은 웹에서 동작합니다. TJ 교정 후보와 국내 차트 검색은 Node.js 중계 서버가 필요한 기능이라 GitHub Pages 주소에서는 사용할 수 없습니다. 이 검색도 필요하면 아래 Windows 실행 방법으로 열면 됩니다. 데이터는 브라우저별 저장소에 보관되므로 다른 기기나 브라우저와 자동 공유되지 않습니다.
+
 ### Windows에서 실행
 
 1. ZIP 압축을 풉니다.
@@ -28,3 +34,4 @@
 - `css/`, `js/`: 앱 스타일과 기능 코드
 - `serve.cjs`: 로컬 웹 서버 및 검색 API 중계
 - `start.cmd`: Windows 실행 보조 파일
+- `.gitattributes`: Git에서 파일 줄바꿈을 일관되게 처리하는 설정

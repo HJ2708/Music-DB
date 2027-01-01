@@ -11,6 +11,17 @@ var lrcInFlight = {};       // key -> true while fetching
 var lrcQueueTab = "pending";
 var lrcPickCtx = { key: "", title: "", artist: "", candidates: [], loading: false, msg: "" };
 
+function lrcNormalizeState(p){
+  var items={};
+  if(p && typeof p==="object" && !Array.isArray(p) && p.items && typeof p.items==="object" && !Array.isArray(p.items)) Object.keys(p.items).forEach(function(k){
+    var it=p.items[k]; if(!it || typeof it!=="object" || Array.isArray(it)) return;
+    var x=Object.assign({},it);
+    if(x.status==="loading"){x.status="missing";x.reason="이전 검색 중단 · 재검색 필요";}
+    if(x.bwWords!=null && !Array.isArray(x.bwWords)) x.bwWords=[];
+    items[k]=x;
+  });
+  return {enabled:!(p && p.enabled===false),items:items};
+}
 function lrcLoadState(){
   var def = { enabled: true, items: {} };
   try{
@@ -18,17 +29,7 @@ function lrcLoadState(){
     if(!raw) return def;
     var p = JSON.parse(raw);
     if(!p || typeof p!== "object") return def;
-    var items = (p.items && typeof p.items === "object" &&!Array.isArray(p.items))? p.items : {};
-    Object.keys(items).forEach(function(k){
-      if(items[k] && items[k].status === "loading"){
-        items[k].status = "missing";
-        items[k].reason = "이전 검색 중단 · 재검색 필요";
-      }
-    });
-    return {
-      enabled: p.enabled!== false,
-      items: items
-    };
+    return lrcNormalizeState(p);
   }catch(e){ return def; }
 }
 var lrcState = lrcLoadState();
@@ -787,7 +788,7 @@ save = function(){
       _lrcSongIdsBefore = null;
       _lrcSongArmUntil = 0;
       added.forEach(function(s){
-        setTimeout(function(){ lrcAutoCheck(s.title, s.artist); }, 50);
+        setTimeout(function(){ lrcAutoCheck(s.title, s.artist, {notify:false}); }, 50);
       });
     }
   }
@@ -820,7 +821,7 @@ saveE = function(){
       _lrcEvIdsBefore = null;
       _lrcEvArmUntil = 0;
       added.forEach(function(en){
-        setTimeout(function(){ lrcAutoCheck(en.title, en.artist); }, 50);
+        setTimeout(function(){ lrcAutoCheck(en.title, en.artist, {notify:false}); }, 50);
       });
     }
   }
@@ -927,6 +928,7 @@ function admDownloadProgram(){
       return res.arrayBuffer().then(function(buf){return {name:path,bytes:new Uint8Array(buf),at:Date.now()};});
     });
   })).then(function(entries){
+    entries.push({name:".nojekyll",bytes:new Uint8Array(0),at:Date.now()});
     if(typeof buildZipBlob!=="function")throw new Error("ZIP 생성 도구를 찾지 못했습니다.");
     var blob=buildZipBlob(entries),url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();

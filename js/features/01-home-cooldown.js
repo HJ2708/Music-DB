@@ -212,62 +212,6 @@ openSettings = function(scope){
   }
 };
 
-/* Wrap editSong / saveEdit to persist song story */
-var _p1EditSong = editSong;
-editSong = function(id){
-  _p1EditSong.apply(this, arguments);
-  var s = songs.find(function(x){ return x.id === id; });
-  var el = document.getElementById("eStory");
-  if(el) el.value = s? String(s.story || "") : "";
-};
-var _p1SaveEdit = saveEdit;
-saveEdit = function(){
-  var targetId = editId;
-  var stEl = document.getElementById("eStory");
-  var stVal = stEl? nz(stEl.value).trim().slice(0,500) : "";
-  _p1SaveEdit.apply(this, arguments);
-  var d = document.getElementById("editDlg");
-  if(d &&!d.open){
-    var s = songs.find(function(x){ return x.id === targetId; });
-    if(s){
-      if(stVal) s.story = stVal; else delete s.story;
-      save(); render();
-      try{ renderQ(); }catch(e){}
-      try{ onairRefresh(); }catch(e){}
-    }
-  }
-};
-
-/* Wrap openEnDlg / saveEn to persist event entry story */
-var _p1OpenEnDlg = openEnDlg;
-openEnDlg = function(evId, id, y){
-  _p1OpenEnDlg.apply(this, arguments);
-  var arr = getEv(y === undefined? year : y);
-  var ev = arr.find(function(x){ return x.id === evId; });
-  var en = ev && ev.entries.find(function(x){ return x.id === id; });
-  var el = document.getElementById("enStory");
-  if(el) el.value = en? String(en.story || "") : "";
-};
-var _p1SaveEn = saveEn;
-saveEn = function(){
-  var targetId = enId;
-  var stEl = document.getElementById("enStory");
-  var stVal = stEl? nz(stEl.value).trim().slice(0,500) : "";
-  _p1SaveEn.apply(this, arguments);
-  var d = document.getElementById("enDlg");
-  if(d &&!d.open){
-    var A = openAll(), h = A.items.find(function(x){ return x.ent && x.it.id === targetId; });
-    if(h){
-      if(stVal) h.it.story = stVal; else delete h.it.story;
-      h.file.dirty = true;
-      A.flush();
-      render(); renderE();
-      try{ renderQ(); }catch(e){}
-      try{ onairRefresh(); }catch(e){}
-    }
-  }
-};
-
 /* Wrap xRowExtra to show cooldown badge and story card trigger in song list */
 var _p1XRowExtra = xRowExtra;
 xRowExtra = function(s){

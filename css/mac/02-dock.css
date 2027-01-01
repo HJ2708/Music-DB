@@ -181,7 +181,7 @@ main{padding-bottom:108px!important}
 @media print{
   #macAppDockWrap,.mac-dock-tip,#gbMacWin{display:none!important}
 }
-body.printing-report #macAppDockWrap,body.scene-only #macAppDockWrap,body.printing-report .mac-dock-tip,body.scene-only .mac-dock-tip{display:none!important}
+body.scene-only #macAppDockWrap,body.scene-only .mac-dock-tip{display:none!important}
 @media (prefers-reduced-motion:reduce){
   .mac-dock-item.is-bounce .mac-dock-tile{animation:none}
 }

@@ -41,6 +41,25 @@ function scDefaultState(){
     prompter: { size: 38, speed: 35, tone: "light" }
   };
 }
+function scNormalizeState(p){
+  var def=scDefaultState();
+  if(!p || typeof p!=="object" || Array.isArray(p)) return def;
+  var byDate={};
+  if(p.byDate && typeof p.byDate==="object" && !Array.isArray(p.byDate)) Object.keys(p.byDate).forEach(function(d){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || !Array.isArray(p.byDate[d])) return;
+    byDate[d]=p.byDate[d].filter(function(b){return b && typeof b==="object" && !Array.isArray(b);}).map(function(b){
+      return {id:String(b.id||scUid()),type:SC_TYPE_LABELS[b.type]?b.type:"corner",title:String(b.title||""),text:String(b.text||"")};
+    });
+  });
+  var templates=Array.isArray(p.templates)?p.templates.filter(function(t){return t && typeof t==="object" && !Array.isArray(t) && t.id && t.name;}).map(function(t){
+    return {id:String(t.id),name:String(t.name),updatedAt:Number(t.updatedAt)||0,blocks:(Array.isArray(t.blocks)?t.blocks:[]).filter(function(b){return b && typeof b==="object" && !Array.isArray(b);}).map(function(b){
+      return {id:String(b.id||scUid()),type:SC_TYPE_LABELS[b.type]?b.type:"corner",title:String(b.title||""),text:String(b.text||"")};
+    })};
+  }):[];
+  if(!templates.length && !(Array.isArray(p.templates) && p.templates.length===0)) templates=def.templates;
+  var pr=p.prompter && typeof p.prompter==="object" && !Array.isArray(p.prompter)?p.prompter:{};
+  return {byDate:byDate,templates:templates,prompter:{size:Math.min(72,Math.max(24,parseInt(pr.size,10)||38)),speed:Math.min(140,Math.max(10,parseInt(pr.speed,10)||35)),tone:pr.tone==="dark"?"dark":"light"}};
+}
 function scLoadState(){
   var def = scDefaultState();
   try{
@@ -48,15 +67,7 @@ function scLoadState(){
     if(!raw) return def;
     var p = JSON.parse(raw);
     if(!p || typeof p!== "object") return def;
-    return {
-      byDate: (p.byDate && typeof p.byDate === "object")? p.byDate : {},
-      templates: Array.isArray(p.templates) && p.templates.length? p.templates : def.templates,
-      prompter: {
-        size: Math.min(72, Math.max(24, parseInt(p.prompter && p.prompter.size, 10) || 38)),
-        speed: Math.min(140, Math.max(10, parseInt(p.prompter && p.prompter.speed, 10) || 35)),
-        tone: (p.prompter && p.prompter.tone === "dark")? "dark" : "light"
-      }
-    };
+    return scNormalizeState(p);
   }catch(e){ return def; }
 }
 var scState = scLoadState();
