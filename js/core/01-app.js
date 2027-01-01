@@ -3558,6 +3558,25 @@ function restoreExtraObj(o){
 /* ===== 암호 확인(공용) · 관리자 · 파일 저장 탭 · 배경 시계 ===== */
 var PWPLAINKEY = "morningMusic.pwView.v1";
 var admOK = false, ADM_FEAT = {view:"adminView", title:"관리자"}, pwGateCb = null, admPwShown = true, admCurPw = "";
+var ADM_IDLE_LIMIT = 10 * 60 * 1000, admLastActivity = 0, admIdleTimer = 0;
+function admTouch(){ if(admOK) admLastActivity = Date.now(); }
+function admLock(reason){
+  if(!admOK) return;
+  admOK = false; admCurPw = ""; admPwShown = false; admLastActivity = 0;
+  if(admIdleTimer){ clearInterval(admIdleTimer); admIdleTimer = 0; }
+  if(curView === "admin") go("home");
+  admRenderPwBox();
+  if(reason) try{ if(typeof auditLog === "function") auditLog("암호", reason); }catch(e){}
+}
+function admStartIdleWatch(){
+  admLastActivity = Date.now();
+  if(admIdleTimer) clearInterval(admIdleTimer);
+  admIdleTimer = setInterval(function(){ if(admOK && Date.now() - admLastActivity >= ADM_IDLE_LIMIT) admLock("관리자 비활성 10분으로 자동 잠금"); }, 15000);
+}
+window.addEventListener("pointerdown", admTouch, true);
+window.addEventListener("keydown", admTouch, true);
+window.addEventListener("touchstart", admTouch, {capture:true, passive:true});
+document.addEventListener("visibilitychange", function(){ if(admOK && !document.hidden && Date.now() - admLastActivity >= ADM_IDLE_LIMIT) admLock("관리자 비활성 10분으로 자동 잠금"); });
 function pwSaveView(){
   admCurPw = "";
   try{ store.removeItem(PWPLAINKEY); }catch(e){}
@@ -3629,11 +3648,12 @@ async function pwGateRun(){
 }
 /* -- 관리자 -- */
 function admOpen(){
-  if(!hasPw()){ admOK = true; admCurPw = ""; admPwShown = true; go("admin"); admRender(); return; }
+  if(!hasPw()){ admOK = true; admCurPw = ""; admPwShown = true; admStartIdleWatch(); go("admin"); admRender(); return; }
   pwGate("관리자", "관리자 화면을 열려면 암호를 입력.", function(verifiedPw){
     admOK = true;
     admCurPw = String(verifiedPw || "");
     admPwShown = true;
+    admStartIdleWatch();
     go("admin");
     admRender();
   });
@@ -4432,7 +4452,7 @@ function maybeGuide(){
 function featById(id){ return HOME_FEATURES.find(function(f){ return f.id===id; }); }
 function go(view, fromHash){
   var f = (view==="admin" && admOK)? ADM_FEAT : featById(view); if(view!=="home" &&!f){ view = "home"; f = null; }
-  if(curView==="admin" && view!=="admin"){ admOK = false; admCurPw=""; }
+  if(curView==="admin" && view!=="admin"){ admOK = false; admCurPw=""; admPwShown=false; admLastActivity=0; if(admIdleTimer){ clearInterval(admIdleTimer); admIdleTimer=0; } }
   if(view!==curView){ var m1 = document.getElementById("bkmsg"), m2 = document.getElementById("bkmsgHome"); if(m1) m1.textContent = ""; if(m2) m2.textContent = ""; }   // 화면을 옮기면 이전 화면의 안내는 지움
   if(curView==="music" && view!=="music"){ try{ flushAllMemos(); }catch(e){} }
   if(curView==="club" && view!=="club"){ try{ ciFlush(); }catch(e){} try{ chFlush(); }catch(e){} }

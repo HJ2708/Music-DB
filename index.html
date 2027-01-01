@@ -26,10 +26,10 @@
 </div>
 <main id="homeView" class="home">
 <div class="topbar"><h1>홈</h1><span class="admhot" id="admHot" aria-hidden="true"></span><span class="yhint" id="homeDate"></span><button type="button" class="gs-btn" onclick="openGlobalSearch()" aria-label="통합 검색" title="통합 검색 (Ctrl+K)">🔍 검색 <span class="gs-kbd">Ctrl+K</span></button><button type="button" class="calicon" onclick="go('cal')" aria-label="방송 캘린더" title="방송 캘린더">📅</button><button type="button" class="gear" onclick="openSettings('home')" aria-label="전체 설정" title="전체 설정">⚙</button></div>
-<p class="lead">• 사용할 기능 선택<br>• 모든 데이터: 이 브라우저 전용 저장</p>
+<p class="lead">원하는 메뉴를 누르세요. 처음이라면 <b>아침 방송 음악 검열</b>에서 신청곡을 등록하고, 검열한 뒤 방송 순서를 편성하면 됩니다.</p>
 <section id="homeSummary" class="homesum" aria-label="오늘의 방송 요약" hidden></section>
 <div id="homeNotice"></div>
-<button type="button" onclick="openFeatureGuide('home')">사용 안내 메모</button>
+<button type="button" onclick="openFeatureGuide('home')">홈 사용 안내</button>
 <div class="homegrid" id="homeGrid"></div>
 <h2 class="homeh">저장·백업 상태</h2>
 <div class="homestat" id="homeStat"></div>
@@ -81,10 +81,15 @@
     <button type="button" onclick="openLyricsSearch()">가사 검색</button>
     <div class="reqtime">
       <label>구분 <select id="kind" aria-label="구분"><option value="req" selected>신청곡</option><option value="pick">선곡</option><option value="event">이벤트곡</option></select></label>
-      <label><input type="checkbox" id="useTime"> 신청 시간 입력</label>
-      <span id="reqBox" class="reqbox" hidden><select id="reqHour" aria-label="신청 시간 시"><option value="8" selected>오전 8시</option><option value="7">오전 7시</option></select> <input type="number" id="reqMin" min="0" max="59" step="1" inputmode="numeric" placeholder="분" aria-label="신청 시간 분"> 분</span>
     </div>
-    <input type="text" id="reqStory" class="reqstory" maxlength="500" placeholder="사연·전할 말 (선택)" autocomplete="off" aria-label="사연 또는 전할 말">
+    <details class="optional-entry">
+      <summary>신청 시간·사연 입력 (선택)</summary>
+      <div class="reqtime">
+        <label><input type="checkbox" id="useTime"> 신청 시간 입력</label>
+        <span id="reqBox" class="reqbox" hidden><select id="reqHour" aria-label="신청 시간 시"><option value="8" selected>오전 8시</option><option value="7">오전 7시</option></select> <input type="number" id="reqMin" min="0" max="59" step="1" inputmode="numeric" placeholder="분" aria-label="신청 시간 분"> 분</span>
+        <input type="text" id="reqStory" class="reqstory" maxlength="500" placeholder="사연·전할 말 (선택)" autocomplete="off" aria-label="사연 또는 전할 말">
+      </div>
+    </details>
     <div id="addCooldownWarn" class="cdwarn" role="status" aria-live="polite" hidden></div>
     <div id="qePanel" class="qepanel" hidden>
       <div class="qehead">이벤트곡 등록 <span class="hint" style="margin:0">이벤트·학년-반 입력 시 이벤트 목록에도 동시 기록</span></div>
@@ -102,10 +107,15 @@
   <div class="toolbar">
     <input type="search" id="rq" placeholder="곡명 또는 아티스트명 검색" autocomplete="off" aria-label="신청곡 검색">
     <label class="sortlbl">정렬 <select id="sortSel"><option value="reg">등록순</option><option value="regrev">등록 역순 (최근 먼저)</option><option value="time">신청 시간 빠른순</option><option value="timelate">신청 시간 느린순</option></select></label>
-    <div class="fgrp"><span>검열</span><div class="chips" id="fc"></div></div>
-    <div class="fgrp"><span>재생</span><div class="chips" id="fp"></div></div>
-    <div class="fgrp"><span>구분</span><div class="chips" id="fk"></div></div>
-    <div class="fgrp"><span>빠른 필터</span><select id="fltSel" aria-label="빠른 필터"></select> <button type="button" onclick="fltApply()">적용</button> <span id="fltActive"></span></div>
+    <details class="filter-more">
+      <summary>상세 필터</summary>
+      <div class="filter-more-body">
+        <div class="fgrp"><span>검열</span><div class="chips" id="fc"></div></div>
+        <div class="fgrp"><span>재생</span><div class="chips" id="fp"></div></div>
+        <div class="fgrp"><span>구분</span><div class="chips" id="fk"></div></div>
+        <div class="fgrp"><span>빠른 필터</span><select id="fltSel" aria-label="빠른 필터"></select> <button type="button" onclick="fltApply()">적용</button> <span id="fltActive"></span></div>
+      </div>
+    </details>
   </div>
   <div class="sumrow"><p class="summary" id="sum"></p><button type="button" id="dupMgrBtn" onclick="openDupMgr('song')">중복곡 관리</button></div>
   <div id="bulkBar" class="bulkbar" hidden></div>
@@ -137,8 +147,13 @@
     <label>방송 날짜 <input type="date" id="qDate" onchange="qSetDate(this.value)"></label>
     <button type="button" onclick="qSetDate(todayStr())">오늘</button>
     <button type="button" class="add" onclick="onairOpen()">방송 모드 시작</button>
-    <button type="button" onclick="qPreflight()">방송 전 점검</button>
-    <button type="button" onclick="qCopy()">편성표 복사</button>
+    <details class="filter-more">
+      <summary>편성표 도구</summary>
+      <div class="filter-more-body">
+        <button type="button" onclick="qPreflight()">방송 전 점검</button>
+        <button type="button" onclick="qCopy()">편성표 복사</button>
+      </div>
+    </details>
   </div>
   <p class="msg" id="qmsg" role="status" aria-live="polite"></p>
   <p class="hint" id="qduty"></p>
