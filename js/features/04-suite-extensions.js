@@ -261,9 +261,20 @@
       + '<label class="lnkin">학교 이름<input type="text" id="saName" placeholder="예: 서울OO초등학교" onkeydown="if(event.key===\'Enter\')suiteFindSchool()"></label><button type="button" onclick="suiteFindSchool()">학교 검색</button><div id="saFound" class="hint"></div>'
       + '<label class="lnkin">시도교육청 코드 (ATPT_OFCDC_SC_CODE)<input type="text" id="saAtpt" placeholder="예: B10" value="'+esc(suiteAutoCfg.atpt||"")+'"></label>'
       + '<label class="lnkin">표준학교코드 (SD_SCHUL_CODE)<input type="text" id="saSchul" placeholder="예: 7010536" value="'+esc(suiteAutoCfg.schul||"")+'"></label>'
-      + '<label class="lnkin">NEIS API 키 (선택)<input type="text" id="saKey" value="'+esc(suiteAutoCfg.neisKey||"")+'"></label>'
+      + '<div class="suite-key-row"><label class="lnkin">NEIS API 키 (선택)<input type="text" id="saKey" value="'+esc(suiteAutoCfg.neisKey||"")+'"></label><button type="button" onclick="suiteNeisKeyHelp()">발급 방법</button></div>'
       + '<div class="acts" style="margin-top:8px"><button type="button" onclick="closeD(\'suiteAutoDlg\')">취소</button> <button type="button" class="pick" onclick="suiteSaveAutoCfg()">저장</button></div></div>');
     openD("suiteAutoDlg");
+  };
+  window.suiteNeisKeyHelp = function(){
+    xdlg("suiteNeisKeyHelpDlg", '<div class="dwrap"><div class="dhead"><h2>NEIS API 키 발급 방법</h2></div>'
+      + '<ol class="suite-key-steps"><li><a href="https://open.neis.go.kr/portal/guide/actKeyPage.do" target="_blank" rel="noopener">나이스 교육정보 개방 포털</a>을 엽니다.</li>'
+      + '<li>포털에서 로그인합니다. 별도 회원가입 대신 제공되는 간편 로그인을 이용합니다.</li>'
+      + '<li><b>활용가이드 → 인증키 신청</b>에서 인증키를 신청합니다.</li>'
+      + '<li>발급된 키는 <b>마이페이지 → 인증키 발급 내역</b>에서 확인합니다.</li>'
+      + '<li>키를 복사해 이전 설정 창의 <b>NEIS API 키</b> 칸에 붙여 넣고 저장합니다.</li></ol>'
+      + '<p class="hint"><a href="https://open.neis.go.kr/portal/guide/apiGuidePage.do" target="_blank" rel="noopener">공식 개발자 가이드 보기</a></p>'
+      + '<div class="acts"><button type="button" class="pick" onclick="closeD(\'suiteNeisKeyHelpDlg\')">확인</button></div></div>');
+    openD("suiteNeisKeyHelpDlg");
   };
   window.suiteFindSchool = async function(){
     var box=document.getElementById("saFound"), name=(document.getElementById("saName").value||"").trim(), key=(document.getElementById("saKey").value||"").trim();
@@ -276,7 +287,7 @@
       box.textContent="";
       rows.forEach(function(r){
         var btn=document.createElement("button"); btn.type="button"; btn.textContent=r.SCHUL_NM+" · "+(r.ORG_RDNMA||r.ATPT_OFCDC_SC_NM||"");
-        btn.onclick=function(){ document.getElementById("saAtpt").value=r.ATPT_OFCDC_SC_CODE; document.getElementById("saSchul").value=r.SD_SCHUL_CODE; suiteAutoCfg.kind=r.SCHUL_KND_SC_NM||""; box.textContent=r.SCHUL_NM+" 선택 완료. 아래 저장을 누르기."; };
+        btn.onclick=function(){ document.getElementById("saAtpt").value=r.ATPT_OFCDC_SC_CODE; document.getElementById("saSchul").value=r.SD_SCHUL_CODE; suiteAutoCfg.kind=r.SCHUL_KND_SC_NM||""; suiteAutoCfg.schoolName=r.SCHUL_NM||""; box.textContent=r.SCHUL_NM+" 선택 완료. 아래 저장을 누르기."; };
         box.appendChild(btn);
       });
     }catch(e){ box.textContent="NEIS 연결 실패 (인터넷 연결·학교망 차단 확인)"; }
@@ -287,7 +298,7 @@
     suiteAutoCfg.atpt = (document.getElementById("saAtpt").value || "").trim();
     suiteAutoCfg.schul = (document.getElementById("saSchul").value || "").trim();
     suiteAutoCfg.neisKey = (document.getElementById("saKey").value || "").trim();
-    saveAutoCfg(); closeD("suiteAutoDlg"); suiteSync().then(function(t){ toast(t, true); });
+    saveAutoCfg(); closeD("suiteAutoDlg"); suiteSync().then(function(t){ toast(t, true); renderSchoolDayApp(); });
   };
   window.suiteFillWeatherMeal = async function(){
     var m = document.getElementById("suiteAutoMsg"); if(m) m.textContent = "불러오는 중…";
@@ -412,6 +423,35 @@
     }
     return target;
   }
+  var schoolSelectedDay = null;
+  window.renderSchoolDayApp = function(){
+    var sel=document.getElementById("schoolClassSelect"), tabs=document.getElementById("schoolDayTabs");
+    if(!sel || !tabs) return;
+    var classes=ttAllClasses(), current=sel.value||suiteTT.sel||classes[0];
+    if(classes.indexOf(current)<0) current=classes[0];
+    sel.innerHTML=classes.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'반</option>';}).join("");
+    sel.value=current;
+    var now=new Date(), dow=now.getDay(), todayIndex=(dow>=1&&dow<=5)?dow-1:0;
+    if(schoolSelectedDay==null) schoolSelectedDay=todayIndex;
+    tabs.innerHTML=TT_DAYS.map(function(day,i){return '<button type="button" role="tab" aria-selected="'+(i===schoolSelectedDay)+'" class="'+(i===schoolSelectedDay?'pick':'')+'" onclick="schoolDaySelectDay('+i+')">'+day+'</button>';}).join("");
+    var date=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    date.setDate(date.getDate()+(dow===0?-6:1-dow)+schoolSelectedDay);
+    var dateText=(date.getMonth()+1)+"월 "+date.getDate()+"일 ("+TT_DAYS[schoolSelectedDay]+")";
+    var dateEl=document.getElementById("schoolScheduleDate"), mealDate=document.getElementById("schoolMealDate"), menu=document.getElementById("schoolMealMenu"), status=document.getElementById("schoolDayStatus");
+    if(dateEl) dateEl.textContent=dateText;
+    if(mealDate) mealDate.textContent=todayStr()+" 기준";
+    if(menu) menu.textContent=(meal.ymd===todayStr()&&meal.menu)?meal.menu:"급식 정보를 불러오지 못했습니다. 학교·API 설정을 확인해 주세요.";
+    if(status) status.textContent=suiteAutoCfg.atpt&&suiteAutoCfg.schul?"학교: "+(suiteAutoCfg.schoolName||suiteAutoCfg.schul):"학교를 등록하면 NEIS에서 시간표와 급식을 불러옵니다.";
+    var grid=ttGridOf(current,0), periodList=document.getElementById("schoolPeriodList");
+    if(periodList){
+      periodList.innerHTML=grid.map(function(row,i){var subject=String(row[schoolSelectedDay]||"").trim();return '<div class="school-period-row"><span class="school-period-number">'+(i+1)+'교시</span><span class="school-period-subject">'+esc(subject||"—")+'</span></div>';}).join("");
+    }
+  };
+  window.schoolDaySelectDay=function(day){schoolSelectedDay=Math.max(0,Math.min(4,Number(day)||0));renderSchoolDayApp();};
+  window.suiteRefreshSchoolApp=function(){
+    var status=document.getElementById("schoolDayStatus"); if(status) status.textContent="시간표와 급식을 불러오는 중…";
+    return suiteSync(0).then(function(message){renderSchoolDayApp();if(status)status.textContent=message;});
+  };
   window.suiteTTMoveWeek = function(delta){
     var next = (delta === 0)? 0 : Math.max(-4, Math.min(4, ttWeekOffset + delta));
     ttWeekOffset = next;
@@ -619,12 +659,12 @@
       var w = ht.clientWidth || 320, h = ht.clientHeight || 220;
       var maxShow = Math.max(1, Math.min(allCls.length, (w >= 540? 2 : 1) * (h >= 340? 2 : 1) + (h >= 500? 2 : 0)));
       var shown = allCls.slice(0, maxShow);
-      ht.innerHTML = '<h3><span>오늘 ('+TT_DAYS[di]+') 시간표 · '+shown.length+'/'+allCls.length+'반</span><button type="button" onclick="suiteOpenTimetableDlg()" style="font-size:calc(.7rem * var(--fsk,1));padding:2px 6px">편집</button></h3>'
+      ht.innerHTML = '<h3><span>오늘 ('+TT_DAYS[di]+') 시간표 · '+shown.length+'/'+allCls.length+'반</span><button type="button" onclick="suiteOpenTimetableDlg()">편집</button></h3>'
         + '<div style="display:grid;grid-template-columns:repeat('+(w>=540&&shown.length>1?2:1)+',minmax(0,1fr));gap:8px;overflow:auto">'
         + shown.map(function(c){
             var g = ttGridOf(c, 0);
-            return '<div><div style="font-weight:700;font-size:.82em;margin-bottom:2px">'+esc(c)+'반</div><ul>'
-              + g.slice(0, g[6] && g[6][di]? 7 : 6).map(function(row,i){ return '<li><span>'+(i+1)+'교시</span><b>'+esc(row[di]||"-")+'</b></li>'; }).join("")
+            return '<div class="tt-widget-class"><div class="tt-widget-class-title">'+esc(c)+'반</div><ul>'
+              + g.slice(0, g[6] && g[6][di]? 7 : 6).map(function(row,i){ return '<li class="tt-widget-period"><span>'+(i+1)+'교시</span><b>'+esc(row[di]||"-")+'</b></li>'; }).join("")
               + '</ul></div>';
           }).join("")
         + '</div>';
@@ -709,6 +749,10 @@
 
   /* ===== 공용 UI 버튼 주입 & 초기화 ===== */
   function injectToolButtons(){
+    if(typeof HOME_FEATURES!="undefined" && !HOME_FEATURES.some(function(f){return f.id==="school";})){
+      HOME_FEATURES.push({id:"school",view:"schoolDayView",icon:"🏫",name:"시간표·급식",title:"시간표·급식",desc:"학급별 주간 시간표와 오늘 급식을 확인합니다.",chips:function(){return [suiteAutoCfg.schoolName||"학교 미등록",meal.ymd===todayStr()?"오늘 급식 준비됨":"급식 새로고침 필요"];}});
+      if(typeof renderHome==="function" && typeof curView!=="undefined" && curView==="home") renderHome();
+    }
     // #pane-req toolbar: LRCLIB 일괄 스캔 & 공정성 필터
     var reqTb = document.querySelector("#pane-req .toolbar");
     if(reqTb && !document.getElementById("suiteReqBtns")){

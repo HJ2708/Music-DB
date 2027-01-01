@@ -45,10 +45,9 @@
     <div class="command-line">
       <span class="prompt">C:\BLOCKER&gt;</span>
       <input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder="예: add poki.com">
-      <button type="button" id="helpOpen">명령어 도움말</button>
     </div>
-    <p class="sub" style="margin-top:8px">차단할 사이트 주소는 이 입력칸에 <code>add poki.com</code>처럼 입력하고 Enter를 누르세요. 목록은 <code>list</code>로 확인합니다. 창 닫기: <code>window close</code>.</p>
-    <pre id="commandOutput" class="msg" role="status" aria-live="polite">준비됨. help 를 입력하거나 명령어 도움말을 여세요.</pre>
+    <p class="sub" style="margin-top:8px">차단할 사이트 주소는 이 입력칸에 <code>add poki.com</code>처럼 입력하고 Enter를 누르세요. 목록은 <code>list</code>, 명령 안내는 <code>help</code>, 창 닫기는 <code>window close</code>입니다.</p>
+    <pre id="commandOutput" class="msg" role="status" aria-live="polite">준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.</pre>
   </section>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
@@ -608,7 +607,7 @@ kickru.com
     const cmd = (splitAt < 0 ? raw : raw.slice(0, splitAt)).toLowerCase();
     const arg = splitAt < 0 ? "" : raw.slice(splitAt + 1).trim();
     try{
-      if(cmd === "help") say(commandHelp);
+      if(cmd === "help") { say(commandHelp); openHelpDialog(); }
       else if(cmd === "list"){
         const list = getDomains();
         say(list.length ? list.join("\n") : "차단 목록이 비어 있습니다.");
@@ -686,7 +685,7 @@ kickru.com
   const helpDialog = el("helpDialog");
   function placeHelpDialog(){
     if(!helpDialog.open) return;
-    const anchor = el("helpOpen").getBoundingClientRect();
+    const anchor = commandInput.getBoundingClientRect();
     const width = helpDialog.getBoundingClientRect().width;
     const height = helpDialog.getBoundingClientRect().height;
     const left = Math.max(8, Math.min(window.innerWidth - width - 8, anchor.right - width));
@@ -695,12 +694,12 @@ kickru.com
     helpDialog.style.left = Math.round(left) + "px";
     helpDialog.style.top = Math.round(top) + "px";
   }
-  el("helpOpen").addEventListener("click", () => { if(helpDialog.open) helpDialog.close(); else { helpDialog.show(); placeHelpDialog(); } });
+  function openHelpDialog(){ if(!helpDialog.open){ helpDialog.show(); placeHelpDialog(); } }
   el("helpClose").addEventListener("click", () => helpDialog.close());
   window.addEventListener("resize", placeHelpDialog);
   window.addEventListener("scroll", placeHelpDialog, true);
   document.addEventListener("pointerdown", event => {
-    if(helpDialog.open && !helpDialog.contains(event.target) && event.target !== el("helpOpen")) helpDialog.close();
+    if(helpDialog.open && !helpDialog.contains(event.target) && event.target !== commandInput) helpDialog.close();
   });
 })();
 </script>

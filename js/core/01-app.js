@@ -6780,7 +6780,7 @@ function admLogClear(){
     if(!raw) return;
     var parts = raw.split(/\s+/), cmd = parts[0].toLowerCase(), sub = (parts[1]||"").toLowerCase();
     try{
-      if(cmd === "help") print(helpText);
+      if(cmd === "help"){ print(helpText); openHelp(); }
       else if(cmd === "status") print("관리자 인증: " + (admOK?"완료":"확인 필요") + "\n관리자 암호: " + (hasPw()?"등록됨":"미등록") + "\n사이트 차단 빌더: " + (document.getElementById("gbMacWin") && !document.getElementById("gbMacWin").hidden?"열림":"닫힘"));
       else if(cmd === "pw" && sub === "show"){ admPwShown = true; admRenderPwBox(); print(admCurPw?"현재 세션 암호를 표시했습니다.":"암호가 등록되어 있지 않거나 현재 세션에서 확인되지 않았습니다.", !admCurPw); }
       else if(cmd === "pw" && sub === "hide"){ admPwShown = false; admRenderPwBox(); print("현재 세션 암호를 숨겼습니다."); }
@@ -6825,22 +6825,21 @@ function admLogClear(){
       else print("알 수 없는 명령어입니다. help 를 입력하세요.", true);
     }catch(error){ print("명령 실행 오류: "+(error && error.message?error.message:"알 수 없는 오류"), true); }
   });
-  var helpButton = document.getElementById("admHelpOpen");
   function placeHelp(){
     if(!help.open) return;
-    var r = helpButton.getBoundingClientRect(), box = help.getBoundingClientRect();
+    var r = input.getBoundingClientRect(), box = help.getBoundingClientRect();
     var left = Math.max(8, Math.min(window.innerWidth-box.width-8, r.right-box.width));
     var below = r.bottom+8;
     var top = below+box.height <= window.innerHeight-8 ? below : Math.max(8,r.top-box.height-8);
     help.style.setProperty("left", Math.round(left)+"px", "important");
     help.style.setProperty("top", Math.round(top)+"px", "important");
   }
-  helpButton.addEventListener("click", function(){ if(help.open) help.close(); else { help.show(); placeHelp(); } });
+  function openHelp(){ if(!help.open){ help.show(); placeHelp(); } }
   document.getElementById("admHelpClose").addEventListener("click", function(){ help.close(); });
   window.addEventListener("resize", placeHelp);
   window.addEventListener("scroll", placeHelp, true);
   document.addEventListener("pointerdown", function(event){
-    if(help.open && !help.contains(event.target) && event.target !== helpButton) help.close();
+    if(help.open && !help.contains(event.target) && event.target !== input) help.close();
   });
 })();
 

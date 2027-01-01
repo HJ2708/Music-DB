@@ -12,6 +12,23 @@
 .suite-gear-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:calc(.86rem * var(--fsk,1))}
 .suite-onkey-tip{position:fixed;right:18px;bottom:18px;z-index:2147483620;background:rgba(15,23,42,.9);color:#fff;padding:10px 12px;border-radius:10px;font-size:calc(.78rem * var(--fsk,1));line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .suite-story-pop{margin:10px 0;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;background:var(--bg);font-size:calc(.95rem * var(--fsk,1));white-space:pre-wrap;overflow-wrap:anywhere}
+.suite-key-row{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:8px 0}
+.suite-key-row .lnkin{flex:1;min-width:210px;margin:0}
+.suite-key-steps{display:grid;gap:8px;line-height:1.6}
+.school-day-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:14px;align-items:start}
+.school-day-card{min-width:0;padding:16px}
+.school-day-card h2{margin:0 0 12px;font-size:calc(1.12rem * var(--fsk,1))}
+.school-meal-menu{font-size:calc(1.08rem * var(--fsk,1));font-weight:650;line-height:1.75;overflow-wrap:anywhere}
+.school-schedule-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.school-schedule-head label{display:flex;align-items:center;gap:6px;margin:0;font-size:calc(.9rem * var(--fsk,1))}
+.school-schedule-head select{min-width:96px}
+.school-day-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.school-day-tabs button{min-width:48px;padding:7px 12px}
+.school-period-list{display:grid;gap:6px}
+.school-period-row{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.school-period-number{font-weight:800;text-align:center;color:var(--acc)}
+.school-period-subject{font-size:calc(1rem * var(--fsk,1));font-weight:600;overflow-wrap:anywhere}
+@media(max-width:720px){.school-day-grid{grid-template-columns:1fr}.school-day-card{padding:14px}}
 .suite-wg-card{padding:12px 14px;color:inherit;font-size:calc(.82rem * var(--fsk,1));overflow:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
 .suite-wg-card::-webkit-scrollbar{display:none}
 .suite-wg-card h3{margin:0 0 4px;font-size:calc(.88rem * var(--fsk,1));display:flex;justify-content:space-between;align-items:center}

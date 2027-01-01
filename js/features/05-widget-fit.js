@@ -16,7 +16,7 @@
   }
   function run(){
     queued = false;
-    home.querySelectorAll("#homeStat, #homeStorageBreak .storagecard, #homeTimetable").forEach(fit);
+    home.querySelectorAll("#homeStat, #homeStorageBreak .storagecard").forEach(fit);
   }
   function later(){ if(!queued){ queued = true; requestAnimationFrame(run); } }
   new MutationObserver(later).observe(home, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["hidden","data-whidden"]});

@@ -48,6 +48,7 @@ function macDockSync(){
     files: "filesView",
     cal: "calView",
     settings: "settingsView",
+    school: "schoolDayView",
     admin: "adminView"
   };
   var admEl = document.getElementById("adminView");

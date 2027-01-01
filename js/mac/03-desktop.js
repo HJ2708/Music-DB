@@ -9,6 +9,7 @@ var MAC_VIEWS = {
   files: {el:"filesView", title:"파일 저장",             w:940,  h:610, ox:20,  oy:-12},
   cal:      {el:"calView",      title:"캘린더",                w:920,  h:620, ox:-14, oy:-8},
   settings: {el:"settingsView", title:"설정",                  w:680,  h:600, ox:18,  oy:-10},
+  school:   {el:"schoolDayView",title:"시간표·급식",            w:900,  h:620, ox:-8,  oy:6},
   admin:    {el:"adminView",    title:"관리자",                w:780,  h:600, ox:12,  oy:10}
 };
 var _macWins = {};
@@ -84,6 +85,7 @@ function _macRenderView(id){
     else if(id==="files" && typeof filesTab==="function") filesTab(filesTabCur);
     else if(id==="cal" && typeof calRender==="function") calRender();
     else if(id==="settings" && typeof _macSyncSettingsUI==="function") _macSyncSettingsUI();
+    else if(id==="school" && typeof renderSchoolDayApp==="function") renderSchoolDayApp();
     else if(id==="admin" && typeof admRender==="function") admRender();
   }catch(e){ console.error(e); }
 }
