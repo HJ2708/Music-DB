@@ -141,6 +141,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .statset label{display:inline-flex;align-items:center;gap:6px;margin:2px 14px 2px 0;font-size:calc(.88rem * var(--fsk,1));cursor:pointer}
 .statset input{width:18px;height:18px;flex:none}
 .evcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:visible}   /* 보이게 해야 카드 아래쪽 ‘…’ 메뉴가 잘리지 않음 */
+.evcard.ev-ended{opacity:.58}
+.evcard.ev-ended:not(.ev-late-open) form.evform{display:none}
 .evhead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px}
 .evhead .evt{flex:1 1 200px;text-align:left;border:0;background:none;padding:6px 0;font-weight:700;font-size:calc(1rem * var(--fsk,1))}
 .evmeta{font-weight:400;font-size:calc(.8rem * var(--fsk,1));color:var(--sub);margin-left:8px}

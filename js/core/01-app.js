@@ -383,7 +383,7 @@ function doReset(sel){
   if(sel.res){ results = []; notDup = []; delKeys = []; artSame = {}; artDiff = {}; store.removeItem(RKEY); store.removeItem(NDKEY); store.removeItem(DELKEY); store.removeItem(AAKEY); names.push("검열 결과"); }
   if(sel.lyrics){ lyricDB = []; store.removeItem(LYKEY); names.push("가사"); }
   if(sel.bad){ badWords = BAD_DEFAULT.slice(); store.removeItem(BWKEY); names.push("금지어"); }
-  if(sel.extra){ bcQ = []; songLinks = []; phrases=[]; lkVer++; xflt = ""; [QKEY,LNKKEY,HISTKEY,FLTKEY,PHRASEKEY].forEach(function(k){ store.removeItem(k); }); try{ fuLinks.dates = {}; saveFuLinks(); }catch(e){} names.push("방송 편성·링크"); }
+  if(sel.extra){ bcQ = []; songLinks = []; lkVer++; [QKEY,LNKKEY,HISTKEY,FLTKEY,"morningMusic.phrases.v1"].forEach(function(k){ store.removeItem(k); }); try{ fuLinks.dates = {}; saveFuLinks(); }catch(e){} names.push("방송 편성·링크"); }
   if(sel.club){ hov.files.forEach(function(f){ cdb.remove(HOVFILE+f.id); }); club = {info:{}, members:[], duty:[], weekly:{}, prefs:{}}; cdb.remove(CLUBKEY); hov = {memo:"", html:"", files:[]}; cdb.remove(HOVKEY); chShown = null; try{ bcLog = {items:BCL_DEFAULTS.map(function(t,i){ return {id:"d"+(i+1), text:t}; }), logs:{}}; store.removeItem(BCLKEY); }catch(e){} names.push("방송반 정보"); }
   if(sel.board){ board = {items:[]}; store.removeItem(BKEY); names.push("보드"); }
   if(sel.files){ try{ fuClearAll(); fuLinks = {songs:{}, dates:{}}; store.removeItem(FU_LINK_KEY); fuBulkSel = {}; }catch(e){} names.push("파일 보관함"); }
@@ -535,7 +535,6 @@ function songVal(s, g){
   return s.requested===true? "req" : s.requested===false? "pick" : "unk";
 }
 function passes(s){
-  if(xflt &&!xfltPass(s)) return false;
   var q = nz(rq).trim().toLowerCase();
   if(q && nz(s.title).toLowerCase().indexOf(q)<0 && nz(s.artist).toLowerCase().indexOf(q)<0) return false;
   for(var g in rf){ if(rf[g].length && rf[g].indexOf(songVal(s,g))<0) return false; }
@@ -1496,6 +1495,7 @@ backdropClose("unifyDlg", function(){ unifyCancel(); });
 var alertOn = true, soonItems = [];
 try{ alertOn = store.getItem("morningMusic.alertOn")!=="0"; }catch(e){}
 function todayStr(){ var d = new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function tomorrowStr(){ var d = new Date(); d.setDate(d.getDate()+1); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
 function setAlert(on){ alertOn =!!on; try{ store.setItem("morningMusic.alertOn", on? "1" : "0"); }catch(e){ console.warn("저장 실패", e); } if(on) checkAlerts(); }
 function alertItems(){   // 오늘 신청 시간이 있고 아직 재생 표시가 없는 곡들 (신청곡 목록 + 오늘 진행 중인 이벤트 곡). 어느 탭·어느 달을 보고 있어도 대상
   var d = new Date(), ty = d.getFullYear(), tm = d.getMonth()+1, today = todayStr(), items = [], seenId = {};
@@ -1554,6 +1554,7 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden) c
 /* ---- 이벤트 목록 ---- */
 var EVKEY = "morningMusic.events.v1", STKEY = "morningMusic.eventStats.v1";
 var events = [], evOpen = "", evSortMode = "reg", evEditId = "", enEv = "", enId = "";
+var evLateOpen = Object.create(null);
 function newDraft(){ return {cls:"", name:"", title:"", artist:"", res:"", kind:"req", useTime:false, hour:"8", min:""}; }
 var evDraft = newDraft();
 function fmtReq(t){ return "오전 "+parseInt(t.slice(0,2),10)+"시 "+parseInt(t.slice(3),10)+"분"; }
@@ -1609,6 +1610,9 @@ function loadEvents(){ events = cleanEvents(loadKey(evkey(year))); }
 function enote(t, bad){ var m = document.getElementById("emsg"); m.style.color = bad? "var(--bad)" : ""; m.textContent = t || ""; }
 function ckey(c){ return nz(c).toLowerCase().replace(/\s+/g,"").replace(/반$/,""); }
 function evById(id){ return events.find(function(x){return x.id===id}); }
+function evIsEnded(ev){ var end = String(ev && (ev.end || ev.date) || "").slice(0,10); return !!end && end < todayStr(); }
+function evLateCount(ev){ return Math.max(0, Number(ev && ev.lateAdded) || 0); }
+function evOpenLate(id){ var ev=evById(id); if(!ev || !evIsEnded(ev) || evLateCount(ev)>=5) return; evLateOpen[id]=true; evOpen=id; renderE(); }
 function fmtDate(d){ var m = String(d||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1]+"."+parseInt(m[2],10)+"."+parseInt(m[3],10) : ""; }
 function openD(id){ var d = document.getElementById(id); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute("open",""); } }
 function closeD(id){ var d = document.getElementById(id); if(d.close) d.close(); else d.removeAttribute("open"); }
@@ -1645,6 +1649,8 @@ function delEv(id){ confirmDel(id, function(){ var ev0 = events.find(function(x)
 function addEntry(e, evId){
   e.preventDefault();
   var ev = evById(evId); if(!ev) return false;
+  var late = evIsEnded(ev);
+  if(late && (!evLateOpen[evId] || evLateCount(ev)>=5)){ enote("기간이 끝난 이벤트는 ‘추가 등록’ 버튼으로 최대 5곡까지 등록할 수 있습니다.", true); return false; }
   var cls = nz(document.getElementById("evCls").value).trim(), person = nz(document.getElementById("evPerson").value).trim(),
       title = nz(document.getElementById("evTitle").value).trim(), artist = nz(document.getElementById("evArtist").value).trim();
   if(!cls ||!title){ enote("학년-반과 곡명 입력 필요. (이름·아티스트명은 비워 둘 수 있음)", true); (!cls? document.getElementById("evCls") : document.getElementById("evTitle")).focus(); return false; }
@@ -1668,6 +1674,7 @@ function addEntry(e, evId){
     if(rt) en.reqTime = rt;
     if(nd) en.nd = true;   // 다른 곡
     ev.entries.push(en);
+    if(late) ev.lateAdded = evLateCount(ev) + 1;
     var known = findResult(en.title, en.artist);
     if(res){   // 직접 고른 결과: 결과 목록과 같은 곡의 모든 신청에 함께 반영
       var A = openAll(), c = commitResult(A, en.title, en.artist, res, true, en.id);
@@ -1912,18 +1919,20 @@ function renderListE(){
 function renderE0(){
   var box = document.getElementById("evlist");
   var archivedCount=events.filter(function(ev){return !!ev.archived;}).length;
-  var activeEvents=events.filter(function(ev){return evShowArchived?!!ev.archived:!ev.archived;});
+  var activeEvents=events.filter(function(ev){return evShowArchived?!!ev.archived:(!ev.archived || evIsEnded(ev));});
   if(!activeEvents.length){ box.innerHTML = '<div class="empty">'+(evShowArchived?'보관된 이벤트가 없음.':'등록된 이벤트가 없음. 위의 ‘이벤트 추가하기’ 버튼으로 첫 이벤트를 생성.')+'</div>'+(archivedCount?'<p class="hint">종료된 이벤트 '+archivedCount+'개 자동 보관 <button type="button" onclick="evShowArchived=!evShowArchived;renderE()">'+(evShowArchived?'진행 중 이벤트 보기':'보관 이벤트 보기')+'</button></p>':''); return; }
   box.innerHTML = (archivedCount?'<p class="hint">종료된 이벤트 '+archivedCount+'개 자동 보관 <button type="button" onclick="evShowArchived=!evShowArchived;renderE()">'+(evShowArchived?'진행 중 이벤트 보기':'보관 이벤트 보기')+'</button></p>':'')+activeEvents.map(function(ev){
     var open = evOpen===ev.id, nCls = Object.keys(ev.entries.reduce(function(o,e){ if(ckey(e.cls)) o[ckey(e.cls)] = 1; return o; }, {})).length;
-    var h = '<section class="evcard"><div class="evhead"><button type="button" class="evt" aria-expanded="'+open+'" onclick="toggleEv(\''+ev.id+'\')">'+(open?'▼ ':'▶ ')+esc(ev.name)
-      + '<span class="evmeta">'+(fmtPeriod(ev)? fmtPeriod(ev)+' · ' : '')+ev.entries.length+'건 · '+nCls+'개 반</span><span class="evmeta" id="evFlag-'+ev.id+'"'+(ev.memo? '' : ' hidden')+'>· 메모 있음</span></button>'
+    var ended = evIsEnded(ev), lateN = evLateCount(ev);
+    var h = '<section class="evcard'+(ended?' ev-ended':'')+(evLateOpen[ev.id]?' ev-late-open':'')+'"><div class="evhead"><button type="button" class="evt" aria-expanded="'+open+'" onclick="toggleEv(\''+ev.id+'\')">'+(open?'▼ ':'▶ ')+esc(ev.name)
+      + '<span class="evmeta">'+(fmtPeriod(ev)? fmtPeriod(ev)+' · ' : '')+ev.entries.length+'건 · '+nCls+'개 반'+(ended?' · 기간 종료':'')+'</span><span class="evmeta" id="evFlag-'+ev.id+'"'+(ev.memo? '' : ' hidden')+'>· 메모 있음</span></button>'
+      + (ended? '<button type="button" '+(lateN>=5?'disabled':'')+' onclick="evOpenLate(\''+ev.id+'\')">추가 등록 '+lateN+'/5</button>' : '')
       + '<div class="top-actions"><button type="button" onclick="openEvDlg(\''+ev.id+'\')">수정</button>'
       + '<button type="button" class="del'+(pend===ev.id?' sure':'')+'" onclick="delEv(\''+ev.id+'\')">'+(pend===ev.id?'정말 삭제?':'삭제')+'</button></div></div>';
     if(open){
       var dgE = dupTitles(ev.entries);
       var classes = {}; ev.entries.forEach(function(e){ if(ckey(e.cls)) classes[ckey(e.cls)] = e.cls; });
-      h += '<div class="evbody">'+statCards(ev)+evMemoHtml(ev)
+      h += '<div class="evbody">'+statCards(ev)+evMemoHtml(ev)+(ended&&!evLateOpen[ev.id]? '<p class="hint">기간이 끝났습니다. 추가 등록 버튼을 누르면 5곡까지 더 등록할 수 있습니다.</p>' : '')
         + '<form class="evform" onsubmit="return addEntry(event,\''+ev.id+'\')" novalidate>'
         + '<input type="text" id="evCls" class="cls" list="clsList" placeholder="학년-반 (예: 2-3)" aria-label="학년-반" autocomplete="off" value="'+esc(evDraft.cls)+'" oninput="evDraft.cls=this.value">'
         + '<datalist id="clsList">'+Object.keys(classes).map(function(k){return '<option value="'+esc(classes[k])+'">'}).join("")+'</datalist>'
@@ -2363,11 +2372,11 @@ function autoUI(){
   pick.hidden =!sup; perm.hidden =!(autoH &&!autoGranted);
   pick.textContent = autoH? "자동 백업 파일 바꾸기" : "자동 백업 파일 지정";
   var t;
-  if(!sup) t = "자동 백업 파일 저장은 Chrome·Edge에서만 사용 가능. (다른 브라우저는 위의 ‘백업 내보내기’를 사용)";
-  else if(framed &&!autoH) t = "이 화면은 다른 페이지 안에 끼워져 열려 있어서 자동 백업 파일을 지정 불가. 내려받은 HTML 파일을 브라우저에서 직접 열기.";
-  else if(!autoH) t = "자동 백업 꺼짐 — 파일을 한 번 지정하면 데이터가 바뀔 때마다, 그리고 창을 닫을 때 그 파일에 저장.";
-  else if(!autoGranted) t = "자동 백업 파일: "+autoH.name+" · ‘자동 백업 권한 허용’을 누르거나 ‘자동 백업 파일 바꾸기’로 다시 지정필요.";
-  else t = "자동 백업 켜짐: "+autoH.name+(autoLast? " · 마지막 저장 "+pad2(new Date(autoLast).getHours())+":"+pad2(new Date(autoLast).getMinutes()) : "");
+  if(!sup) t = "자동 백업은 Chrome·Edge에서 가능해요. 다른 브라우저에서는 ‘백업 내보내기’를 이용하세요.";
+  else if(framed &&!autoH) t = "미리보기 화면에서는 설정할 수 없어요. 내려받은 HTML을 브라우저에서 직접 여세요.";
+  else if(!autoH) t = "꺼짐 · 파일을 지정하면 변경 때마다 자동 저장해요.";
+  else if(!autoGranted) t = autoH.name+"에 저장하려면 ‘자동 백업 권한 허용’을 눌러 주세요.";
+  else t = "켜짐 · "+autoH.name+(autoLast? " · 마지막 저장 "+pad2(new Date(autoLast).getHours())+":"+pad2(new Date(autoLast).getMinutes()) : "");
   st.textContent = t + (autoErr? " · "+autoErr : "");
 }
 function autoCheckPerm(){
@@ -2715,13 +2724,13 @@ function openDupMgr(kind, evId){ dmScope = {kind:kind, evId:evId||""}; dmPend = 
 function renderDupMgr(msg){
   var gs = dupMgrGroups(dmItems()), isEv = dmScope.kind==="ev";
   dmGroups = gs; dmFlat = [];
-  document.getElementById("dupMgrMsg").textContent = msg || (gs.length? "• 같은 곡 후보 무리별 표시\n• 동일 곡 확인 · 중복곡 수정/삭제 가능" : "");
+  document.getElementById("dupMgrMsg").textContent = msg || (gs.length? "아래 곡을 확인해 같은 곡인지 정리하세요." : "");
   var box = document.getElementById("dupMgrBody");
   if(!gs.length){ box.innerHTML = '<div class="empty">정리할 중복곡이 없음.</div>'; return; }
   box.innerHTML = gs.map(function(g, gi){
     var hasNoA = g.some(function(x){ return!x.artist; }), hint, btns = "";
-    if(g.kind==="ask"){ hint = "아티스트가 없는 곡이 있어 같은 곡인지 알 수 없음."; btns = '<div class="acts"><button type="button" onclick="dmMark('+gi+',false)">다른 곡</button><button type="button" onclick="dmMark('+gi+',true)">같은 곡 (중복)</button></div>'; }
-    else if(g.kind==="art"){ hint = "아티스트 표기가 비슷함 (괄호 안 또는 밖만 같음). 같은 곡인지 정필요."; btns = '<div class="acts"><button type="button" onclick="dmMark('+gi+',false)">다른 곡</button><button type="button" onclick="dmMark('+gi+',true)">같은 곡 (중복)</button></div>'; }
+    if(g.kind==="ask"){ hint = "아티스트가 빠진 곡이 있어 확인이 필요합니다."; btns = '<div class="acts"><button type="button" onclick="dmMark('+gi+',false)">다른 곡</button><button type="button" class="pick" onclick="dmMark('+gi+',true)">같은 곡</button></div>'; }
+    else if(g.kind==="art"){ hint = "아티스트 표기가 비슷합니다. 같은 노래인지 확인하세요."; btns = '<div class="acts"><button type="button" onclick="dmMark('+gi+',false)">다른 곡</button><button type="button" class="pick" onclick="dmMark('+gi+',true)">같은 곡</button></div>'; }
     else if(g.kind==="nd"){ hint = "‘다른 곡’으로 구분한 곡. 이 무리끼리는 중복으로 안 셈."; btns = '<div class="acts"><button type="button" onclick="dmMark('+gi+',true)">구분 해제</button></div>'; }
     else hint = hasNoA? "아티스트 없이 곡명만 같은 중복곡." : "곡명과 아티스트가 같은 중복곡.";
     return '<section class="dgroup"><div class="dgh"><h3>'+esc(g[0].title)+' <small>'+g.length+'곡 · '+hint+'</small></h3>'+btns+'</div>'
@@ -2810,23 +2819,14 @@ document.addEventListener("click", function(e){ var inside=e.target.closest? e.t
 
 /* ===== 추가 기능: 방송 편성·일괄 작업·검열 사유·대시보드·링크·방송 모드·곡명 정리=====  */
 var rsIdMap = {}, rsQ = [];   // 복원 중: 백업의 옛 항목ID → 실제로 쓰인 항목ID, 이번 복원으로 들어온 편성 항목
-var QKEY = "morningMusic.queue.v1", LNKKEY = "morningMusic.links.v1", HISTKEY = "morningMusic.hist.v1", FLTKEY = "morningMusic.filters.v1", PHRASEKEY = "morningMusic.phrases.v1";
-var bcQ = [], songLinks = [], lkVer = 0, lkCache = null, xflt = "", bulkSel = {}, bkQdSel = "", bkMvSel = "", qDate = "", qCandQ = "", onairIdx = 0, whyCtx = null, linkCtx = null, histCtx = null, phrases = [];
+var QKEY = "morningMusic.queue.v1", LNKKEY = "morningMusic.links.v1", HISTKEY = "morningMusic.hist.v1", FLTKEY = "morningMusic.filters.v1";
+var bcQ = [], songLinks = [], lkVer = 0, lkCache = null, bulkSel = {}, bkQdSel = "", bkMvSel = "", qDate = "", qCandQ = "", onairIdx = 0, whyCtx = null, linkCtx = null, histCtx = null;
 var xfCnt = {}, xfLy = {}, qRefMap = {};
 function loadExtras(){
   bcQ = loadKey(QKEY); songLinks = loadKey(LNKKEY); lkVer++;
-  phrases = loadKey(PHRASEKEY); if(!phrases.length) phrases = ["좋은 하루 보내세요.", "다음 곡 들려드리겠습니다.", "신청해 주셔서 감사합니다."];
   qDate = todayStr();
 }
-function savePhrases(){ try{ store.setItem(PHRASEKEY, JSON.stringify(phrases)); }catch(e){ console.warn("저장 실패", e); } schedAuto(); }
-function renderPhrases(){ var b=document.getElementById("phraseBtns"); if(!b) return; b.innerHTML=phrases.map(function(p,i){ return '<button type="button" onclick="copyPhrase('+i+')">'+esc(p)+'</button>'; }).join(""); }
-function copyPhrase(i){ if(!phrases[i]) return; copyTxt(phrases[i]); note("방송 멘트를 복사 완료."); }
 function openLyricsSearch(){ openGlobalSearch(); setTimeout(function(){ gsSetCat("lyrics"); }, 0); }
-function openPhraseManager(){
-  xdlg("phraseDlg", '<div class="dwrap"><div class="dhead"><h2>자주 쓰는 방송 멘트</h2><button type="button" onclick="closeD(\'phraseDlg\')">닫기</button></div><p class="hint">멘트를 한 줄에 하나씩 입력하면 음악 목록 공용 버튼으로 저장됩니다. 백업에도 포함됩니다.</p><textarea id="phraseTa" rows="8" maxlength="2000" style="width:100%;box-sizing:border-box;font:inherit">'+esc(phrases.join("\n"))+'</textarea><div class="acts"><button type="button" class="pick" onclick="savePhraseManager()">저장</button></div></div>');
-  openD("phraseDlg");
-}
-function savePhraseManager(){ phrases=document.getElementById("phraseTa").value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean).slice(0,30); savePhrases(); renderPhrases(); closeD("phraseDlg"); note("방송 멘트 저장 완료."); }
 function saveQ(){ try{ store.setItem(QKEY, JSON.stringify(bcQ)); }catch(e){ console.warn("저장 실패", e); } }
 function saveLinks(){ lkVer++; try{ store.setItem(LNKKEY, JSON.stringify(songLinks)); }catch(e){ console.warn("저장 실패", e); } }
 function xdlg(id, html){ var d = document.getElementById(id); if(!d){ d = document.createElement("dialog"); d.id = id; document.body.appendChild(d); } d.innerHTML = html; return d; }
@@ -3019,13 +3019,13 @@ function renderBulk(){
   if(!n){ bar.hidden = true; bar.innerHTML = ""; bar._h = ""; bkQdSel = ""; bkMvSel = ""; return; }
   bar.hidden = false;
   var ym = year+"-"+pad2(month);
-  var html = '<div class="bk1"><b>선택 '+n+'곡</b> <button type="button" onclick="bulkAll()">보이는 곡 모두 선택</button> <button type="button" onclick="bulkClear()">선택 해제</button></div>'
+  var html = '<details class="bulk-details"><summary>선택 '+n+'곡 · 일괄 작업</summary><div class="bulk-details-body"><div class="bk1"><button type="button" onclick="bulkAll()">보이는 곡 모두 선택</button> <button type="button" onclick="bulkClear()">선택 해제</button></div>'
     + '<div class="bk2"><span>검열</span><button type="button" onclick="bulkCensor(\'ok\')">✓</button><button type="button" onclick="bulkCensor(\'tri\')">△</button><button type="button" onclick="bulkCensor(\'x\')">✕</button><button type="button" onclick="bulkCensor(\'\')">해제</button>'
     + '<span>재생</span><button type="button" onclick="bulkPlay(\'o\')">○</button><button type="button" onclick="bulkPlay(\'x\')">✕</button><button type="button" onclick="bulkPlay(\'\')">해제</button>'
     + '<span>구분</span><button type="button" onclick="bulkKind(true)">신청곡</button><button type="button" onclick="bulkKind(false)">선곡</button></div>'
     + '<div class="bk2"><span>방송 대기열</span><input type="date" id="bkQd" value="'+esc(bkQdSel||qDate)+'" oninput="bkQdSel=this.value" aria-label="방송 날짜"><button type="button" onclick="bulkQueue()">추가</button>'
     + '<span>월 이동</span><input type="month" id="bkMv" value="'+esc(bkMvSel||ym)+'" oninput="bkMvSel=this.value" aria-label="이동할 달"><button type="button" onclick="bulkMove()">이동</button>'
-    + '<button type="button" onclick="bulkCopy(this)">곡명·아티스트 복사</button><button type="button" onclick="bulkExport()">엑셀로 내보내기</button></div>';
+    + '<button type="button" onclick="bulkCopy(this)">곡명·아티스트 복사</button><button type="button" onclick="bulkExport()">엑셀로 내보내기</button></div></div></details>';
   if(bar._h!==html){ bar.innerHTML = html; bar._h = html; }   // 내용이 같으면 다시 그리지 않음 (입력 중이던 칸 유지)
 }
 function bulkHolders(){ var A = openAll(), out = []; A.items.forEach(function(h){ if(bulkSel[itemId(h)]) out.push(h); }); return {A:A, hs:out}; }
@@ -3220,7 +3220,7 @@ function renderQ(){
 function qSetStrict(on){ document.getElementById("qStrict").checked =!!on; renderQCand(); }
 function renderQStrictChips(){   // 예전 ‘검열 통과(✓) 곡만’ 체크박스를 칩 모양으로 보여 줌 (판정은 그대로 #qStrict 값 사용)
   var el = document.getElementById("qStrictChips"), st = document.getElementById("qStrict").checked; if(!el) return;
-  el.innerHTML = '<button type="button" aria-pressed="'+(!st)+'" onclick="qSetStrict(false)">전체</button>'
+  el.innerHTML = '<button type="button" aria-pressed="'+(!st)+'" onclick="qSetStrict(false)">✓ 통과 + △ 조건부</button>'
     + '<button type="button" aria-pressed="'+st+'" onclick="qSetStrict(true)">✓ 통과</button>';
 }
 function renderQCand(A){
@@ -3383,45 +3383,10 @@ function renderDash(){
     + '<div class="dcard"><h3>가사</h3><p>가사가 등록되지 않은 곡 <b>'+nolyr+'</b>곡 <span class="hint">(서로 다른 곡 '+gl.length+'곡 중)</span></p></div>';
 }
 
-/* ---- 저장 필터 ---- */
-var FLT_BUILTIN = [
-  ["b0","이번 달 미검열 곡",{rf:{c:["none"],p:[],k:[]},q:"",sort:"",x:""}],
-  ["b1","검열 통과했지만 재생하지 않은 곡",{rf:{c:["ok"],p:["none"],k:[]},q:"",sort:"",x:""}],
-  ["b2","신청 시간순 목록",{rf:{c:[],p:[],k:[]},q:"",sort:"time",x:""}],
-  ["b3","이벤트에서 중복 신청된 곡",{rf:{c:[],p:[],k:[]},q:"",sort:"",x:"evdup"}],
-  ["b4","가사가 등록되지 않은 곡",{rf:{c:[],p:[],k:[]},q:"",sort:"",x:"nolyric"}],
-  ["b5","△ 조건부 곡만 보기",{rf:{c:["tri"],p:[],k:[]},q:"",sort:"",x:""}]
-];
-var XF_LABEL = {evdup:"이벤트 중복 신청", nolyric:"가사 미등록"};
 function xfBuild(){
   xfCnt = {}; allSongs().forEach(function(s){ var k = mk(s.title, s.artist); xfCnt[k] = (xfCnt[k]||0)+1; });
   xfLy = {}; lyricDB.forEach(function(x){ if(x && x.text) xfLy[mk(x.title,x.artist)] = 1; });
   qRefMap = {}; bcQ.forEach(function(e){ if(!e.done) qRefMap[e.ref] = e.d; });
-}
-function xfltPass(s){
-  var k = mk(s.title, s.artist);
-  if(xflt==="evdup") return!!s.fromEvent && xfCnt[k]>=2;
-  if(xflt==="nolyric") return!xfLy[k];
-  return true;
-}
-function fltRender(){
-  var sel = document.getElementById("fltSel"); if(!sel) return;
-  if(!sel._built){
-    sel.innerHTML = '<option value="">빠른 필터 선택…</option>'
-      + '<optgroup label="기본 필터">'+FLT_BUILTIN.map(function(b){ return '<option value="'+b[0]+'">'+esc(b[1])+'</option>'; }).join("")+'</optgroup>';
-    sel._built = true;
-  }
-  var act = document.getElementById("fltActive");
-  if(act) act.innerHTML = xflt? '<span class="tag dup">'+esc(XF_LABEL[xflt]||xflt)+'</span> <button type="button" onclick="xfltClear()">조건 해제</button>' : "";
-}
-function xfltClear(){ xflt = ""; render(); }
-function fltApply(){
-  var v = document.getElementById("fltSel").value; if(!v) return; var f;
-  f = (FLT_BUILTIN.find(function(b){return b[0]===v})||[])[2];
-  if(!f) return;
-  rf = {c:(f.rf.c||[]).slice(), p:(f.rf.p||[]).slice(), k:(f.rf.k||[]).slice()}; rq = f.q || ""; sortMode = f.sort || "reg"; xflt = f.x || "";
-  document.getElementById("rq").value = rq; var ss = document.getElementById("sortSel"); if(ss) ss.value = sortMode;
-  render();
 }
 /* ---- 곡명 자동 정리 (신청곡 등록 폼) ---- */
 function tidyStr(v){ return String(v==null ? "" : v).replace(/[\u3000\s]+/g, " ").trim(); }
@@ -3481,7 +3446,7 @@ setResultValue = function(rid, v){ var r0 = results.find(function(x){return x.id
 afterRenderE = renderBulk;
 
 renderHooks.before.push(xfBuild);
-renderHooks.after.push(function(){ fltRender(); updDashMini(); renderBulk(); var q = document.getElementById("pane-q"); if(q &&!q.hidden) renderQ(); });   // 필터·요약·일괄 작업·편성 갱신
+renderHooks.after.push(function(){ updDashMini(); renderBulk(); var q = document.getElementById("pane-q"); if(q &&!q.hidden) renderQ(); });   // 필터·요약·일괄 작업·편성 갱신
 
 /* ---- 화면이 다시 그려져도 펼쳐 둔 ‘…’ 메뉴 유지 ---- */
 var inMoreClick = false;
@@ -3503,7 +3468,6 @@ function buildExtraSheets(wb){
   var why = [["곡명","아티스트명","검열 사유"]]; results.forEach(function(r){ if(r.why) why.push([r.title, r.artist||"", r.why]); }); add("검열사유", why, [28,20,40]);
   var lk = [["곡명","아티스트명"].concat(LNK_FIELDS.map(function(f){ return f[1]; }))]; songLinks.forEach(function(r){ lk.push([r.title, r.artist||""].concat(LNK_FIELDS.map(function(f){ return r[f[0]]||""; }))); }); add("곡링크", lk, [28,20,30,30,30,30,30]);
   var q = [["방송 날짜","순서","곡명","아티스트명","재생 시간(초)","방송 완료","항목ID"]]; bcQ.slice().sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:(a.o||0)-(b.o||0); }).forEach(function(e){ q.push([e.d, e.o||0, e.title, e.artist||"", e.sec||0, e.done?1:0, e.ref]); }); add("방송편성", q, [12,6,28,20,12,10,22]);
-  add("방송멘트", [["멘트"]].concat(phrases.map(function(p){return [p];})), [80]);
     
 }
 function restoreExtraSheet(nm, rows){   // 추가 정보 시트면 합쳐 넣고 넣은 건수를, 아니면 -1
@@ -3530,15 +3494,11 @@ function restoreExtraSheet(nm, rows){   // 추가 정보 시트면 합쳐 넣고
     });
     if(n){ var ds = {}; bcQ.forEach(function(e){ ds[e.d] = 1; }); Object.keys(ds).forEach(function(d){ qRenum(d); }); saveQ(); } return n;
   }
-  if(nm==="방송멘트"){
-    var ps = body.map(function(r){return s(r[0]);}).filter(Boolean);
-    if(ps.length){ phrases = ps.slice(0,30); savePhrases(); renderPhrases(); return phrases.length; }
-    return 0;
-  }
+  if(nm==="방송멘트") return 0; // 예전 백업은 오류 없이 건너뜀
   if(nm==="변경이력" || nm==="저장필터") return 0;   // 없앤 기능의 시트: 옛 백업에 있어도 오류 없이 건너뜀
   return -1;
 }
-function extraObj(){ return {queue:bcQ, links:songLinks, phrases:phrases, club:club, handover:hov.memo, handoverHtml:hov.html, board:boardObj(), fileLinks:fuLinks, bcLog:bcLog}; }
+function extraObj(){ return {queue:bcQ, links:songLinks, club:club, handover:hov.memo, handoverHtml:hov.html, board:boardObj(), fileLinks:fuLinks, bcLog:bcLog}; }
 function restoreExtraObj(o){
   if(!o || typeof o!=="object") return 0; var n = 0;
   try{ restoreClubObj(o.club); }catch(e){}
@@ -3548,7 +3508,6 @@ function restoreExtraObj(o){
   try{ n += restoreBoardObj(o.board); }catch(e){}
   try{ if(o.fileLinks && typeof o.fileLinks==="object"){ restoreFuLinksObj(o.fileLinks); } }catch(e){}
   try{ if(o.bcLog && typeof o.bcLog==="object"){ restoreBcLogObj(o.bcLog); } }catch(e){}
-  if(Array.isArray(o.phrases) && o.phrases.length){ phrases=o.phrases.map(function(x){return String(x).trim();}).filter(Boolean).slice(0,30); savePhrases(); renderPhrases(); n++; }
   (Array.isArray(o.links)? o.links : []).forEach(function(r){ if(r && r.title &&!linkRec(r.title, r.artist)){ songLinks.push(r); n++; } });
   (Array.isArray(o.queue)? o.queue : []).forEach(function(e){ if(e && e.d && e.title &&!bcQ.some(function(x){ return x.d===e.d && x.ref===e.ref; })){ e.id = uid(); bcQ.push(e); rsQ.push(e); n++; } });
   if(n){ saveQ(); saveLinks(); } return n;
@@ -4907,7 +4866,7 @@ function qeSync(){
 }
 function qeFill(){
   var sel = document.getElementById("qeEv"), none = document.getElementById("qeNone"), box = document.getElementById("qeFields"); if(!sel) return;
-  var evs = qeEvents(), cur = sel.value, first = year+"-"+pad2(month)+"-01", last = year+"-"+pad2(month)+"-31";
+  var evs = qeEvents().filter(function(e){ return !evIsEnded(e); }), cur = sel.value, first = year+"-"+pad2(month)+"-01", last = year+"-"+pad2(month)+"-31";
   var ov = evs.filter(function(e){ return (!e.start || e.start<=last) && (!e.end || e.end>=first); }), rest = evs.filter(function(e){ return ov.indexOf(e)<0; });
   function opt(e){ return '<option value="'+esc(e.id)+'">'+esc(e.name)+(e.start ? ' ('+esc(e.start.slice(5).replace("-","/"))+(e.end && e.end!==e.start ? '~'+esc(e.end.slice(5).replace("-","/")) : '')+')' : '')+'</option>'; }
   sel.innerHTML = ov.map(opt).join("") + rest.map(opt).join("");
@@ -6917,7 +6876,7 @@ function startApp(){
   var btv = document.getElementById("bkToVault"); if(btv) btv.checked = fuSaveOnExport();
   try{ fuBkSyncUI(); }catch(e){}
   var sm0 = pref("music","sort",""); if(sm0){ sortMode = sm0; var ss0 = document.getElementById("sortSel"); if(ss0) ss0.value = sm0; }
-  qeSync(); cdbShow(); renderPhrases();
+  qeSync(); cdbShow();
   syncYear(); initQDrag(); render(); renderE(); go(viewFromHash(), true);
   if(dupN) note("중복곡 "+dupN+"곡을 자동으로 삭제 완료.");
   periodicCheck(); initAutoBackup();
