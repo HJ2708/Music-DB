@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사이트 차단 빌더</title>
 <style>
-  :root{--bg:#000;--card:#000;--ink:#b7f7c5;--sub:#a3d8ad;--line:#28743a;--acc:#55e879;--bad:#ff8585;--ok:#65f184}
+  :root{--bg:#0c0c0c;--card:#0c0c0c;--ink:#cccccc;--sub:#9a9a9a;--line:#2e2e2e;--acc:#ffffff;--bad:#f14c4c;--ok:#cccccc}
   *{box-sizing:border-box}
   body{margin:0;padding:18px;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Noto Sans KR",monospace;background:var(--bg);color:var(--ink)}
   .wrap{max-width:780px;margin:0 auto;display:grid;gap:14px}
-  .card{background:#000;border:1px solid var(--line);border-radius:0;padding:16px;box-shadow:none}
+  .card{background:#0c0c0c;border:1px solid var(--line);border-radius:0;padding:16px;box-shadow:none}
   h1{margin:0 0 4px;font-size:1.25rem}
   h2{margin:0 0 8px;font-size:1rem}
   p.sub{margin:0;color:var(--sub);font-size:.88rem}
   label{display:grid;gap:5px;font-weight:600;margin-bottom:10px}
-  input,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:0;background:#000;color:var(--ink)}
+  input,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:0;background:#0c0c0c;color:var(--ink)}
   textarea{min-height:130px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  button{font:inherit;font-weight:600;padding:8px 14px;border-radius:0;border:1px solid var(--line);background:#000;color:var(--ink);cursor:pointer}
-  button.primary{background:#000;border-color:var(--acc);color:var(--acc)}
+  button{font:inherit;font-weight:600;padding:8px 14px;border-radius:0;border:1px solid var(--line);background:#0c0c0c;color:var(--ink);cursor:pointer}
+  button.primary{background:#0c0c0c;border-color:#cccccc;color:#ffffff}
   button:disabled{opacity:.55;cursor:not-allowed}
   .msg{margin:6px 0 0;font-size:.88rem;color:var(--sub)}
   .msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
-  code{background:#000;padding:1px 5px;border:1px solid var(--line);border-radius:0;font-size:.86em;color:#65f184}
+  code{background:#0c0c0c;padding:1px 5px;border:1px solid var(--line);border-radius:0;font-size:.86em;color:#ffffff}
   ol{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:.9rem}
   .command-line{display:flex;align-items:center;gap:9px;margin-top:12px}
   .command-tab-bar{display:flex;gap:6px;margin:12px 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
@@ -37,7 +37,7 @@
   #commandDetails{display:grid;gap:12px;margin-top:12px}
   #commandDetails>section{margin:0}
   .command-only-hidden{display:none!important}
-  dialog{position:fixed;margin:0;inset:auto;width:min(620px,calc(100vw - 28px));max-height:82vh;overflow:auto;background:#000;color:var(--ink);border:1px solid #4cae60;border-radius:0;padding:18px;box-shadow:0 12px 38px #000}
+  dialog{position:fixed;margin:0;inset:auto;width:min(620px,calc(100vw - 28px));max-height:82vh;overflow:auto;background:#0c0c0c;color:var(--ink);border:1px solid #8a8a8a;border-radius:0;padding:18px;box-shadow:0 12px 38px #000}
   dialog::backdrop{background:transparent}
   dialog h2{margin-bottom:12px}
   dialog .help-list{display:grid;gap:9px;color:var(--sub)}
@@ -49,7 +49,8 @@
 <div class="wrap">
   <section class="card">
     <h1>사이트 차단 빌더</h1>
-    <p class="sub">사이트 차단 목록을 만들 수 있습니다. 확장 프로그램 ZIP 또는 Windows hosts 파일에 추가할 내용을 생성합니다. 127.0.0.1은 모든 컴퓨터에서 자기 컴퓨터를 가리키는 주소입니다.</p>
+    <p class="sub" style="margin:0 0 12px;white-space:pre-line">Music-DB 사이트 차단 빌더 [Manifest V3 · hosts]
+명령어를 입력하고 Enter를 누르세요. (도움말: help)</p>
     <div id="commandOpsPanel">
     <pre id="commandOutput" class="msg" role="status" aria-live="polite"></pre>
     <div id="commandDetails" aria-live="polite"></div>
@@ -58,7 +59,7 @@
       <ol id="commandHistory"></ol>
       <p id="commandHistoryEmpty" class="sub">아직 실행한 명령이 없습니다.</p>
     </section>
-    <div class="command-line"><span class="prompt">C:\Users\hyukj&gt;</span><input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder=""></div>
+    <div class="command-line"><span class="prompt">C:\Music-DB\blocker&gt;</span><input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder=""></div>
     </div>
   </section>
 

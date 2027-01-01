@@ -2458,43 +2458,34 @@ function autoAskDlg(){   // 열 때마다 앱 안 창으로 요청: 파일이 �
     : '<div class="dwrap"><div class="dhead"><h2>자동 백업 파일 지정</h2></div>'
       + '<p class="hint">자동 백업 파일이 <span onclick="autoSkip()">지정</span>되어 있지 않음. 파일을 지정하면 데이터가 바뀔 때마다, 그리고 창을 닫을 때 그 파일에 저장됨.</p>'
       + '<div class="acts"><button type="button" class="pick" onclick="closeD(\'autoAskDlg\');pickAutoFile()">새 파일 지정</button>'
-      + (window.showDirectoryPicker? '<button type="button" onclick="closeD(\'autoAskDlg\');findAutoBackupInFolder()">기존 파일 지정</button>' : '')+'</div></div>';
+      + (window.showOpenFilePicker? '<button type="button" onclick="closeD(\'autoAskDlg\');findAutoBackupInFolder()">기존 파일 지정</button>' : '')+'</div></div>';
   openD("autoAskDlg");
 }
 async function findAutoBackupInFolder(){
-  if(!window.showDirectoryPicker){ bkNote("기존 파일 자동 찾기는 Chrome·Edge에서 지원됩니다.", true); return; }
+  if(!window.showOpenFilePicker){ bkNote("기존 파일 지정은 Chrome·Edge에서 지원됩니다.", true); return; }
+  autoPicking = true;
   try{
-    var dir = await window.showDirectoryPicker({mode:"readwrite"}), found = [], scanned = 0;
-    async function scan(folder, prefix, depth){
-      if(depth>5 || scanned>10000) return;
-      for await (var pair of folder.entries()){
-        var name=pair[0], handle=pair[1], rel=prefix?prefix+"/"+name:name;
-        if(handle.kind==="directory"){ await scan(handle,rel,depth+1); continue; }
-        scanned++;
-        if(!/\.xlsx$/i.test(name)) continue;
-        var flat=name.replace(/[\s._()\[\]-]/g,"").toLowerCase();
-        var appName=flat.indexOf("아침방송음악")>=0 || flat.indexOf("morningmusic")>=0;
-        var autoName=flat.indexOf("자동백업")>=0 || flat.indexOf("autobackup")>=0;
-        if(!appName || !autoName) continue;
-        var file=await handle.getFile(); found.push({handle:handle,modified:file.lastModified,name:rel});
-      }
-    }
-    await scan(dir,"",0);
-    if(!found.length){ bkNote("선택한 폴더에 기존 자동 백업 파일이 없습니다. ‘자동 백업 파일 지정’으로 새 파일을 선택하세요.", true); return; }
-    found.sort(function(a,b){ return b.modified-a.modified || a.name.localeCompare(b.name,"ko"); });
-    autoH = found[0].handle; autoGranted = false; autoErr = "";
+    var picked = await window.showOpenFilePicker({
+      multiple: false,
+      types: [{description: "엑셀 자동 백업 파일 (*.xlsx)", accept: {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"]}}]
+    });
+    if(!picked || !picked.length) return;
+    var handle = picked[0];
+    var file = await handle.getFile();
+    autoH = handle; autoGranted = false; autoErr = "";
     try{ autoGranted = await autoH.requestPermission({mode:"readwrite"})==="granted"; }catch(e){}
     await idbRun("readwrite", function(st){ return st.put(autoH,"handle"); });
-    autoLast = found[0].modified || 0;
+    autoLast = file.lastModified || 0;
     autoUI();
-    bkNote("하위 폴더 포함 "+scanned+"개 파일을 확인했습니다. 자동 백업 후보 "+found.length+"개 중 가장 최근 수정된 ‘"+found[0].name+"’을 등록했습니다. 기존 내용은 유지되며 다음 데이터 변경부터 자동 저장합니다."+(!autoGranted?" 저장 권한이 필요하면 ‘자동 백업 권한 허용’을 눌러 주세요.":""));
-  }catch(e){ if(e && e.name!=="AbortError") bkNote("기존 자동 백업을 찾지 못했습니다. ("+(e.message||e.name)+")", true); }
+    bkNote("기존 파일 ‘"+handle.name+"’을(를) 자동 백업 파일로 지정했습니다. 기존 내용은 유지되며 다음 데이터 변경부터 자동 저장합니다."+(!autoGranted?" 저장 권한이 필요하면 ‘자동 백업 권한 허용’을 눌러 주세요.":""));
+  }catch(e){ if(e && e.name!=="AbortError") bkNote("기존 파일을 지정하지 못했습니다. ("+(e.message||e.name)+")", true); }
+  finally{ autoPicking = false; }
 }
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ var pg = document.getElementById("pwGateDlg"); if(pg && pg.open) return; var d = document.getElementById("autoAskDlg"); if(d && d.open &&!autoH &&!autoSkipped) e.preventDefault(); } }, true);   // 암호 창이 위에 열려 있으면 ESC로 닫을 수 있음
 function initAutoBackup(){
   document.getElementById("bkAuto").addEventListener("click", pickAutoFile);
   document.getElementById("bkAutoPerm").addEventListener("click", autoAllow);
-  document.getElementById("bkAutoFind").hidden = !window.showDirectoryPicker;
+  document.getElementById("bkAutoFind").hidden = !window.showOpenFilePicker;
   autoUI();
   if(!window.showSaveFilePicker ||!window.indexedDB) return;
   idbRun("readonly", function(st){ return st.get("handle"); })
@@ -3852,7 +3843,7 @@ function admToggleSiteBlocker(){
   try{ if(frame.contentWindow && typeof frame.contentWindow.resetCommandSession==="function") frame.contentWindow.resetCommandSession(); }catch(e){}
   if(!frame.getAttribute("src")){
     frame.addEventListener("load", gbPushMemberPws);
-    frame.setAttribute("src", "./blocker.html?v=20261231");
+    frame.setAttribute("src", "./blocker.html?v=20270102b");
   }else{
     gbPushMemberPws();
   }
