@@ -750,7 +750,7 @@
   /* ===== 공용 UI 버튼 주입 & 초기화 ===== */
   function injectToolButtons(){
     if(typeof HOME_FEATURES!="undefined" && !HOME_FEATURES.some(function(f){return f.id==="school";})){
-      HOME_FEATURES.push({id:"school",view:"schoolDayView",icon:"🏫",name:"시간표·급식",title:"시간표·급식",desc:"학급별 주간 시간표와 오늘 급식을 확인합니다.",chips:function(){return [suiteAutoCfg.schoolName||"학교 미등록",meal.ymd===todayStr()?"오늘 급식 준비됨":"급식 새로고침 필요"];}});
+      HOME_FEATURES.push({id:"school",view:"schoolDayView",icon:"🏫",name:"시간표·급식",title:"시간표·급식",desc:"학급별 주간 시간표와 오늘 급식을 확인합니다.",links:[],chips:function(){return [suiteAutoCfg.schoolName||"학교 미등록",meal.ymd===todayStr()?"오늘 급식 준비됨":"급식 새로고침 필요"];}});
       if(typeof renderHome==="function" && typeof curView!=="undefined" && curView==="home") renderHome();
     }
     // #pane-req toolbar: LRCLIB 일괄 스캔 & 공정성 필터
