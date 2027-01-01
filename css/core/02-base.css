@@ -108,6 +108,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .reqbox{display:flex;align-items:center;gap:6px;font-size:calc(.9rem * var(--fsk,1))}
 .reqbox select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .reqbox input{width:5em;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:center}
+#reqMin,#evReqMin{width:7.5em;min-width:7.5em;flex:0 0 7.5em}
 #guideDlg{width:min(760px,calc(100% - 24px));max-height:88vh}
 .guide{padding:0 16px 18px;overflow:auto;max-height:calc(88vh - 2px);scroll-behavior:smooth}
 .guide-sticky{position:sticky;top:0;z-index:2;background:var(--panel);padding:14px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}

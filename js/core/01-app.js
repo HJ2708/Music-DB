@@ -2464,20 +2464,30 @@ function autoAskDlg(){   // 열 때마다 앱 안 창으로 요청: 파일이 �
 async function findAutoBackupInFolder(){
   if(!window.showDirectoryPicker){ bkNote("기존 파일 자동 찾기는 Chrome·Edge에서 지원됩니다.", true); return; }
   try{
-    var dir = await window.showDirectoryPicker({mode:"readwrite"}), found = [];
-    for await (var pair of dir.entries()){
-      var name = pair[0], handle = pair[1];
-      if(handle.kind!=="file" || !/^아침방송음악_자동백업(?:\s*(?:\(\d+\)|[-_].+))?\.xlsx$/i.test(name)) continue;
-      var file = await handle.getFile(); found.push({handle:handle, modified:file.lastModified, name:name});
+    var dir = await window.showDirectoryPicker({mode:"readwrite"}), found = [], scanned = 0;
+    async function scan(folder, prefix, depth){
+      if(depth>5 || scanned>10000) return;
+      for await (var pair of folder.entries()){
+        var name=pair[0], handle=pair[1], rel=prefix?prefix+"/"+name:name;
+        if(handle.kind==="directory"){ await scan(handle,rel,depth+1); continue; }
+        scanned++;
+        if(!/\.xlsx$/i.test(name)) continue;
+        var flat=name.replace(/[\s._()\[\]-]/g,"").toLowerCase();
+        var appName=flat.indexOf("아침방송음악")>=0 || flat.indexOf("morningmusic")>=0;
+        var autoName=flat.indexOf("자동백업")>=0 || flat.indexOf("autobackup")>=0;
+        if(!appName || !autoName) continue;
+        var file=await handle.getFile(); found.push({handle:handle,modified:file.lastModified,name:rel});
+      }
     }
+    await scan(dir,"",0);
     if(!found.length){ bkNote("선택한 폴더에 기존 자동 백업 파일이 없습니다. ‘자동 백업 파일 지정’으로 새 파일을 선택하세요.", true); return; }
-    found.sort(function(a,b){ return b.modified-a.modified; });
+    found.sort(function(a,b){ return b.modified-a.modified || a.name.localeCompare(b.name,"ko"); });
     autoH = found[0].handle; autoGranted = false; autoErr = "";
     try{ autoGranted = await autoH.requestPermission({mode:"readwrite"})==="granted"; }catch(e){}
     await idbRun("readwrite", function(st){ return st.put(autoH,"handle"); });
+    autoLast = found[0].modified || 0;
     autoUI();
-    if(autoGranted) await autoBackupNow();
-    bkNote("기존 파일 "+found.length+"개 중 가장 최근 수정된 ‘"+found[0].name+"’을 자동 백업 파일로 등록했습니다."+(autoGranted?" 지금 저장도 완료했습니다.":" 저장하려면 ‘자동 백업 권한 허용’을 눌러 주세요."));
+    bkNote("하위 폴더 포함 "+scanned+"개 파일을 확인했습니다. 자동 백업 후보 "+found.length+"개 중 가장 최근 수정된 ‘"+found[0].name+"’을 등록했습니다. 기존 내용은 유지되며 다음 데이터 변경부터 자동 저장합니다."+(!autoGranted?" 저장 권한이 필요하면 ‘자동 백업 권한 허용’을 눌러 주세요.":""));
   }catch(e){ if(e && e.name!=="AbortError") bkNote("기존 자동 백업을 찾지 못했습니다. ("+(e.message||e.name)+")", true); }
 }
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ var pg = document.getElementById("pwGateDlg"); if(pg && pg.open) return; var d = document.getElementById("autoAskDlg"); if(d && d.open &&!autoH &&!autoSkipped) e.preventDefault(); } }, true);   // 암호 창이 위에 열려 있으면 ESC로 닫을 수 있음
@@ -3614,6 +3624,7 @@ async function pwGateRun(){
 }
 /* -- 관리자 -- */
 function admOpen(){
+  if(typeof window.admConsoleReset==="function") window.admConsoleReset();
   if(!hasPw()){ admOK = true; admCurPw = ""; admPwShown = true; admStartIdleWatch(); go("admin"); admRender(); return; }
   pwGate("관리자", "관리자 화면을 열려면 암호를 입력.", function(verifiedPw){
     admOK = true;
@@ -3838,6 +3849,7 @@ function admToggleSiteBlocker(){
   }
   _gbEnsureInit();
   _gbPlaceCenter();
+  try{ if(frame.contentWindow && typeof frame.contentWindow.resetCommandSession==="function") frame.contentWindow.resetCommandSession(); }catch(e){}
   if(!frame.getAttribute("src")){
     frame.addEventListener("load", gbPushMemberPws);
     frame.setAttribute("src", "./blocker.html?v=20261231");
@@ -6747,12 +6759,22 @@ function admLogClear(){
   var output = document.getElementById("admCommandOutput");
   var help = document.getElementById("admHelpDialog");
   if(!input || !output || !help) return;
+  var consoleLines=[], pendingCommand="";
+  function resetConsole(){
+    consoleLines=[]; pendingCommand=""; commandHistory=[]; commandRecallIndex=-1; commandDraft=""; input.value="";
+    output.textContent="관리자 세션 준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.";
+    output.style.color="#76b784";
+  }
+  window.admConsoleReset=resetConsole;
   function print(text, bad){
-    output.textContent = text;
+    consoleLines.push("C:\\ADMIN> "+(pendingCommand||"")+"\n"+String(text)); pendingCommand="";
+    if(consoleLines.length>120) consoleLines=consoleLines.slice(-120);
+    output.textContent = consoleLines.join("\n\n");
     output.style.color = bad? "#ff8585" : "#76b784";
+    output.scrollTop=output.scrollHeight;
   }
   var commandHistory=[], commandRecallIndex=-1, commandDraft="";
-  var helpText = "명령어: help, status, pw show|hide|copy|set <숫자암호>|change <현재암호> <새암호>|delete, reset, program (또는 html), blocker, logs [all|초기화|암호|백업|일괄 수정], logs clear, persist on|off, window close|minimize|maximize|restore, exit";
+  var helpText = "명령어: help, status, pw show|copy|set <숫자암호>|change <현재암호> <새암호>|delete, reset, program (또는 html), blocker, logs [all|초기화|암호|백업|일괄 수정], logs clear, persist on|off, window close|minimize|maximize|restore, exit";
   input.addEventListener("keydown", async function(event){
     if(event.key === "ArrowUp" || event.key === "ArrowDown"){
       if(!commandHistory.length) return;
@@ -6769,13 +6791,13 @@ function admLogClear(){
     input.value = "";
     if(!raw) return;
     var parts = raw.split(/\s+/), cmd = parts[0].toLowerCase(), sub = (parts[1]||"").toLowerCase();
+    pendingCommand = (cmd==="pw" && (sub==="set"||sub==="change"))? "pw "+sub+" [암호 숨김]" : raw;
     commandRecallIndex = -1; commandDraft = "";
     if(!(cmd === "pw" && (sub === "set" || sub === "change"))){ commandHistory.unshift(raw); commandHistory = commandHistory.slice(0,30); }
     try{
       if(cmd === "help"){ print(helpText); openHelp(); }
       else if(cmd === "status") print("관리자 인증: " + (admOK?"완료":"확인 필요") + "\n관리자 암호: " + (hasPw()?"등록됨":"미등록") + "\n사이트 차단 빌더: " + (document.getElementById("gbMacWin") && !document.getElementById("gbMacWin").hidden?"열림":"닫힘"));
-      else if(cmd === "pw" && sub === "show"){ admPwShown = true; admRenderPwBox(); print(admCurPw?"현재 세션 암호를 표시했습니다.":"암호가 등록되어 있지 않거나 현재 세션에서 확인되지 않았습니다.", !admCurPw); }
-      else if(cmd === "pw" && sub === "hide"){ admPwShown = false; admRenderPwBox(); print("현재 세션 암호를 숨겼습니다."); }
+      else if(cmd === "pw" && sub === "show"){ admPwShown = true; admRenderPwBox(); print(admCurPw?"현재 세션 암호: "+admCurPw:"암호가 등록되어 있지 않거나 현재 세션에서 확인되지 않았습니다.", !admCurPw); }
       else if(cmd === "pw" && sub === "copy"){ admCopyPw(); print(admCurPw?"현재 세션 암호 복사를 요청했습니다.":"현재 세션 암호가 없어 복사할 수 없습니다.", !admCurPw); }
       else if(cmd === "pw" && sub === "delete"){ admDeletePw(); print("암호 삭제 확인 창을 열었습니다."); }
       else if(cmd === "pw" && (sub === "set" || sub === "change")){

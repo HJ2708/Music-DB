@@ -49,9 +49,6 @@
   <section class="card">
     <h1>사이트 차단 빌더</h1>
     <p class="sub">사이트 차단 목록을 만들 수 있습니다. 확장 프로그램 ZIP 또는 Windows hosts 파일에 추가할 내용을 생성합니다. 127.0.0.1은 모든 컴퓨터에서 자기 컴퓨터를 가리키는 주소입니다.</p>
-    <div class="command-tab-bar" role="tablist" aria-label="사이트 차단 빌더 기능">
-      <button type="button" id="commandOpsTab" role="tab" aria-selected="true" aria-controls="commandOpsPanel">명령어 조작</button>
-    </div>
     <div id="commandOpsPanel" role="tabpanel" aria-labelledby="commandOpsTab">
     <h2>명령어 조작</h2>
     <div class="command-line">
@@ -313,7 +310,7 @@ kickru.com
   const el = id => document.getElementById(id);
   const STORE_KEY = "morningMusic.siteBlockerCfg.v1";
   const LEGACY_STORE_KEY = "morningMusic.gameBlockerCfg.v1";
-  const HISTORY_KEY = "morningMusic.siteBlockerHistory.v1";
+  try{localStorage.removeItem("morningMusic.siteBlockerHistory.v1");}catch(_){}
   let syncedMembers = [];
 
   const commandDetails=el("commandDetails");
@@ -327,20 +324,24 @@ kickru.com
     hostsSection.hidden=!isHosts; buildSection.hidden=!isBuild;
     if(isHosts||isBuild) commandDetails.scrollIntoView({block:"nearest",behavior:"smooth"});
   }
-  let commandHistory=[];
-  try{const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");if(Array.isArray(saved))commandHistory=saved.filter(x=>x&&typeof x.text==="string").slice(0,50);}catch(_){}
+  let commandHistory=[], latestCommandEntry=null, commandRecallIndex=-1, commandDraft="";
   function renderCommandHistory(){
     const list=el("commandHistory"),empty=el("commandHistoryEmpty");
-    list.innerHTML=commandHistory.map(x=>"<li><time>"+new Date(x.at).toLocaleString()+"</time> — "+x.text.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+"</li>").join("");
+    list.innerHTML=commandHistory.map(x=>"<li><time>"+new Date(x.at).toLocaleString()+"</time><br><code>&gt; "+x.text.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+"</code>"+(x.result?"<pre>"+x.result.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+"</pre>":"")+"</li>").join("");
     empty.hidden=commandHistory.length>0;
   }
   function rememberCommand(raw){
     const safe=/^pin(?:\s|$)/i.test(raw)?"pin [암호 숨김]":raw.slice(0,200);
-    commandHistory.unshift({text:safe,at:Date.now()});commandHistory=commandHistory.slice(0,50);
-    try{localStorage.setItem(HISTORY_KEY,JSON.stringify(commandHistory));}catch(_){}
+    latestCommandEntry={text:safe,at:Date.now(),result:""};
+    commandHistory.unshift(latestCommandEntry);commandHistory=commandHistory.slice(0,50);
     renderCommandHistory();
   }
-  let commandRecallIndex=-1, commandDraft="";
+  window.resetCommandSession=function(){
+    commandHistory=[];latestCommandEntry=null;commandRecallIndex=-1;commandDraft="";commandInput.value="";
+    commandOutput.textContent="준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.";commandOutput.className="msg";
+    el("hostsOut").value="";el("hostsMsg").textContent="";el("buildMsg").textContent="";
+    showCommandDetails("","");renderCommandHistory();
+  };
   renderCommandHistory();
 
   // Save/restore non-secret settings only (password is never stored)
@@ -642,6 +643,7 @@ kickru.com
   function say(text, isError){
     commandOutput.textContent = text;
     commandOutput.className = "msg" + (isError ? " err" : " ok");
+    if(latestCommandEntry){latestCommandEntry.result=String(text);renderCommandHistory();}
   }
   const commandHelp = "명령어: help, list, add <주소>, remove <주소>, clear, hosts, copy hosts, copy setup, test <URL>, limit <0~120>, pin <암호|off>, ask <on|off>, settings, window close|minimize|maximize|restore, build";
   commandInput.addEventListener("keydown", async function(event){
