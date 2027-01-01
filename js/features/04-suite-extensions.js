@@ -37,7 +37,12 @@
       o.suiteLyricAllow = suiteLyricAllow;
       o.suitePersistPref = suitePersistPref;
       o.allStored = {};
-      try{ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k){var v=localStorage.getItem(k);if(v!==null)o.allStored[k]=v;}} }catch(e){}
+      try{ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k){var v=localStorage.getItem(k);if(v!==null){
+        // The per-browser NEIS key is a credential; never include it in exported backups.
+        if(k===K_AUTO){try{var cfg=JSON.parse(v);if(cfg&&typeof cfg==="object"){cfg.neisKey="";v=JSON.stringify(cfg);}}catch(_){}}
+        o.allStored[k]=v;
+      }}} }catch(e){}
+      try{var autoCfg=jLoad(K_AUTO,null);if(autoCfg&&typeof autoCfg==="object"){autoCfg.neisKey="";o.allStored[K_AUTO]=JSON.stringify(autoCfg);}}catch(e){}
       try{ if(typeof scState !== "undefined") o.suiteSc = scState; }catch(e){}
       try{ if(typeof calState !== "undefined") o.suiteCal = calState; }catch(e){}
       try{ if(typeof lrcState !== "undefined") o.suiteLrc = lrcState; }catch(e){}
@@ -49,7 +54,13 @@
       _sRestoreExtraObj.apply(this, arguments);
       if(!o || typeof o !== "object") return;
       if(o.allStored && typeof o.allStored === "object"){
-        try{Object.keys(o.allStored).forEach(function(k){if(typeof o.allStored[k]==="string")localStorage.setItem(k,o.allStored[k]);});}catch(e){}
+        try{Object.keys(o.allStored).forEach(function(k){if(typeof o.allStored[k]==="string"){
+          var v=o.allStored[k];
+          // Keep this browser's key on restore; imported backups cannot set or replace it.
+          if(k===K_AUTO){try{var incoming=JSON.parse(v),current=jLoad(K_AUTO,{});if(incoming&&typeof incoming==="object"){incoming.neisKey=String(current.neisKey||"");v=JSON.stringify(incoming);store.setItem(K_AUTO,v);}}catch(_){}}
+          else localStorage.setItem(k,v);
+        }});}catch(e){}
+        suiteAutoCfg=jLoad(K_AUTO,suiteAutoCfg);
       }
       if(Array.isArray(o.suiteGear)){ suiteGear = o.suiteGear; saveGear(); }
       if(o.suiteTimetable && typeof o.suiteTimetable === "object"){ suiteTT = o.suiteTimetable; saveTT(); }
@@ -261,7 +272,8 @@
       + '<label class="lnkin">학교 이름<input type="text" id="saName" placeholder="예: 서울OO초등학교" onkeydown="if(event.key===\'Enter\')suiteFindSchool()"></label><button type="button" onclick="suiteFindSchool()">학교 검색</button><div id="saFound" class="hint"></div>'
       + '<label class="lnkin">시도교육청 코드 (ATPT_OFCDC_SC_CODE)<input type="text" id="saAtpt" placeholder="예: B10" value="'+esc(suiteAutoCfg.atpt||"")+'"></label>'
       + '<label class="lnkin">표준학교코드 (SD_SCHUL_CODE)<input type="text" id="saSchul" placeholder="예: 7010536" value="'+esc(suiteAutoCfg.schul||"")+'"></label>'
-      + '<div class="suite-key-row"><label class="lnkin">NEIS API 키 (선택)<input type="text" id="saKey" value="'+esc(suiteAutoCfg.neisKey||"")+'"></label><button type="button" onclick="suiteNeisKeyHelp()">발급 방법</button></div>'
+      + '<div class="suite-key-row"><label class="lnkin">NEIS API 키 (선택)<input type="password" id="saKey" autocomplete="off" spellcheck="false" value="'+esc(suiteAutoCfg.neisKey||"")+'"></label><button type="button" onclick="suiteNeisKeyHelp()">발급 방법</button></div>'
+      + '<p class="hint">입력한 키는 이 브라우저에만 저장되고 백업 파일에는 포함되지 않습니다. 비워 두면 NEIS 샘플 키로 조회하며 결과가 제한될 수 있습니다.</p>'
       + '<div class="acts" style="margin-top:8px"><button type="button" onclick="closeD(\'suiteAutoDlg\')">취소</button> <button type="button" class="pick" onclick="suiteSaveAutoCfg()">저장</button></div></div>');
     openD("suiteAutoDlg");
   };

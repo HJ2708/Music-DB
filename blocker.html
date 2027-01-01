@@ -25,9 +25,16 @@
   code{background:#000;padding:1px 5px;border:1px solid var(--line);border-radius:0;font-size:.86em;color:#65f184}
   ol{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:.9rem}
   .command-line{display:flex;align-items:center;gap:9px;margin-top:12px}
+  .command-tab-bar{display:flex;gap:6px;margin:12px 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  .command-tab-bar button[aria-selected="true"]{border-color:var(--acc);color:var(--acc)}
   .prompt{color:var(--ok);font-weight:800;white-space:nowrap}
   #commandInput{min-width:0;flex:1}
   #commandOutput{min-height:90px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .command-history{margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);background:#000}
+  .command-history h2{margin:0 0 6px}
+  #commandHistory{margin:0;padding-left:24px;max-height:150px;overflow:auto;display:grid;gap:3px}
+  #commandDetails{display:grid;gap:12px;margin-top:12px}
+  #commandDetails>section{margin:0}
   .command-only-hidden{display:none!important}
   dialog{position:fixed;margin:0;inset:auto;width:min(620px,calc(100vw - 28px));max-height:82vh;overflow:auto;background:#000;color:var(--ink);border:1px solid #4cae60;border-radius:0;padding:18px;box-shadow:0 12px 38px #000}
   dialog::backdrop{background:transparent}
@@ -42,12 +49,24 @@
   <section class="card">
     <h1>사이트 차단 빌더</h1>
     <p class="sub">사이트 차단 목록을 만들 수 있습니다. 확장 프로그램 ZIP 또는 Windows hosts 파일에 추가할 내용을 생성합니다. 127.0.0.1은 모든 컴퓨터에서 자기 컴퓨터를 가리키는 주소입니다.</p>
+    <div class="command-tab-bar" role="tablist" aria-label="사이트 차단 빌더 기능">
+      <button type="button" id="commandOpsTab" role="tab" aria-selected="true" aria-controls="commandOpsPanel">명령어 조작</button>
+    </div>
+    <div id="commandOpsPanel" role="tabpanel" aria-labelledby="commandOpsTab">
+    <h2>명령어 조작</h2>
     <div class="command-line">
       <span class="prompt">C:\BLOCKER&gt;</span>
       <input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder="예: add poki.com">
     </div>
     <p class="sub" style="margin-top:8px">차단할 사이트 주소는 이 입력칸에 <code>add poki.com</code>처럼 입력하고 Enter를 누르세요. 목록은 <code>list</code>, 명령 안내는 <code>help</code>, 창 닫기는 <code>window close</code>입니다.</p>
     <pre id="commandOutput" class="msg" role="status" aria-live="polite">준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.</pre>
+    <div id="commandDetails" aria-live="polite"></div>
+    <section class="command-history" aria-labelledby="commandHistoryTitle">
+      <h2 id="commandHistoryTitle">명령어 기록</h2>
+      <ol id="commandHistory"></ol>
+      <p id="commandHistoryEmpty" class="sub">아직 실행한 명령이 없습니다.</p>
+    </section>
+    </div>
   </section>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
@@ -294,7 +313,34 @@ kickru.com
   const el = id => document.getElementById(id);
   const STORE_KEY = "morningMusic.siteBlockerCfg.v1";
   const LEGACY_STORE_KEY = "morningMusic.gameBlockerCfg.v1";
+  const HISTORY_KEY = "morningMusic.siteBlockerHistory.v1";
   let syncedMembers = [];
+
+  const commandDetails=el("commandDetails");
+  const hostsSection=el("hostsOut").closest("section");
+  const buildSection=el("buildMsg").closest("section");
+  hostsSection.hidden=true; buildSection.hidden=true;
+  commandDetails.append(hostsSection,buildSection);
+  function showCommandDetails(cmd,arg){
+    const isHosts=cmd==="hosts"||(cmd==="copy"&&/^(hosts|setup)$/i.test(arg));
+    const isBuild=cmd==="build";
+    hostsSection.hidden=!isHosts; buildSection.hidden=!isBuild;
+    if(isHosts||isBuild) commandDetails.scrollIntoView({block:"nearest",behavior:"smooth"});
+  }
+  let commandHistory=[];
+  try{const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");if(Array.isArray(saved))commandHistory=saved.filter(x=>x&&typeof x.text==="string").slice(0,50);}catch(_){}
+  function renderCommandHistory(){
+    const list=el("commandHistory"),empty=el("commandHistoryEmpty");
+    list.innerHTML=commandHistory.map(x=>"<li><time>"+new Date(x.at).toLocaleString()+"</time> — "+x.text.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+"</li>").join("");
+    empty.hidden=commandHistory.length>0;
+  }
+  function rememberCommand(raw){
+    const safe=/^pin(?:\s|$)/i.test(raw)?"pin [암호 숨김]":raw.slice(0,200);
+    commandHistory.unshift({text:safe,at:Date.now()});commandHistory=commandHistory.slice(0,50);
+    try{localStorage.setItem(HISTORY_KEY,JSON.stringify(commandHistory));}catch(_){}
+    renderCommandHistory();
+  }
+  renderCommandHistory();
 
   // Save/restore non-secret settings only (password is never stored)
   function loadCfg(){
@@ -603,9 +649,11 @@ kickru.com
     const raw = commandInput.value.trim();
     commandInput.value = "";
     if(!raw) return;
+    rememberCommand(raw);
     const splitAt = raw.indexOf(" ");
     const cmd = (splitAt < 0 ? raw : raw.slice(0, splitAt)).toLowerCase();
     const arg = splitAt < 0 ? "" : raw.slice(splitAt + 1).trim();
+    showCommandDetails(cmd,arg);
     try{
       if(cmd === "help") { say(commandHelp); openHelpDialog(); }
       else if(cmd === "list"){

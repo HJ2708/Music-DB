@@ -903,68 +903,42 @@ restoreExtraObj = function(o){
   return n;
 };
 
-/* Admin: download pristine standalone HTML file */
-function admDownloadHtml(){
-  var btn = document.getElementById("admHtmlBtn");
-  var msg = document.getElementById("admHtmlMsg");
-  var lnk = document.getElementById("admHtmlLink");
-  var fname = "아침방송_음악검열목록.html";
-  var urlBase = String(location.href || "").split("#")[0].split("?")[0];
-
-  function setMsg(t, bad){
-    if(!msg) return;
-    msg.style.color = bad? "var(--bad)" : "";
-    msg.textContent = t;
-  }
-  function triggerSave(htmlText, label){
-    var blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
-    var objUrl = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = objUrl;
-    a.download = fname;
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    if(lnk){
-      lnk.href = objUrl;
-      lnk.download = fname;
-      lnk.style.display = "inline-flex";
-    }
-    setTimeout(function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} }, 60000);
-    var kb = Math.max(1, Math.round(blob.size / 1024));
-    var sz = kb >= 1024? (kb / 1024).toFixed(1) + "MB" : kb + "KB";
-    setMsg(label + " (" + sz + ") · 자동 저장 안 되면 옆 ‘직접 저장 링크’ 길게 눌러 저장", false);
-    try{ auditLog("백업", "HTML 파일 내려받기 (" + sz + ")"); }catch(e){}
-  }
-
-  if(btn) btn.disabled = true;
-  setMsg("HTML 파일 준비 중…", false);
-
-  var canFetch = /^https?:\/\//i.test(urlBase);
-  var job = canFetch
-? fetch(urlBase, { cache: "no-store" }).then(function(res){
-        if(!res.ok) throw new Error("HTTP " + res.status);
-        return res.text();
-      }).then(function(txt){
-        if(txt.indexOf("<!doctype html") === -1 && txt.indexOf("<!DOCTYPE html") === -1){
-          throw new Error("NOT_HTML");
-        }
-        triggerSave(txt, "원본 HTML 내려받기 완료");
-      })
-    : Promise.reject(new Error("NON_HTTP"));
-
-  job.catch(function(){
-    try{
-      var snap = "<!doctype html>\n" + document.documentElement.outerHTML;
-      triggerSave(snap, "현재 화면 HTML 내려받기 완료");
-    }catch(e){
-      setMsg("HTML 파일 생성 실패 (주소창에서 직접 열어 저장)", true);
-    }
-  }).then(function(){
-    if(btn) btn.disabled = false;
-  });
+/* Admin: download the complete runnable source package */
+function admDownloadProgram(){
+  var btn=document.getElementById("admProgramBtn"),msg=document.getElementById("admProgramMsg"),lnk=document.getElementById("admProgramLink");
+  var name="아침방송음악_프로그램.zip";
+  var files=[
+    "index.html","blocker.html","README.md","package.json","serve.cjs","start.cmd",
+    "css/core/01-font-scale.css","css/core/02-base.css","css/core/03-auto-ink.css","css/core/04-typography.css","css/core/05-dialogs.css","css/core/06-date-inputs.css","css/core/07-surfaces.css","css/core/08-seasonal-theme.css",
+    "css/features/01-home-summary.css","css/features/02-script-calendar.css","css/features/03-lrclib-lyrics.css","css/features/04-suite-extensions.css","css/features/05-censor-buttons.css","css/features/06-game-blocker-win.css",
+    "css/mac/01-fouc-guard.css","css/mac/02-dock.css","css/mac/03-desktop.css","css/mac/04-liquid-glass.css","css/mac/05-ui-fixes.css","css/mac/06-widget-shape.css","css/mac/07-glass-cards.css","css/mac/08-glass-finish.css",
+    "js/core/01-app.js","js/core/02-auto-ink.js","js/core/03-feature-guide.js",
+    "js/features/01-home-cooldown.js","js/features/02-script-calendar.js","js/features/03-lrclib-lyrics.js","js/features/04-suite-extensions.js","js/features/05-widget-fit.js","js/features/06-itunes-search.js","js/features/07-lyrics-fallback.js","js/features/08-catalog-search.js",
+    "js/mac/01-fouc-fallback.js","js/mac/02-dock.js","js/mac/03-desktop.js","js/mac/04-liquid-glass.js","js/vendor/xlsx.js"
+  ];
+  function setMsg(text,bad){if(msg){msg.style.color=bad?"var(--bad)":"";msg.textContent=text;}}
+  if(btn)btn.disabled=true;
+  if(lnk)lnk.style.display="none";
+  setMsg("프로그램 파일을 모으는 중… ("+files.length+"개)",false);
+  var base=new URL("./",location.href);
+  Promise.all(files.map(function(path){
+    return fetch(new URL(path,base),{cache:"no-store"}).then(function(res){
+      if(!res.ok)throw new Error(path+" · HTTP "+res.status);
+      return res.arrayBuffer().then(function(buf){return {name:path,bytes:new Uint8Array(buf),at:Date.now()};});
+    });
+  })).then(function(entries){
+    if(typeof buildZipBlob!=="function")throw new Error("ZIP 생성 도구를 찾지 못했습니다.");
+    var blob=buildZipBlob(entries),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+    if(lnk){lnk.href=url;lnk.download=name;lnk.style.display="inline-flex";}
+    setTimeout(function(){try{URL.revokeObjectURL(url);}catch(e){}},60000);
+    var kb=Math.max(1,Math.round(blob.size/1024)),size=kb>=1024?(kb/1024).toFixed(1)+"MB":kb+"KB";
+    setMsg("전체 프로그램 ZIP 생성 완료 · "+entries.length+"개 파일 · "+size+". 압축을 푼 뒤 index.html을 여세요.",false);
+    try{auditLog("백업","프로그램 ZIP 내려받기 ("+size+")");}catch(e){}
+  }).catch(function(error){setMsg("프로그램 ZIP 생성 실패: "+(error&&error.message?error.message:"파일을 가져오지 못했습니다."),true);})
+    .then(function(){if(btn)btn.disabled=false;});
 }
+function admDownloadHtml(){return admDownloadProgram();}
 
 /* Initial mount */
 lrcRenderQueueBar();

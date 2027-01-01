@@ -6774,7 +6774,7 @@ function admLogClear(){
     output.textContent = text;
     output.style.color = bad? "#ff8585" : "#76b784";
   }
-  var helpText = "명령어: help, status, pw show|hide|copy|set <숫자암호>|change <현재암호> <새암호>|delete, reset, html, blocker, logs [all|초기화|암호|백업|일괄 수정], logs clear, persist on|off, window close|minimize|maximize|restore, exit";
+  var helpText = "명령어: help, status, pw show|hide|copy|set <숫자암호>|change <현재암호> <새암호>|delete, reset, program (또는 html), blocker, logs [all|초기화|암호|백업|일괄 수정], logs clear, persist on|off, window close|minimize|maximize|restore, exit";
   input.addEventListener("keydown", async function(event){
     if(event.key !== "Enter") return;
     event.preventDefault();
@@ -6801,7 +6801,7 @@ function admLogClear(){
         await admChangePw();
         print(document.getElementById("admPwMsg").textContent || "암호 처리 완료.", !!document.getElementById("admPwMsg").textContent && /실패|오류|다르|올바르지/.test(document.getElementById("admPwMsg").textContent));
       }else if(cmd === "reset"){ admResetStart(); print("초기화 확인 창을 열었습니다."); }
-      else if(cmd === "html"){ admDownloadHtml(); print("앱 HTML 파일 내려받기를 시작했습니다."); }
+      else if(cmd === "program" || cmd === "html"){ admDownloadProgram(); print("전체 프로그램 ZIP 내려받기를 시작했습니다."); }
       else if(cmd === "blocker"){ admToggleSiteBlocker(); print("사이트 차단 빌더 창 상태를 전환했습니다."); }
       else if(cmd === "logs" && sub === "clear"){ admLogClear(); print("작업 기록 삭제 확인 창을 열었습니다."); }
       else if(cmd === "logs"){
