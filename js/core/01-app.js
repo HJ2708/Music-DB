@@ -2383,7 +2383,12 @@ function autoBackupNow(){
   var buf;
   try{ buf = XLSX.write(b.wb, {type:"array", bookType:"xlsx"}); }catch(e){ return Promise.resolve(false); }
   autoBusy = true;
-  return autoH.createWritable().then(function(w){ return w.write(buf).then(function(){ return w.close(); }); })
+  var activeWriter = null;
+  return autoH.createWritable().then(function(w){ activeWriter=w; return w.write(buf).then(function(){ return w.close(); }); })
+.catch(function(e){
+    if(activeWriter && typeof activeWriter.abort==="function") return activeWriter.abort().catch(function(){}).then(function(){ throw e; });
+    throw e;
+  })
 .then(function(){ autoLast = Date.now(); autoErr = lyCutMsg(b.lyCut); if(seq===autoSeq) autoDirty = false; markBackedUp(); autoUI(); return true; },
           function(e){
             if(e && e.name==="NotAllowedError") autoGranted = false;
@@ -2393,9 +2398,7 @@ function autoBackupNow(){
 .then(function(ok){ autoBusy = false; if(autoAgain){ autoAgain = false; autoBackupNow(); } return ok; });
 }
 function schedAuto(){ if(!autoH) return; autoDirty = true; autoSeq++; clearTimeout(autoT); autoT = setTimeout(autoBackupNow, 1000); }
-function flushAuto(){ if(!autoH) return; clearTimeout(autoT); autoBackupNow(); }   // 창을 닫을 때·화면이 가려질 때 바로 저장
-window.addEventListener("pagehide", flushAuto);
-window.addEventListener("beforeunload", flushAuto);
+function flushAuto(){ if(!autoH) return; clearTimeout(autoT); autoBackupNow(); }   // 화면이 숨겨질 때만 즉시 저장. 닫기 이벤트에서는 새 비동기 쓰기를 시작하지 않음
 window.addEventListener("beforeunload", function(e){ if(autoH && autoGranted && autoDirty){ e.preventDefault(); e.returnValue = ""; } });   // 아직 파일에 저장되지 않은 변경이 있을 때만 닫기 경고
 document.addEventListener("visibilitychange", function(){ if(document.hidden) flushAuto(); });
 function delOldAuto(old, nw){   // 새 파일에 저장이 성공한 뒤에만, 기존 파일을 삭제 (같은 파일이면 삭제하지 않음)
