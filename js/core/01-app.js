@@ -3919,8 +3919,8 @@ function admResetAsk(){
   var d = document.getElementById("admRstDlg"); if(!d){ d = document.createElement("dialog"); d.id = "admRstDlg"; document.body.appendChild(d); }
   d.innerHTML = '<div class="dwrap"><div class="dhead"><h2>초기화</h2></div>'
     + '<p class="hint">지울 데이터 선택. 모두 선택하면 전체 초기화됨. 되돌릴 수 없으니 먼저 백업을 받아 두기.</p>'
-    + '<label class="urow"><input type="checkbox" id="admRstAll" checked onchange="admRstToggleAll(this.checked)"><span class="dart"><b>전체 선택</b></span></label>'
-    + RST_OPTS.map(function(o){ return '<label class="urow"><input type="checkbox" class="admRstChk" value="'+o.k+'" checked onchange="admRstSyncAll()"><span class="dart">'+o.t+'</span></label>'; }).join("")
+    + '<label class="urow"><input type="checkbox" id="admRstAll" onchange="admRstToggleAll(this.checked)"><span class="dart"><b>전체 선택</b></span></label>'
+    + RST_OPTS.map(function(o){ return '<label class="urow"><input type="checkbox" class="admRstChk" value="'+o.k+'" onchange="admRstSyncAll()"><span class="dart">'+o.t+'</span></label>'; }).join("")
     + '<p class="hint" id="admRstMsg" style="color:var(--bad)"></p>'
     + '<div class="acts"><button type="button" onclick="exportBackup()">지금 백업 받기</button> <button type="button" onclick="admCancel()">취소</button> <button type="button" class="del" onclick="admResetRun()">초기화 실행</button></div></div>';
   openD("admRstDlg");
@@ -6761,8 +6761,8 @@ function admLogClear(){
   if(!input || !output || !help) return;
   var consoleLines=[], pendingCommand="";
   function resetConsole(){
-    consoleLines=[]; pendingCommand=""; commandHistory=[]; commandRecallIndex=-1; commandDraft=""; input.value="";
-    output.textContent="관리자 세션 준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.";
+    consoleLines=[]; pendingCommand=""; commandHistory=[]; commandRecallIndex=-1; commandDraft=""; confirmPending=""; resetStage=""; resetSelection=null; input.value="";
+    output.textContent="";
     output.style.color="#76b784";
   }
   window.admConsoleReset=resetConsole;
@@ -6773,7 +6773,7 @@ function admLogClear(){
     output.style.color = bad? "#ff8585" : "#76b784";
     output.scrollTop=output.scrollHeight;
   }
-  var commandHistory=[], commandRecallIndex=-1, commandDraft="", confirmPending="";
+  var commandHistory=[], commandRecallIndex=-1, commandDraft="", confirmPending="", resetStage="", resetSelection=null;
   var helpText = "명령어: help, status, pw tell, pw copy, pw change <현재암호|-> <새암호>, pw delete, reset, program download, logs [종류], logs clear, persist on|off, exit";
   input.addEventListener("keydown", async function(event){
     if(event.key === "ArrowUp" || event.key === "ArrowDown"){
@@ -6791,10 +6791,29 @@ function admLogClear(){
     input.value = "";
     if(!raw) return;
     var parts = raw.split(/\s+/), cmd = parts[0].toLowerCase(), sub = (parts[1]||"").toLowerCase();
+    if(resetStage==="scope"){
+      pendingCommand=raw;
+      if(raw.toLowerCase()==="취소"){resetStage="";print("초기화를 취소했습니다.");return;}
+      var requested=raw.toLowerCase()==="전체"||raw.toLowerCase()==="all"?["all"]:raw.split(/[\s,]+/).filter(Boolean);
+      var selected={};
+      if(requested.length===1&&requested[0]==="all") RST_OPTS.forEach(function(o){selected[o.k]=true;});
+      else requested.forEach(function(k){if(RST_OPTS.some(function(o){return o.k===k;}))selected[k]=true;});
+      var keys=Object.keys(selected), names=RST_OPTS.filter(function(o){return selected[o.k];}).map(function(o){return o.t.split(" (")[0];});
+      if(!keys.length||keys.length!==requested.length){print("범위 코드를 확인하세요. 하나 이상 선택해야 합니다.",true);return;}
+      resetSelection=selected;resetStage="confirm";print("선택한 범위: "+names.join(", ")+"\n정말 수행할까요? 실행하려면 ‘실행’을 입력하세요. 취소는 ‘취소’ 입력.");return;
+    }
+    if(resetStage==="confirm"){
+      pendingCommand=raw;
+      if(raw==="실행"){
+        var resetNames=doReset(resetSelection||{});resetStage="";resetSelection=null;
+        print("초기화 완료: "+resetNames.join(", ")+".");return;
+      }
+      resetStage="";resetSelection=null;print("초기화를 취소했습니다.");return;
+    }
     if(confirmPending){
       if(raw==="실행"){ var approved=confirmPending; confirmPending=""; parts=approved.split(/\s+/); cmd=parts[0].toLowerCase(); sub=(parts[1]||"").toLowerCase(); }
       else { confirmPending=""; pendingCommand=raw; print("확인이 취소되었습니다."); return; }
-    }else if((cmd==="pw"&&sub==="delete")||cmd==="reset"||(cmd==="logs"&&sub==="clear")){
+    }else if((cmd==="pw"&&sub==="delete")||(cmd==="logs"&&sub==="clear")){
       confirmPending=raw; pendingCommand=raw; print("정말 수행할까요? 실행하려면 ‘실행’을 입력하세요."); return;
     }
     pendingCommand = (cmd==="pw" && (sub==="set"||sub==="change"))? "pw "+sub+" [암호 숨김]" : raw;
@@ -6817,7 +6836,10 @@ function admLogClear(){
         document.getElementById("admPwNew2").value = next;
         await admChangePw();
         print(document.getElementById("admPwMsg").textContent || "암호 처리 완료.", !!document.getElementById("admPwMsg").textContent && /실패|오류|다르|올바르지/.test(document.getElementById("admPwMsg").textContent));
-      }else if(cmd === "reset"){ admResetStart(); print("초기화 확인 창을 열었습니다."); }
+      }else if(cmd === "reset"){
+        resetStage="scope";
+        print("초기화 범위를 모두 골라주세요. 전체 또는 코드들을 쉼표로 입력하세요:\n전체 / "+RST_OPTS.map(function(o){return o.k+" = "+o.t;}).join("\n"));
+      }
       else if(cmd === "program" && sub === "download"){ admDownloadProgram(); print("전체 프로그램 ZIP 내려받기를 시작했습니다."); }
       else if(cmd === "blocker"){ admToggleSiteBlocker(); print("사이트 차단 빌더 창 상태를 전환했습니다."); }
       else if(cmd === "logs" && sub === "clear"){ admLogClear(); print("작업 기록 삭제 확인 창을 열었습니다."); }

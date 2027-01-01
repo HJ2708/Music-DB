@@ -256,9 +256,8 @@
 <p class="lead" id="admLead">관리자 전용 화면 (암호 보호)</p>
 <p class="msg" id="admMsg" role="status" aria-live="polite"></p>
 <section class="adm-console" aria-label="관리자 명령 프롬프트">
-  <pre id="admCommandOutput" role="status" aria-live="polite">관리자 세션 준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.</pre>
-  <div class="adm-command-line"><span class="adm-prompt">C:\ADMIN&gt;</span><input type="text" id="admCommandInput" autocomplete="off" spellcheck="false" aria-label="관리자 명령어 입력" placeholder="명령 입력 후 Enter"></div>
-  <p class="adm-cmd-hint">안내: <code>help</code> · 창 닫기: <code>window close</code> · 홈으로: <code>exit</code></p>
+  <pre id="admCommandOutput" role="status" aria-live="polite"></pre>
+  <div class="adm-command-line"><span class="adm-prompt">C:\Users\hyukj&gt;</span><input type="text" id="admCommandInput" autocomplete="off" spellcheck="false" aria-label="관리자 명령어 입력" placeholder=""></div>
 </section>
 <dialog id="admHelpDialog" class="adm-help-dialog" aria-labelledby="admHelpTitle">
   <h2 id="admHelpTitle">관리자 명령어 설명</h2>
@@ -269,7 +268,7 @@
     <div><code>pw copy</code> — 현재 세션 암호 복사</div>
     <div><code>pw change 현재암호 새암호</code> — 관리자 숫자 암호 변경 (각 4~12자리, 첫 등록은 <code>pw change - 새암호</code>)</div>
     <div><code>pw delete</code> — 관리자 암호 삭제</div>
-    <div><code>reset</code> — 선택 초기화 확인 창 열기</div>
+    <div><code>reset</code> — 콘솔에서 초기화 범위를 선택하고 확인</div>
     <div><code>program download</code> — 전체 프로그램 ZIP 내려받기</div>
     <div><code>logs 암호</code> — 전체 또는 종류별 작업 기록 표시</div>
     <div><code>logs clear</code> — 작업 기록 삭제</div>

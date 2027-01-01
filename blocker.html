@@ -51,16 +51,14 @@
     <h1>사이트 차단 빌더</h1>
     <p class="sub">사이트 차단 목록을 만들 수 있습니다. 확장 프로그램 ZIP 또는 Windows hosts 파일에 추가할 내용을 생성합니다. 127.0.0.1은 모든 컴퓨터에서 자기 컴퓨터를 가리키는 주소입니다.</p>
     <div id="commandOpsPanel">
-    <h2>명령 프롬프트</h2>
-    <pre id="commandOutput" class="msg" role="status" aria-live="polite">준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.</pre>
+    <pre id="commandOutput" class="msg" role="status" aria-live="polite"></pre>
     <div id="commandDetails" aria-live="polite"></div>
     <section class="command-history" aria-labelledby="commandHistoryTitle">
       <h2 id="commandHistoryTitle">명령어 기록</h2>
       <ol id="commandHistory"></ol>
       <p id="commandHistoryEmpty" class="sub">아직 실행한 명령이 없습니다.</p>
     </section>
-    <div class="command-line"><span class="prompt">C:\BLOCKER&gt;</span><input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder="명령 입력 후 Enter"></div>
-    <p class="sub" style="margin-top:8px">차단 목록 명령은 <code>add poki.com</code>, 목록은 <code>list</code>, 안내는 <code>help</code>입니다.</p>
+    <div class="command-line"><span class="prompt">C:\Users\hyukj&gt;</span><input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder=""></div>
     </div>
   </section>
 
@@ -69,20 +67,18 @@
     <div class="help-list">
       <div><code>help</code> — 명령어 목록 표시</div>
       <div><code>list</code> — 현재 차단 목록 표시</div>
+      <div><code>edit list</code> — 차단 줄을 편집하고 Enter로 반영</div>
+      <div><code>set list standard</code> — 현재 차단 목록을 기본값으로 설정</div>
+      <div><code>add list standard</code> — 현재 목록에 없는 기본값 사이트 추가</div>
       <div><code>add poki.com</code> — 차단 목록에 주소 추가</div>
       <div><code>remove poki.com</code> — 해당 주소를 목록에서 삭제</div>
-      <div><code>clear</code> — 차단 목록 비우기</div>
-      <div><code>edit hosts</code> — hosts 차단 줄을 편집하고 Enter로 반영</div>
       <div><code>copy hosts</code> — hosts 차단 줄 복사</div>
       <div><code>copy dns</code> — DNS 갱신 명령을 hosts 줄과 구분해 복사</div>
       <div><code>test https://poki.com</code> — 주소가 현재 목록에 걸리는지 확인</div>
       <div><code>limit 5</code> — 일일 허용 시간(분) 설정 (0~120)</div>
-      <div><code>pin 1234</code> — 확장 프로그램 해제 암호 설정 (최소 4자)</div>
-      <div><code>pin off</code> — 해제 암호 비우기</div>
+      <div><code>pin 1234</code> — 확장 프로그램 해제 암호 설정 (숫자 4~12자리)</div>
       <div><code>game ask on</code> / <code>game ask off</code> — 게임 감지 질문 켜기/끄기</div>
-      <div><code>build-s settings</code> — 허용 시간과 게임 감지 설정 확인</div>
-      <div><code>window close</code> / <code>window minimize</code> — 빌더 창 닫기·최소화</div>
-      <div><code>window maximize</code> / <code>window restore</code> — 빌더 창 확대·복원</div>
+      <div><code>build's settings</code> — 허용 시간과 게임 감지 설정 확인</div>
       <div><code>build</code> — 확장 프로그램 ZIP 생성</div>
     </div>
     <button type="button" id="helpClose">닫기</button>
@@ -313,14 +309,16 @@ kickru.com
 
   const commandDetails=el("commandDetails");
   const hostsSection=el("hostsOut").closest("section");
+  const listSection=el("domains").closest("section");
   const buildSection=el("buildMsg").closest("section");
-  hostsSection.hidden=true; buildSection.hidden=true;
-  commandDetails.append(hostsSection,buildSection);
+  const standardDomains=el("domains").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  hostsSection.hidden=true; listSection.hidden=true; buildSection.hidden=true;
+  commandDetails.append(hostsSection,listSection,buildSection);
   function showCommandDetails(cmd,arg){
     const isHosts=(cmd==="edit"&&/^hosts$/i.test(arg))||(cmd==="copy"&&/^(hosts|dns)$/i.test(arg));
-    const isBuild=cmd==="build";
-    hostsSection.hidden=!isHosts; buildSection.hidden=!isBuild;
-    if(isHosts||isBuild) commandDetails.scrollIntoView({block:"nearest",behavior:"smooth"});
+    const isBuild=cmd==="build",isEditList=cmd==="edit"&&/^list$/i.test(arg);
+    hostsSection.hidden=!isHosts; listSection.hidden=!isEditList; buildSection.hidden=!isBuild;
+    if(isHosts||isBuild||isEditList) commandDetails.scrollIntoView({block:"nearest",behavior:"smooth"});
   }
   let commandHistory=[], latestCommandEntry=null, commandRecallIndex=-1, commandDraft="";
   function renderCommandHistory(){
@@ -336,7 +334,7 @@ kickru.com
   }
   window.resetCommandSession=function(){
     commandHistory=[];latestCommandEntry=null;commandRecallIndex=-1;commandDraft="";commandInput.value="";
-    commandOutput.textContent="준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.";commandOutput.className="msg";
+    commandOutput.textContent="";commandOutput.className="msg";
     el("hostsOut").value="";el("hostsMsg").textContent="";el("buildMsg").textContent="";
     showCommandDetails("","");renderCommandHistory();
   };
@@ -511,7 +509,7 @@ kickru.com
     const domains = getDomains();
     if(!domains.length){ msg.textContent = "차단할 도메인을 1개 이상 입력하세요."; msg.className = "msg err"; return; }
     const pin = el("pin").value.trim();
-    if(pin && pin.length < 4){ msg.textContent = "해제 암호는 4자 이상 입력하세요."; msg.className = "msg err"; return; }
+    if(pin && !/^\d{4,12}$/.test(pin)){ msg.textContent = "해제 암호는 숫자 4~12자리로 입력하세요."; msg.className = "msg err"; return; }
     let adminHash = null;
     if(pin){
       if(!crypto.subtle){ msg.textContent = "HTTPS 또는 localhost 환경에서 암호 해시를 생성할 수 있습니다."; msg.className = "msg err"; return; }
@@ -532,10 +530,10 @@ kickru.com
       name: "사이트 차단 확장 프로그램",
       version: "1.2.0",
       description: "사용자가 설정한 사이트와 경로를 차단합니다.",
-      permissions: ["declarativeNetRequest","storage"],
+      permissions: ["declarativeNetRequest","storage","tabs","alarms"],
       host_permissions: ["<all_urls>"],
       declarative_net_request: {
-        rule_resources: [{id:"block_rules", enabled:true, path:"rules.json"}]
+        rule_resources: [{id:"block_rules", enabled:false, path:"rules.json"}]
       },
       options_page: "options.html"
     };
@@ -544,7 +542,7 @@ kickru.com
       js: ["detect.js"],
       run_at: "document_idle"
     }];
-    if(askGame) manifest.background = { service_worker: "bg.js" };
+    manifest.background = { service_worker: "bg.js" };
     const rules = domains.map((d,i) => ({
       id: i+1,
       priority: 1,
@@ -559,7 +557,19 @@ kickru.com
       {name:"options.html", content:optionsHtml}
     ];
     {
-      const bgJs = `chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+      const bgJs = `const GB_CONFIG=${JSON.stringify({domains:domains,dailyLimitSec:config.dailyLimitSec})};
+const RULESET="block_rules", DAY_KEY="gbUsageDay", USED_KEY="gbUsedSeconds", ACTIVE_KEY="gbActiveTab", SINCE_KEY="gbActiveSince";
+function dayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function isBlockedUrl(url){try{const u=new URL(url);const h=u.hostname.toLowerCase().replace(/^www\\./,"");return GB_CONFIG.domains.some(d=>{const i=d.indexOf("/"),host=(i<0?d:d.slice(0,i)).toLowerCase(),path=i<0?"":d.slice(i);return (h===host||h.endsWith("."+host))&&(!path||u.pathname===path||u.pathname.startsWith(path+"/"));});}catch(_){return false;}}
+function get(keys){return new Promise(resolve=>chrome.storage.local.get(keys,resolve));}
+function set(obj){return new Promise(resolve=>chrome.storage.local.set(obj,resolve));}
+function rules(enable){return new Promise(resolve=>chrome.declarativeNetRequest.updateEnabledRulesets({enableRulesetIds:enable?[RULESET]:[],disableRulesetIds:enable?[]:[RULESET]},resolve));}
+async function flush(){const s=await get([DAY_KEY,USED_KEY,ACTIVE_KEY,SINCE_KEY]);const now=Date.now(),today=dayKey();let used=s[DAY_KEY]===today?(Number(s[USED_KEY])||0):0;const since=Number(s[SINCE_KEY])||now;if(s[ACTIVE_KEY]!=null)used+=Math.max(0,now-since)/1000;await set({[DAY_KEY]:today,[USED_KEY]:used,[SINCE_KEY]:now});await rules(used>=GB_CONFIG.dailyLimitSec);return used;}
+async function updateActive(){const used=await flush();const tabs=await new Promise(resolve=>chrome.tabs.query({active:true,lastFocusedWindow:true},resolve));const t=tabs&&tabs[0];await set({[ACTIVE_KEY]:t&&isBlockedUrl(t.url)?t.id:null,[SINCE_KEY]:Date.now()});await rules(used>=GB_CONFIG.dailyLimitSec);}
+chrome.runtime.onInstalled.addListener(updateActive);chrome.runtime.onStartup.addListener(updateActive);
+chrome.tabs.onActivated.addListener(updateActive);chrome.tabs.onUpdated.addListener((id,change,tab)=>{if(tab.active&&change.url)updateActive();});chrome.tabs.onRemoved.addListener(id=>get([ACTIVE_KEY]).then(s=>{if(s[ACTIVE_KEY]===id)updateActive();}));chrome.windows.onFocusChanged.addListener(updateActive);
+chrome.alarms.create("gb-daily-usage",{periodInMinutes:0.5});chrome.alarms.onAlarm.addListener(a=>{if(a.name==="gb-daily-usage")updateActive();});updateActive();
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === "gb-add-block" && msg.host) {
     const host = String(msg.host).toLowerCase().replace(/^www\\./, "");
     chrome.storage.local.get({ customBlocked: [] }, (res) => {
@@ -579,6 +589,7 @@ kickru.com
       const detectJs = `(function(){
   if (window.top !== window) return;
   const blockedDomains = ${JSON.stringify(domains)};
+  const dailyLimitSec = ${config.dailyLimitSec};
   function isConfiguredBlocked(){
     const hostNow=location.hostname.toLowerCase().replace(/^www\\./, "");
     const pathNow=location.pathname;
@@ -586,7 +597,12 @@ kickru.com
   }
   function coverRestoredPage(){
     if(!isConfiguredBlocked()) return;
-    document.documentElement.innerHTML='<head><meta charset="utf-8"><title>사이트 차단</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#101827;color:white;font:20px sans-serif"><main style="text-align:center;padding:30px"><h1>차단된 사이트</h1><p>이 주소는 사이트 차단 목록에 있습니다.</p></main></body>';
+    chrome.storage.local.get({gbUsageDay:"",gbUsedSeconds:0},res=>{
+      const d=new Date(),today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      const used=res.gbUsageDay===today?(Number(res.gbUsedSeconds)||0):0;
+      if(used<dailyLimitSec)return;
+      document.documentElement.innerHTML='<head><meta charset="utf-8"><title>사이트 차단</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#101827;color:white;font:20px sans-serif"><main style="text-align:center;padding:30px"><h1>차단된 사이트</h1><p>오늘 허용 시간이 끝났습니다.</p></main></body>';
+    });
   }
   window.addEventListener("pageshow", coverRestoredPage);
   if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") coverRestoredPage();
@@ -643,7 +659,15 @@ kickru.com
     commandOutput.className = "msg" + (isError ? " err" : " ok");
     if(latestCommandEntry){latestCommandEntry.result=String(text);renderCommandHistory();}
   }
-  const commandHelp = "명령어: help, list, add <주소>, remove <주소>, clear, edit hosts, copy hosts, copy dns, test <URL>, limit <0~120>, pin <암호|off>, game ask <on|off>, build-s settings, build";
+  const commandHelp = "help | list | edit list | set list standard | add list standard | add [웹사이트] | remove [웹사이트] | copy hosts | copy dns | test [웹사이트] | limit [0~120] | pin [4~12자리] | game ask on/off | build's settings | build";
+  el("domains").readOnly=true;
+  el("domains").addEventListener("keydown",function(event){
+    if(event.key==="Enter"&&!event.shiftKey&&!this.readOnly){
+      event.preventDefault();this.readOnly=true;saveCfg();
+      const count=getDomains().length;
+      say("차단 목록을 반영했습니다. (유효한 주소 "+count+"개)");
+    }
+  });
   el("hostsOut").addEventListener("keydown",function(event){if(event.key==="Enter"&&!event.shiftKey&&!this.readOnly){event.preventDefault();this.readOnly=true;el("hostsMsg").textContent="편집한 hosts 차단 줄을 반영했습니다. 실제 Windows hosts 파일에는 관리자 권한으로 붙여 넣어 저장하세요.";el("hostsMsg").className="msg ok";}});
   commandInput.addEventListener("keydown", async function(event){
     if(event.key==="ArrowUp"||event.key==="ArrowDown"){
@@ -672,6 +696,14 @@ kickru.com
       else if(cmd === "list"){
         const list = getDomains();
         say(list.length ? list.join("\n") : "차단 목록이 비어 있습니다.");
+      }else if(cmd === "set" && /^list\s+standard$/i.test(arg)){
+        el("domains").value=standardDomains.join("\n");saveCfg();
+        say("기본 차단 목록으로 설정했습니다. ("+standardDomains.length+"개)");
+      }else if(cmd === "add" && /^list\s+standard$/i.test(arg)){
+        const current=getDomains(), seen=new Set(current);
+        const missing=standardDomains.filter(d=>!seen.has(d));
+        el("domains").value=[...current,...missing].join("\n");saveCfg();
+        say("기본 차단 목록에서 "+missing.length+"개를 추가했습니다. (총 "+(current.length+missing.length)+"개)");
       }else if(cmd === "add" || cmd === "remove"){
         const normalized = arg.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
         if(!normalized || !/^[a-z0-9.-]+\.[a-z]{2,}(\/[^\s?#]*)?$/.test(normalized)){
@@ -689,6 +721,10 @@ kickru.com
         el("domains").value = "";
         saveCfg();
         say("차단 목록을 비웠습니다.");
+      }else if(cmd === "edit" && arg.toLowerCase()==="list"){
+        buildSection.hidden=false;
+        const listEditor=el("domains");listEditor.readOnly=false;listEditor.focus();
+        say("차단 목록을 편집 중입니다. 편집을 마치고 Enter를 눌러 반영하세요.");
       }else if(cmd === "edit" && arg.toLowerCase()==="hosts"){
         el("hostsBtn").click();
         const out=el("hostsOut");out.readOnly=false;out.focus();out.setSelectionRange(out.value.length,out.value.length);
@@ -714,8 +750,8 @@ kickru.com
         if(arg.toLowerCase() === "off"){
           el("pin").value = "";
           say("해제 암호를 비웠습니다.");
-        }else if(arg.length < 4){
-          say("암호는 4자 이상이어야 합니다. 사용법: pin 1234", true);
+        }else if(!/^\d{4,12}$/.test(arg)){
+          say("암호는 숫자 4~12자리여야 합니다. 사용법: pin 1234", true);
         }else{
           el("pin").value = arg;
           say("해제 암호를 이번 ZIP 생성에 설정했습니다. 암호는 저장되지 않습니다.");
@@ -724,7 +760,7 @@ kickru.com
         el("askGame").checked = /\bon$/i.test(arg);
         saveCfg();
         say("게임 감지 질문: " + (el("askGame").checked ? "켜짐" : "꺼짐"));
-      }else if(cmd === "build-s" && arg.toLowerCase()==="settings"){
+      }else if((cmd === "build's" || cmd === "build-s") && arg.toLowerCase()==="settings"){
         say("일일 허용 시간: " + el("limitMin").value + "분\n게임 감지 질문: " + (el("askGame").checked?"켜짐":"꺼짐") + "\n해제 암호: " + (el("pin").value?"설정됨 (저장 안 됨)":"미설정"));
       }else if(cmd === "window"){
         const win = window.parent && window.parent.document.getElementById("gbMacWin");
