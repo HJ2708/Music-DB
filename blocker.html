@@ -29,10 +29,11 @@
   .command-tab-bar button[aria-selected="true"]{border-color:var(--acc);color:var(--acc)}
   .prompt{color:var(--ok);font-weight:800;white-space:nowrap}
   #commandInput{min-width:0;flex:1}
-  #commandOutput{min-height:90px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-  .command-history{margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);background:#000}
-  .command-history h2{margin:0 0 6px}
-  #commandHistory{margin:0;padding-left:24px;max-height:150px;overflow:auto;display:grid;gap:3px}
+  #commandOutput{min-height:44px;max-height:35vh;overflow:auto;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .command-history{margin:0;padding:0;border:0;background:transparent}
+  .command-history h2,.command-history>p{display:none}
+  #commandHistory{margin:0;padding-left:24px;max-height:28vh;overflow:auto;display:grid;gap:5px}
+  #commandHistory pre{margin:2px 0 0;white-space:pre-wrap;color:var(--ink);font:inherit}
   #commandDetails{display:grid;gap:12px;margin-top:12px}
   #commandDetails>section{margin:0}
   .command-only-hidden{display:none!important}
@@ -50,12 +51,7 @@
     <h1>사이트 차단 빌더</h1>
     <p class="sub">사이트 차단 목록을 만들 수 있습니다. 확장 프로그램 ZIP 또는 Windows hosts 파일에 추가할 내용을 생성합니다. 127.0.0.1은 모든 컴퓨터에서 자기 컴퓨터를 가리키는 주소입니다.</p>
     <div id="commandOpsPanel">
-    <h2>명령어 조작</h2>
-    <div class="command-line">
-      <span class="prompt">C:\BLOCKER&gt;</span>
-      <input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder="예: add poki.com">
-    </div>
-    <p class="sub" style="margin-top:8px">차단할 사이트 주소는 이 입력칸에 <code>add poki.com</code>처럼 입력하고 Enter를 누르세요. 목록은 <code>list</code>, 명령 안내는 <code>help</code>, 창 닫기는 <code>window close</code>입니다.</p>
+    <h2>명령 프롬프트</h2>
     <pre id="commandOutput" class="msg" role="status" aria-live="polite">준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.</pre>
     <div id="commandDetails" aria-live="polite"></div>
     <section class="command-history" aria-labelledby="commandHistoryTitle">
@@ -63,6 +59,8 @@
       <ol id="commandHistory"></ol>
       <p id="commandHistoryEmpty" class="sub">아직 실행한 명령이 없습니다.</p>
     </section>
+    <div class="command-line"><span class="prompt">C:\BLOCKER&gt;</span><input id="commandInput" type="text" autocomplete="off" spellcheck="false" aria-label="명령어 입력" placeholder="명령 입력 후 Enter"></div>
+    <p class="sub" style="margin-top:8px">차단 목록 명령은 <code>add poki.com</code>, 목록은 <code>list</code>, 안내는 <code>help</code>입니다.</p>
     </div>
   </section>
 
@@ -74,15 +72,15 @@
       <div><code>add poki.com</code> — 차단 목록에 주소 추가</div>
       <div><code>remove poki.com</code> — 해당 주소를 목록에서 삭제</div>
       <div><code>clear</code> — 차단 목록 비우기</div>
-      <div><code>hosts</code> — Windows hosts용 차단 줄 생성 및 표시</div>
+      <div><code>edit hosts</code> — hosts 차단 줄을 편집하고 Enter로 반영</div>
       <div><code>copy hosts</code> — hosts 차단 줄 복사</div>
-      <div><code>copy setup</code> — hosts 줄과 DNS 갱신 명령을 구분해 복사</div>
+      <div><code>copy dns</code> — DNS 갱신 명령을 hosts 줄과 구분해 복사</div>
       <div><code>test https://poki.com</code> — 주소가 현재 목록에 걸리는지 확인</div>
       <div><code>limit 5</code> — 일일 허용 시간(분) 설정 (0~120)</div>
       <div><code>pin 1234</code> — 확장 프로그램 해제 암호 설정 (최소 4자)</div>
       <div><code>pin off</code> — 해제 암호 비우기</div>
-      <div><code>ask on</code> / <code>ask off</code> — 게임 감지 질문 켜기/끄기</div>
-      <div><code>settings</code> — 허용 시간과 게임 감지 설정 확인</div>
+      <div><code>game ask on</code> / <code>game ask off</code> — 게임 감지 질문 켜기/끄기</div>
+      <div><code>build-s settings</code> — 허용 시간과 게임 감지 설정 확인</div>
       <div><code>window close</code> / <code>window minimize</code> — 빌더 창 닫기·최소화</div>
       <div><code>window maximize</code> / <code>window restore</code> — 빌더 창 확대·복원</div>
       <div><code>build</code> — 확장 프로그램 ZIP 생성</div>
@@ -319,7 +317,7 @@ kickru.com
   hostsSection.hidden=true; buildSection.hidden=true;
   commandDetails.append(hostsSection,buildSection);
   function showCommandDetails(cmd,arg){
-    const isHosts=cmd==="hosts"||(cmd==="copy"&&/^(hosts|setup)$/i.test(arg));
+    const isHosts=(cmd==="edit"&&/^hosts$/i.test(arg))||(cmd==="copy"&&/^(hosts|dns)$/i.test(arg));
     const isBuild=cmd==="build";
     hostsSection.hidden=!isHosts; buildSection.hidden=!isBuild;
     if(isHosts||isBuild) commandDetails.scrollIntoView({block:"nearest",behavior:"smooth"});
@@ -645,7 +643,8 @@ kickru.com
     commandOutput.className = "msg" + (isError ? " err" : " ok");
     if(latestCommandEntry){latestCommandEntry.result=String(text);renderCommandHistory();}
   }
-  const commandHelp = "명령어: help, list, add <주소>, remove <주소>, clear, hosts, copy hosts, copy setup, test <URL>, limit <0~120>, pin <암호|off>, ask <on|off>, settings, window close|minimize|maximize|restore, build";
+  const commandHelp = "명령어: help, list, add <주소>, remove <주소>, clear, edit hosts, copy hosts, copy dns, test <URL>, limit <0~120>, pin <암호|off>, game ask <on|off>, build-s settings, build";
+  el("hostsOut").addEventListener("keydown",function(event){if(event.key==="Enter"&&!event.shiftKey&&!this.readOnly){event.preventDefault();this.readOnly=true;el("hostsMsg").textContent="편집한 hosts 차단 줄을 반영했습니다. 실제 Windows hosts 파일에는 관리자 권한으로 붙여 넣어 저장하세요.";el("hostsMsg").className="msg ok";}});
   commandInput.addEventListener("keydown", async function(event){
     if(event.key==="ArrowUp"||event.key==="ArrowDown"){
       const recallable=commandHistory.filter(x=>!/^pin(?:\s|$)/i.test(x.text)&&x.text!=="pin [암호 숨김]");
@@ -690,13 +689,14 @@ kickru.com
         el("domains").value = "";
         saveCfg();
         say("차단 목록을 비웠습니다.");
-      }else if(cmd === "hosts"){
+      }else if(cmd === "edit" && arg.toLowerCase()==="hosts"){
         el("hostsBtn").click();
-        say(el("hostsMsg").textContent, !getDomains().length);
+        const out=el("hostsOut");out.readOnly=false;out.focus();out.setSelectionRange(out.value.length,out.value.length);
+        say("hosts 차단 줄 편집 중입니다. 편집을 마치고 Enter를 눌러 반영하세요.",!getDomains().length);
       }else if(cmd === "copy" && arg.toLowerCase() === "hosts"){
         await el("hostsCopyBtn").onclick();
         say(el("hostsMsg").textContent, el("hostsMsg").classList.contains("err"));
-      }else if(cmd === "copy" && arg.toLowerCase() === "setup"){
+      }else if(cmd === "copy" && arg.toLowerCase() === "dns"){
         await el("hostsWithFlushCopyBtn").onclick();
         say(el("hostsMsg").textContent, el("hostsMsg").classList.contains("err"));
       }else if(cmd === "test"){
@@ -720,11 +720,11 @@ kickru.com
           el("pin").value = arg;
           say("해제 암호를 이번 ZIP 생성에 설정했습니다. 암호는 저장되지 않습니다.");
         }
-      }else if(cmd === "ask" && /^(on|off)$/i.test(arg)){
-        el("askGame").checked = arg.toLowerCase() === "on";
+      }else if(cmd === "game" && /^ask\s+(on|off)$/i.test(arg)){
+        el("askGame").checked = /\bon$/i.test(arg);
         saveCfg();
         say("게임 감지 질문: " + (el("askGame").checked ? "켜짐" : "꺼짐"));
-      }else if(cmd === "settings"){
+      }else if(cmd === "build-s" && arg.toLowerCase()==="settings"){
         say("일일 허용 시간: " + el("limitMin").value + "분\n게임 감지 질문: " + (el("askGame").checked?"켜짐":"꺼짐") + "\n해제 암호: " + (el("pin").value?"설정됨 (저장 안 됨)":"미설정"));
       }else if(cmd === "window"){
         const win = window.parent && window.parent.document.getElementById("gbMacWin");

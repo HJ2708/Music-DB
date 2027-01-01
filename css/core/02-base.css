@@ -583,7 +583,7 @@ body.scene-only{overscroll-behavior:none;touch-action:none}
 #adminView .adm-cmd-hint{margin:8px 0 0;color:#a3d8ad;font-size:.9rem}
 #adminView .adm-prompt{color:#55e879;font-weight:800;white-space:nowrap}
 #adminView #admCommandInput{min-width:0;flex:1;padding:10px 12px;font:inherit;background:#020604;border:1px solid #21482d;border-radius:4px;color:#b7f7c5}
-#adminView #admCommandOutput{min-height:180px;margin:12px 0 0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#020604;border:1px solid #17351f;color:#76b784;font:inherit}
+#adminView #admCommandOutput{min-height:180px;max-height:48vh;overflow:auto;margin:0;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;color:#76b784;font:inherit}
 #adminView .adm-help-dialog{width:min(620px,calc(100% - 28px));max-height:82vh;overflow:auto;background:#07110d;color:#b7f7c5;border:1px solid #21482d;border-radius:6px;padding:18px;box-shadow:0 20px 70px #000a}
 #adminView .adm-help-dialog::backdrop{background:#0009}
 #adminView .adm-help-list{display:grid;gap:9px;color:#76b784}

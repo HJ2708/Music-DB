@@ -2361,7 +2361,7 @@ function autoUI(){
   if(!st) return;
   var sup =!!window.showSaveFilePicker, framed = sup && crossFrame();
   pick.hidden =!sup; perm.hidden =!(autoH &&!autoGranted);
-  pick.textContent = autoH? "자동 백업 파일 바꾸기" : "자동 백업 파일 지정";
+  pick.textContent = autoH? "새 파일로 바꾸기" : "새 파일 지정";
   var t;
   if(!sup) t = "자동 백업은 Chrome·Edge에서 가능해요. 다른 브라우저에서는 ‘백업 내보내기’를 이용하세요.";
   else if(framed &&!autoH) t = "미리보기 화면에서는 설정할 수 없어요. 내려받은 HTML을 브라우저에서 직접 여세요.";
@@ -2458,7 +2458,7 @@ function autoAskDlg(){   // 열 때마다 앱 안 창으로 요청: 파일이 �
     : '<div class="dwrap"><div class="dhead"><h2>자동 백업 파일 지정</h2></div>'
       + '<p class="hint">자동 백업 파일이 <span onclick="autoSkip()">지정</span>되어 있지 않음. 파일을 지정하면 데이터가 바뀔 때마다, 그리고 창을 닫을 때 그 파일에 저장됨.</p>'
       + '<div class="acts"><button type="button" class="pick" onclick="closeD(\'autoAskDlg\');pickAutoFile()">새 파일 지정</button>'
-      + (window.showDirectoryPicker? '<button type="button" onclick="closeD(\'autoAskDlg\');findAutoBackupInFolder()">기존 파일 찾기</button>' : '')+'</div></div>';
+      + (window.showDirectoryPicker? '<button type="button" onclick="closeD(\'autoAskDlg\');findAutoBackupInFolder()">기존 파일 지정</button>' : '')+'</div></div>';
   openD("autoAskDlg");
 }
 async function findAutoBackupInFolder(){
@@ -6773,8 +6773,8 @@ function admLogClear(){
     output.style.color = bad? "#ff8585" : "#76b784";
     output.scrollTop=output.scrollHeight;
   }
-  var commandHistory=[], commandRecallIndex=-1, commandDraft="";
-  var helpText = "명령어: help, status, pw show|copy|set <숫자암호>|change <현재암호> <새암호>|delete, reset, program (또는 html), blocker, logs [all|초기화|암호|백업|일괄 수정], logs clear, persist on|off, window close|minimize|maximize|restore, exit";
+  var commandHistory=[], commandRecallIndex=-1, commandDraft="", confirmPending="";
+  var helpText = "명령어: help, status, pw tell, pw copy, pw change <현재암호|-> <새암호>, pw delete, reset, program download, logs [종류], logs clear, persist on|off, exit";
   input.addEventListener("keydown", async function(event){
     if(event.key === "ArrowUp" || event.key === "ArrowDown"){
       if(!commandHistory.length) return;
@@ -6791,28 +6791,34 @@ function admLogClear(){
     input.value = "";
     if(!raw) return;
     var parts = raw.split(/\s+/), cmd = parts[0].toLowerCase(), sub = (parts[1]||"").toLowerCase();
+    if(confirmPending){
+      if(raw==="실행"){ var approved=confirmPending; confirmPending=""; parts=approved.split(/\s+/); cmd=parts[0].toLowerCase(); sub=(parts[1]||"").toLowerCase(); }
+      else { confirmPending=""; pendingCommand=raw; print("확인이 취소되었습니다."); return; }
+    }else if((cmd==="pw"&&sub==="delete")||cmd==="reset"||(cmd==="logs"&&sub==="clear")){
+      confirmPending=raw; pendingCommand=raw; print("정말 수행할까요? 실행하려면 ‘실행’을 입력하세요."); return;
+    }
     pendingCommand = (cmd==="pw" && (sub==="set"||sub==="change"))? "pw "+sub+" [암호 숨김]" : raw;
     commandRecallIndex = -1; commandDraft = "";
     if(!(cmd === "pw" && (sub === "set" || sub === "change"))){ commandHistory.unshift(raw); commandHistory = commandHistory.slice(0,30); }
     try{
       if(cmd === "help"){ print(helpText); openHelp(); }
       else if(cmd === "status") print("관리자 인증: " + (admOK?"완료":"확인 필요") + "\n관리자 암호: " + (hasPw()?"등록됨":"미등록") + "\n사이트 차단 빌더: " + (document.getElementById("gbMacWin") && !document.getElementById("gbMacWin").hidden?"열림":"닫힘"));
-      else if(cmd === "pw" && sub === "show"){ admPwShown = true; admRenderPwBox(); print(admCurPw?"현재 세션 암호: "+admCurPw:"암호가 등록되어 있지 않거나 현재 세션에서 확인되지 않았습니다.", !admCurPw); }
+      else if(cmd === "pw" && (sub === "show" || sub === "tell")){ admPwShown = true; admRenderPwBox(); print(admCurPw?"현재 세션 암호: "+admCurPw:"암호가 등록되어 있지 않거나 현재 세션에서 확인되지 않았습니다.", !admCurPw); }
       else if(cmd === "pw" && sub === "copy"){ admCopyPw(); print(admCurPw?"현재 세션 암호 복사를 요청했습니다.":"현재 세션 암호가 없어 복사할 수 없습니다.", !admCurPw); }
       else if(cmd === "pw" && sub === "delete"){ admDeletePw(); print("암호 삭제 확인 창을 열었습니다."); }
       else if(cmd === "pw" && (sub === "set" || sub === "change")){
-        var current = sub === "change"? (parts[2]||"") : "";
-        var next = sub === "change"? (parts[3]||"") : (parts[2]||"");
-        if(sub === "set" && hasPw()){ print("암호가 이미 등록되어 있습니다. pw change 현재암호 새암호 를 사용하세요.", true); return; }
-        if(sub === "change" && !hasPw()){ print("현재 암호가 없습니다. pw set 새암호 를 사용하세요.", true); return; }
-        if(!/^\d{4,12}$/.test(next) || (sub === "change" && !/^\d{4,12}$/.test(current))){ print("암호는 숫자 4~12자리여야 합니다.", true); return; }
+        var current = sub === "set"? "" : (parts[2]||""), next = sub === "set"? (parts[2]||"") : (parts[3]||"");
+        if((sub === "set" || current==="-") && hasPw()){ print("암호가 이미 등록되어 있습니다. 현재 암호를 입력해 pw change 현재암호 새암호 로 변경하세요.", true); return; }
+        if(sub === "change" && current!=="-" && !hasPw()){ print("첫 등록은 pw change - 새암호 형식으로 입력하세요.", true); return; }
+        if(!/^\d{4,12}$/.test(next) || (current!=="-" && current!=="" && !/^\d{4,12}$/.test(current))){ print("암호는 숫자 4~12자리여야 합니다. 첫 등록은 pw change - 새암호 형식입니다.", true); return; }
+        if(current==="-") current="";
         document.getElementById("admPwCur").value = current;
         document.getElementById("admPwNew").value = next;
         document.getElementById("admPwNew2").value = next;
         await admChangePw();
         print(document.getElementById("admPwMsg").textContent || "암호 처리 완료.", !!document.getElementById("admPwMsg").textContent && /실패|오류|다르|올바르지/.test(document.getElementById("admPwMsg").textContent));
       }else if(cmd === "reset"){ admResetStart(); print("초기화 확인 창을 열었습니다."); }
-      else if(cmd === "program" || cmd === "html"){ admDownloadProgram(); print("전체 프로그램 ZIP 내려받기를 시작했습니다."); }
+      else if(cmd === "program" && sub === "download"){ admDownloadProgram(); print("전체 프로그램 ZIP 내려받기를 시작했습니다."); }
       else if(cmd === "blocker"){ admToggleSiteBlocker(); print("사이트 차단 빌더 창 상태를 전환했습니다."); }
       else if(cmd === "logs" && sub === "clear"){ admLogClear(); print("작업 기록 삭제 확인 창을 열었습니다."); }
       else if(cmd === "logs"){

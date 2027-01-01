@@ -256,30 +256,24 @@
 <p class="lead" id="admLead">관리자 전용 화면 (암호 보호)</p>
 <p class="msg" id="admMsg" role="status" aria-live="polite"></p>
 <section class="adm-console" aria-label="관리자 명령 프롬프트">
-  <div class="adm-command-line">
-    <span class="adm-prompt">C:\ADMIN&gt;</span>
-    <input type="text" id="admCommandInput" autocomplete="off" spellcheck="false" aria-label="관리자 명령어 입력" placeholder="예: status 또는 blocker">
-  </div>
-  <p class="adm-cmd-hint">관리자 기능은 이 입력칸에 명령어로 입력하고 Enter를 누르세요. 안내: <code>help</code> · 창 닫기: <code>window close</code> · 홈으로: <code>exit</code></p>
   <pre id="admCommandOutput" role="status" aria-live="polite">관리자 세션 준비됨. 명령어 설명은 help 를 실행하면 표시됩니다.</pre>
+  <div class="adm-command-line"><span class="adm-prompt">C:\ADMIN&gt;</span><input type="text" id="admCommandInput" autocomplete="off" spellcheck="false" aria-label="관리자 명령어 입력" placeholder="명령 입력 후 Enter"></div>
+  <p class="adm-cmd-hint">안내: <code>help</code> · 창 닫기: <code>window close</code> · 홈으로: <code>exit</code></p>
 </section>
 <dialog id="admHelpDialog" class="adm-help-dialog" aria-labelledby="admHelpTitle">
   <h2 id="admHelpTitle">관리자 명령어 설명</h2>
   <div class="adm-help-list">
     <div><code>help</code> — 명령어 목록 표시</div>
     <div><code>status</code> — 관리자 기능 상태 표시</div>
-    <div><code>pw show</code> — 현재 세션 암호 출력</div>
+    <div><code>pw tell</code> — 현재 세션 암호 알려주기</div>
     <div><code>pw copy</code> — 현재 세션 암호 복사</div>
-    <div><code>pw set 1234</code> — 첫 관리자 숫자 암호 등록</div>
-    <div><code>pw change 현재암호 새암호</code> — 관리자 숫자 암호 변경 (각 4~12자리)</div>
-    <div><code>pw delete</code> — 관리자 암호 삭제 확인 창 열기</div>
+    <div><code>pw change 현재암호 새암호</code> — 관리자 숫자 암호 변경 (각 4~12자리, 첫 등록은 <code>pw change - 새암호</code>)</div>
+    <div><code>pw delete</code> — 관리자 암호 삭제</div>
     <div><code>reset</code> — 선택 초기화 확인 창 열기</div>
-    <div><code>program</code> — 전체 프로그램 ZIP 내려받기 (<code>html</code>도 사용 가능)</div>
-    <div><code>blocker</code> — 사이트 차단 빌더 창 열기·닫기</div>
-    <div><code>logs</code> / <code>logs 암호</code> — 전체 또는 종류별 작업 기록 표시</div>
-    <div><code>logs clear</code> — 작업 기록 삭제 확인</div>
+    <div><code>program download</code> — 전체 프로그램 ZIP 내려받기</div>
+    <div><code>logs 암호</code> — 전체 또는 종류별 작업 기록 표시</div>
+    <div><code>logs clear</code> — 작업 기록 삭제</div>
     <div><code>persist on</code> / <code>persist off</code> — 저장소 영구 보존 요청 설정</div>
-    <div><code>window close|minimize|maximize|restore</code> — 관리자 창 제어</div>
     <div><code>exit</code> — 홈으로 돌아가기</div>
   </div>
   <button type="button" id="admHelpClose">닫기</button>
@@ -418,8 +412,8 @@
     <label class="yhint alertopt"><input type="checkbox" id="bkToVault" checked onchange="fuSetSaveOnExport(this.checked)"> 엑셀 백업을 내보낼 때 ‘파일 보관함’에도 함께 저장</label>
   </div>
   <div class="backup">
-    <button type="button" id="bkAuto">자동 백업 파일 지정</button>
-    <button type="button" id="bkAutoFind" onclick="findAutoBackupInFolder()" hidden>기존 자동 백업 찾기</button>
+    <button type="button" id="bkAuto">새 파일 지정</button>
+    <button type="button" id="bkAutoFind" onclick="findAutoBackupInFolder()" hidden>기존 파일 지정</button>
     <button type="button" id="bkAutoPerm" hidden>자동 백업 권한 허용</button>
     <span class="yhint" id="bkAutoState"></span>
   </div>
