@@ -132,19 +132,44 @@ html body.mac-os-desktop main#adminView.mac-win .lead,
 html body.mac-os-desktop main#adminView.mac-win #admMsg,
 html body.mac-os-desktop main#adminView.mac-win .adm-cmd-hint {background:#0c0c0c!important;color:#cccccc!important}
 html body.mac-os-desktop main#adminView.mac-win .adm-console {
+  max-width:none!important;
+  width:100%!important;
+  margin:0!important;
+  padding:10px 12px!important;
   background:#0c0c0c!important;
-  border:1px solid #2e2e2e!important;
+  border:0!important;
   border-radius:0!important;
+  box-shadow:none!important;
   color:#cccccc!important;
+  font:14px/1.5 Consolas,"Cascadia Mono","Courier New",ui-monospace,monospace!important;
+}
+html body.mac-os-desktop main#adminView.mac-win .adm-prompt {
+  color:#cccccc!important;
+  font-weight:400!important;
 }
 html body.mac-os-desktop main#adminView.mac-win #admCommandInput {
-  background:#0c0c0c!important;
-  border:1px solid #8a8a8a!important;
-  color:#ffffff!important;
+  background:transparent!important;
+  border:0!important;
+  padding:0!important;
+  margin:0!important;
+  color:#cccccc!important;
   box-shadow:none!important;
   border-radius:0!important;
+  outline:none!important;
+  font:inherit!important;
 }
-html body.mac-os-desktop main#adminView.mac-win #admCommandOutput {background:#0c0c0c!important;border-color:#2e2e2e!important;border-radius:0!important;color:#cccccc!important}
+html body.mac-os-desktop main#adminView.mac-win #admCommandOutput {
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  color:#cccccc!important;
+  font:inherit!important;
+}
 html body.mac-os-desktop main#adminView.mac-win #admHelpOpen,
 html body.mac-os-desktop main#adminView.mac-win #admHelpClose {
   background:#0c0c0c!important;
@@ -255,7 +280,7 @@ html body.mac-os-desktop #gbMacWin .gb-mac-bar {
   border-bottom:1px solid rgba(15,23,42,.12)!important;
 }
 html body.mac-os-desktop #gbMacWin .gb-mac-title {color:#334155!important}
-html body.mac-os-desktop #gbMacWin .gb-mac-dot {border-radius:999px!important;border:1px solid rgba(0,0,0,.15)!important;color:rgba(0,0,0,.55)!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dot {border-radius:999px!important;border:1px solid rgba(0,0,0,.15)!important;color:rgba(0,0,0,.55)!important;background-image:none!important;box-shadow:none!important}
 html body.mac-os-desktop #gbMacWin .gb-mac-dot.close {background:#ff5f57!important}
 html body.mac-os-desktop #gbMacWin .gb-mac-dot.min {background:#febc2e!important;display:inline-flex!important}
 html body.mac-os-desktop #gbMacWin .gb-mac-dot.max {background:#28c840!important;display:inline-flex!important}

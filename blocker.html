@@ -7,15 +7,15 @@
 <style>
   :root{--bg:#0c0c0c;--card:#0c0c0c;--ink:#cccccc;--sub:#9a9a9a;--line:#2e2e2e;--acc:#ffffff;--bad:#f14c4c;--ok:#cccccc}
   *{box-sizing:border-box}
-  body{margin:0;padding:18px;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Noto Sans KR",monospace;background:var(--bg);color:var(--ink)}
-  .wrap{max-width:780px;margin:0 auto;display:grid;gap:14px}
-  .card{background:#0c0c0c;border:1px solid var(--line);border-radius:0;padding:16px;box-shadow:none}
-  h1{margin:0 0 4px;font-size:1.25rem}
+  body{margin:0;padding:10px 12px;font:14px/1.5 Consolas,"Cascadia Mono","Courier New",ui-monospace,monospace;background:#0c0c0c;color:#cccccc}
+  .wrap{max-width:none;width:100%;margin:0;display:grid;gap:0}
+  .card{background:#0c0c0c;border:0;border-radius:0;padding:0;box-shadow:none}
+  h1{display:none}
   h2{margin:0 0 8px;font-size:1rem}
-  p.sub{margin:0;color:var(--sub);font-size:.88rem}
+  p.sub{margin:0 0 12px;color:#cccccc;font-size:14px;line-height:1.5}
   label{display:grid;gap:5px;font-weight:600;margin-bottom:10px}
   input,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:0;background:#0c0c0c;color:var(--ink)}
-  textarea{min-height:130px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem}
+  textarea{min-height:130px;resize:vertical;font-family:inherit;font-size:.88rem}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   button{font:inherit;font-weight:600;padding:8px 14px;border-radius:0;border:1px solid var(--line);background:#0c0c0c;color:var(--ink);cursor:pointer}
   button.primary{background:#0c0c0c;border-color:#cccccc;color:#ffffff}
@@ -24,12 +24,12 @@
   .msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
   code{background:#0c0c0c;padding:1px 5px;border:1px solid var(--line);border-radius:0;font-size:.86em;color:#ffffff}
   ol{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:.9rem}
-  .command-line{display:flex;align-items:center;gap:9px;margin-top:12px}
+  .command-line{display:flex;align-items:center;gap:6px;margin-top:8px}
   .command-tab-bar{display:flex;gap:6px;margin:12px 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
   .command-tab-bar button[aria-selected="true"]{border-color:var(--acc);color:var(--acc)}
-  .prompt{color:var(--ok);font-weight:800;white-space:nowrap}
-  #commandInput{min-width:0;flex:1}
-  #commandOutput{min-height:44px;max-height:35vh;overflow:auto;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .prompt{color:#cccccc;font-weight:400;white-space:nowrap}
+  #commandInput{min-width:0;flex:1;padding:0;margin:0;border:0;outline:none;background:transparent;color:#cccccc;font:inherit;box-shadow:none}
+  #commandOutput{min-height:0;max-height:none;overflow:visible;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#cccccc;font:inherit}
   .command-history{margin:0;padding:0;border:0;background:transparent}
   .command-history h2,.command-history>p{display:none}
   #commandHistory{margin:0;padding-left:24px;max-height:28vh;overflow:auto;display:grid;gap:5px}
