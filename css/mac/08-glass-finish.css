@@ -180,38 +180,37 @@ html body.mac-os-desktop main#adminView.mac-win #admHelpDialog code {
 }
 
 html body.mac-os-desktop #gbMacWin {
-  background:#000!important;color:#b7f7c5!important;border:1px solid #28743a!important;
+  background:#0c0c0c!important;color:#cccccc!important;border:1px solid #2e2e2e!important;
   border-radius:0!important;box-shadow:0 12px 38px rgba(0,0,0,.7)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 html body.mac-os-desktop #gbMacWin .gb-mac-bar,
-html body.mac-os-desktop #gbMacWin .gb-mac-body {background:#000!important;border-radius:0!important}
-html body.mac-os-desktop #gbMacWin .gb-mac-bar {border-bottom:1px solid #28743a!important}
-html body.mac-os-desktop #gbMacWin .gb-mac-dots {visibility:visible!important}
-html body.mac-os-desktop #gbMacWin .gb-mac-dot:not(.close) {display:none!important}
-html body.mac-os-desktop #gbMacWin .gb-mac-title {color:#b7f7c5!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-body {background:#0c0c0c!important;border-radius:0!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-bar {border-bottom:1px solid #2e2e2e!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dots {visibility:visible!important;display:flex!important}
 html body.mac-os-desktop #gbMacWin .gb-mac-dot {
-  border-radius:2px!important;border:1px solid #28743a!important;background:#000!important;color:#65f184!important;
+  width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;
+  display:inline-flex!important;border-radius:999px!important;border:1px solid rgba(0,0,0,.14)!important;color:rgba(15,23,42,.65)!important;
 }
-html body.mac-os-desktop #gbMacWin .gb-mac-dot.close,
-html body.mac-os-desktop #gbMacWin .gb-mac-dot.min,
-html body.mac-os-desktop #gbMacWin .gb-mac-dot.max {background:#000!important;color:#65f184!important}
-html body.mac-os-desktop #gbMacWin .gb-mac-resize::after {border-color:#55e879!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dot.close {background:#ff5f57!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dot.min {background:#febc2e!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-dot.max {background:#28c840!important}
+html body.mac-os-desktop #gbMacWin .gb-mac-resize::after {border-color:#8a8a8a!important}
 
 html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#appCfmDlg,
 html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#admRstDlg {
-  background:#000!important;color:#b7f7c5!important;border:1px solid #4cae60!important;
+  background:#0c0c0c!important;color:#cccccc!important;border:1px solid #8a8a8a!important;
   border-radius:0!important;box-shadow:0 14px 42px #000!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#appCfmDlg .dwrap,
 html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#admRstDlg .dwrap {
-  background:#000!important;color:#b7f7c5!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#0c0c0c!important;color:#cccccc!important;border:0!important;border-radius:0!important;box-shadow:none!important;
 }
 html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#appCfmDlg button,
 html body.mac-os-desktop:has(main#adminView.mac-win.is-focused) dialog#admRstDlg button {
-  background:#000!important;background-image:none!important;color:#b7f7c5!important;
-  border:1px solid #4cae60!important;border-radius:0!important;box-shadow:none!important;
+  background:#0c0c0c!important;background-image:none!important;color:#cccccc!important;
+  border:1px solid #8a8a8a!important;border-radius:0!important;box-shadow:none!important;
 }
 
 /* 시간표 위젯은 글자를 줄여 맞추지 않고, 과목을 분명히 나눠 표시 */

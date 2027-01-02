@@ -573,23 +573,23 @@ body.scene-only{overscroll-behavior:none;touch-action:none}
 .holiday-burst{animation:holidayBurst 7s ease-out var(--burst-delay) infinite;transform-origin:0 0}
 :root[data-season-still].holiday-bulb,:root[data-season-still].holiday-burst{animation:none}
 @media(prefers-reduced-motion:reduce){.holiday-bulb,.holiday-burst{animation:none}}
-#adminView{font-family:ui-monospace,SFMono-Regular,Consolas,"Noto Sans KR",monospace;background:#07110d;color:#b7f7c5}
+#adminView{font-family:ui-monospace,SFMono-Regular,Consolas,"Noto Sans KR",monospace;background:#0c0c0c;color:#cccccc}
 #adminView:not([hidden]){min-height:100vh;padding:18px;box-sizing:border-box}
-#adminView .topbar{background:#07110d;border-bottom:1px solid #21482d;color:#b7f7c5}
-#adminView .lead,#adminView #admMsg{color:#76b784}
+#adminView .topbar{background:#0c0c0c;border-bottom:1px solid #2e2e2e;color:#cccccc}
+#adminView .lead,#adminView #admMsg{color:#9a9a9a}
 #adminView .admsec{display:none!important}
-#adminView .adm-console{max-width:920px;margin:18px auto;background:#050c08;border:1px solid #21482d;border-radius:6px;padding:14px;box-shadow:0 0 22px rgba(32,196,90,.1)}
+#adminView .adm-console{max-width:920px;margin:18px auto;background:#0c0c0c;border:1px solid #2e2e2e;border-radius:0;padding:14px;box-shadow:none}
 #adminView .adm-command-line{display:flex;align-items:center;gap:9px}
-#adminView .adm-cmd-hint{margin:8px 0 0;color:#a3d8ad;font-size:.9rem}
-#adminView .adm-prompt{color:#55e879;font-weight:800;white-space:nowrap}
-#adminView #admCommandInput{min-width:0;flex:1;padding:10px 12px;font:inherit;background:#020604;border:1px solid #21482d;border-radius:4px;color:#b7f7c5}
-#adminView #admCommandOutput{min-height:180px;max-height:48vh;overflow:auto;margin:0;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;color:#76b784;font:inherit}
-#adminView .adm-help-dialog{width:min(620px,calc(100% - 28px));max-height:82vh;overflow:auto;background:#07110d;color:#b7f7c5;border:1px solid #21482d;border-radius:6px;padding:18px;box-shadow:0 20px 70px #000a}
+#adminView .adm-cmd-hint{margin:8px 0 0;color:#9a9a9a;font-size:.9rem}
+#adminView .adm-prompt{color:#cccccc;font-weight:700;white-space:nowrap}
+#adminView #admCommandInput{min-width:0;flex:1;padding:6px 4px;font:inherit;background:#0c0c0c;border:0;border-radius:0;color:#ffffff;outline:none}
+#adminView #admCommandOutput{min-height:180px;max-height:48vh;overflow:auto;margin:0;padding:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;color:#cccccc;font:inherit}
+#adminView .adm-help-dialog{width:min(620px,calc(100% - 28px));max-height:82vh;overflow:auto;background:#0c0c0c;color:#cccccc;border:1px solid #8a8a8a;border-radius:0;padding:18px;box-shadow:0 20px 70px #000a}
 #adminView .adm-help-dialog::backdrop{background:#0009}
-#adminView .adm-help-list{display:grid;gap:9px;color:#76b784}
-#adminView .adm-help-list code{color:#55e879;background:#102318;padding:1px 5px;border-radius:3px}
+#adminView .adm-help-list{display:grid;gap:9px;color:#9a9a9a}
+#adminView .adm-help-list code{color:#ffffff;background:#1a1a1a;padding:1px 5px;border-radius:0}
 #adminView #admHelpClose{margin-top:14px}
-#adminView .hcard{background:#0b1811;border:1px solid #21482d;border-radius:6px;box-shadow:0 0 18px rgba(32,196,90,.08)}
-#adminView h1,#adminView h2,#adminView h3,#adminView .hint,#adminView label{color:#b7f7c5}
-#adminView button{font-family:inherit;border-radius:4px;background:#102318;border-color:#21482d;color:#b7f7c5}
-#adminView input,#adminView textarea{font-family:inherit;background:#050c08;border-color:#21482d;color:#b7f7c5;border-radius:4px}
+#adminView .hcard{background:#0c0c0c;border:1px solid #2e2e2e;border-radius:0;box-shadow:none}
+#adminView h1,#adminView h2,#adminView h3,#adminView .hint,#adminView label{color:#cccccc}
+#adminView button{font-family:inherit;border-radius:0;background:#161616;border-color:#444444;color:#cccccc}
+#adminView input,#adminView textarea{font-family:inherit;background:#0c0c0c;border-color:#2e2e2e;color:#cccccc;border-radius:0}

@@ -4,10 +4,10 @@
   z-index:9990;
   display:flex;
   flex-direction:column;
-  background:#07110d;
-  color:#b7f7c5;
+  background:#0c0c0c;
+  color:#cccccc;
   font-family:ui-monospace,SFMono-Regular,Consolas,"Noto Sans KR",monospace;
-  border:1px solid #21482d;
+  border:1px solid #2e2e2e;
   border-radius:14px;
   box-shadow:0 28px 80px rgba(15,23,42,.28),0 6px 20px rgba(15,23,42,.12);
   overflow:hidden;

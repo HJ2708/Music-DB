@@ -6754,14 +6754,14 @@ function admLogClear(){
   function resetConsole(){
     consoleLines=[]; pendingCommand=""; commandHistory=[]; commandRecallIndex=-1; commandDraft=""; confirmPending=""; resetStage=""; resetSelection=null; input.value="";
     output.textContent="";
-    output.style.color="#76b784";
+    output.style.color="#cccccc";
   }
   window.admConsoleReset=resetConsole;
   function print(text, bad){
-    consoleLines.push("C:\\ADMIN> "+(pendingCommand||"")+"\n"+String(text)); pendingCommand="";
+    consoleLines.push("C:\\Music-DB\\admin> "+(pendingCommand||"")+"\n"+String(text)); pendingCommand="";
     if(consoleLines.length>120) consoleLines=consoleLines.slice(-120);
     output.textContent = consoleLines.join("\n\n");
-    output.style.color = bad? "#ff8585" : "#76b784";
+    output.style.color = bad? "#f14c4c" : "#cccccc";
     output.scrollTop=output.scrollHeight;
   }
   var commandHistory=[], commandRecallIndex=-1, commandDraft="", confirmPending="", resetStage="", resetSelection=null;
