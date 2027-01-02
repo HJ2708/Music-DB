@@ -3843,7 +3843,7 @@ function admToggleSiteBlocker(){
   try{ if(frame.contentWindow && typeof frame.contentWindow.resetCommandSession==="function") frame.contentWindow.resetCommandSession(); }catch(e){}
   if(!frame.getAttribute("src")){
     frame.addEventListener("load", gbPushMemberPws);
-    frame.setAttribute("src", "./blocker.html?v=20270102j");
+    frame.setAttribute("src", "./blocker.html?v=20270102q");
   }else{
     gbPushMemberPws();
   }
