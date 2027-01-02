@@ -388,9 +388,9 @@ html body .tabs button[aria-selected="true"]{
   transform:none!important;
   border-radius:0!important;
 }
-html body .tabs{border-bottom-color:color-mix(in srgb,var(--s-line-strong) 48%,transparent)!important}
-html body .tabs button{color:var(--s-sub)!important;border-bottom-color:transparent!important}
-html body .tabs button[aria-selected="true"]{color:var(--s-ink)!important;border-bottom-color:var(--s-acc)!important}
+html body .tabs{border-bottom-color:color-mix(in srgb,var(--s-line-strong) 48%,transparent)}
+html body .tabs button{color:var(--s-sub);border-bottom-color:transparent}
+html body .tabs button[aria-selected="true"]{color:var(--s-ink);border-bottom-color:var(--s-acc)}
 
 /* Nighttime: keep cards white/seasonal with dark text and sky text crisp white */
 html:root[data-scene-night] :where(main >.topbar h1,main >.lead,main >.homeh,main >.yearbar > span,main >.msg,main >.summary,main >.hint,main >.empty){

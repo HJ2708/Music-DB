@@ -1,14 +1,14 @@
 
 :root{--lg-bg:linear-gradient(135deg,rgba(232,242,255,.78),rgba(176,204,242,.60));--lg-edge:1px solid rgba(255,255,255,.85);--lg-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -8px 20px rgba(255,255,255,.18),0 10px 28px rgba(30,58,110,.20)}
 html body :is(#homeSummary,#homeQueue,#homeMeal,#homeStat,#homeStorageBreak,#homeTimetable,#homeNotice:not(:empty),main.mac-win,dialog,.dcard,.moremenu){background:var(--lg-bg)!important;border:var(--lg-edge)!important;border-radius:22px!important;box-shadow:var(--lg-shadow)!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#14213d}
-html body :is(main.mac-win,dialog,.moremenu){background:linear-gradient(135deg,rgba(244,249,255,.93),rgba(208,226,250,.86))!important}
+html body :is(main.mac-win,dialog,.moremenu){background:linear-gradient(135deg,rgba(244,249,255,.93),rgba(208,226,250,.86))}
 html body :is(.storagecard,.homesum-cell,.hs,.suite-bar,main.mac-win li,dialog li){background:rgba(255,255,255,.38)!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:14px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.9)!important}
 html body .mac-win-bar{background:rgba(255,255,255,.42)!important;border-bottom:var(--lg-edge)!important}
 html body button:not(.mac-win-dot,.gb-mac-dot,[class*="dock"],[role="tab"],.aring-item,[aria-pressed="true"],.on,.pick,.add,.sure){border-radius:999px!important;border:var(--lg-edge)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08))!important;box-shadow:inset 0 1px 1px #fff,0 2px 8px rgba(30,58,110,.18)!important}
 html body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea){border-radius:14px!important;border:var(--lg-edge)!important;background-color:rgba(255,255,255,.66)!important;box-shadow:inset 0 1px 3px rgba(30,58,110,.14)!important}
 html body #homeView #homeTimetable{display:flex!important;flex-direction:column;overflow:hidden}
-html body #homeView #homeTimetable ul{flex:1;min-height:0;grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)!important;grid-template-columns:1fr 1fr!important;grid-auto-flow:row!important;gap:4px 8px!important;margin:6px 0 0!important;padding:0!important}
-html body #homeView #homeTimetable li{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:0 8px!important;margin:0!important;border:0!important;border-radius:9px;background:rgba(255,255,255,.42);white-space:nowrap}
+html body #homeView #homeTimetable ul{flex:1;min-height:0;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:4px 8px;margin:6px 0 0;padding:0}
+html body #homeView #homeTimetable li{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:0 8px;margin:0;border:0;border-radius:9px;background:rgba(255,255,255,.42);white-space:nowrap}
 html body #homeView #homeTimetable li b{overflow:hidden;text-overflow:ellipsis}
 html body #homeView #homeMeal .meal{overflow:auto;font-weight:600;line-height:1.45}
 html body #homeView #homeMeal .dday{margin-top:auto;font-weight:700;color:#1d4ed8}

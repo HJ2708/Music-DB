@@ -46,8 +46,8 @@ html body .tabs,html body .homestat,html body .tabs button,html body .tabs butto
   background-color:transparent!important;
   background-image:none!important;
 }
-html body .tabs button{border-bottom-color:transparent!important}
-html body .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)!important}
+html body .tabs button{border-bottom-color:transparent}
+html body .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
 html body .pick,html body .add,html body input[type="checkbox"]:checked{
   background-color:var(--acc)!important;color:var(--accink);
 }

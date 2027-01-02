@@ -24,7 +24,7 @@
   .msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
   code{background:#0c0c0c;padding:1px 5px;border:1px solid var(--line);border-radius:0;font-size:.86em;color:#ffffff}
   ol{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:.9rem}
-  .command-line{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .command-line{display:flex;align-items:center;gap:6px;margin-top:1.5em}
   .command-tab-bar{display:flex;gap:6px;margin:12px 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
   .command-tab-bar button[aria-selected="true"]{border-color:var(--acc);color:var(--acc)}
   .prompt{color:#cccccc;font-weight:400;white-space:nowrap}
@@ -693,7 +693,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const arg = splitAt < 0 ? "" : raw.slice(splitAt + 1).trim();
     showCommandDetails(cmd,arg);
     try{
-      if(cmd === "help") { say(commandHelp); openHelpDialog(); }
+      if(cmd === "help") {
+        const hList = el("helpDialog").querySelector(".help-list");
+        const hLines = hList ? [...hList.children].map(item => item.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n") : commandHelp;
+        say(hLines || commandHelp);
+      }
       else if(cmd === "list"){
         const list = getDomains();
         say(list.length ? list.join("\n") : "차단 목록이 비어 있습니다.");

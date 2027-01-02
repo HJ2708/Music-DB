@@ -3843,7 +3843,7 @@ function admToggleSiteBlocker(){
   try{ if(frame.contentWindow && typeof frame.contentWindow.resetCommandSession==="function") frame.contentWindow.resetCommandSession(); }catch(e){}
   if(!frame.getAttribute("src")){
     frame.addEventListener("load", gbPushMemberPws);
-    frame.setAttribute("src", "./blocker.html?v=20270102f");
+    frame.setAttribute("src", "./blocker.html?v=20270102j");
   }else{
     gbPushMemberPws();
   }
@@ -6811,7 +6811,11 @@ function admLogClear(){
     commandRecallIndex = -1; commandDraft = "";
     if(!(cmd === "pw" && (sub === "set" || sub === "change"))){ commandHistory.unshift(raw); commandHistory = commandHistory.slice(0,30); }
     try{
-      if(cmd === "help"){ print(helpText); openHelp(); }
+      if(cmd === "help"){
+        var hList = help.querySelector(".adm-help-list");
+        var hLines = hList ? [].map.call(hList.children, function(el){ return el.textContent.replace(/\s+/g, " ").trim(); }).filter(Boolean).join("\n") : helpText;
+        print(hLines || helpText);
+      }
       else if(cmd === "status") print("관리자 인증: " + (admOK?"완료":"확인 필요") + "\n관리자 암호: " + (hasPw()?"등록됨":"미등록") + "\n사이트 차단 빌더: " + (document.getElementById("gbMacWin") && !document.getElementById("gbMacWin").hidden?"열림":"닫힘"));
       else if(cmd === "pw" && (sub === "show" || sub === "tell")){ admPwShown = true; admRenderPwBox(); print(admCurPw?"현재 세션 암호: "+admCurPw:"암호가 등록되어 있지 않거나 현재 세션에서 확인되지 않았습니다.", !admCurPw); }
       else if(cmd === "pw" && sub === "copy"){ admCopyPw(); print(admCurPw?"현재 세션 암호 복사를 요청했습니다.":"현재 세션 암호가 없어 복사할 수 없습니다.", !admCurPw); }
